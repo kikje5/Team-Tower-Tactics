@@ -1,6 +1,6 @@
 <mxfile host="65bd71144e">
     <diagram id="IZHwi-YPlP2zwvg5ajJh" name="Page-1">
-        <mxGraphModel dx="766" dy="541" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+        <mxGraphModel dx="766" dy="397" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
             <root>
                 <mxCell id="0"/>
                 <mxCell id="1" parent="0"/>
@@ -71,13 +71,14 @@
                 <mxCell id="31" value="Account stats screen" style="html=1;align=center;verticalAlign=top;rounded=1;absoluteArcSize=1;arcSize=10;dashed=0;whiteSpace=wrap;" vertex="1" parent="1">
                     <mxGeometry y="200" width="140" height="40" as="geometry"/>
                 </mxCell>
-                <mxCell id="35" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.214;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitPerimeter=0;" edge="1" parent="1" source="31" target="16">
+                <mxCell id="35" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.214;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;exitPerimeter=0;" edge="1" parent="1" source="31" target="16">
                     <mxGeometry relative="1" as="geometry">
                         <mxPoint x="200" y="150" as="sourcePoint"/>
                         <mxPoint x="80" y="210" as="targetPoint"/>
                         <Array as="points">
                             <mxPoint x="30" y="90"/>
-                            <mxPoint x="470" y="90"/>
+                            <mxPoint x="300" y="90"/>
+                            <mxPoint x="300" y="130"/>
                         </Array>
                     </mxGeometry>
                 </mxCell>
