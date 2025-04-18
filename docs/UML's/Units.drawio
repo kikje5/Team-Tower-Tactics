@@ -1,19 +1,19 @@
 <mxfile host="65bd71144e">
     <diagram id="d9Aax4o5OZmp2ksm1-PV" name="Page-1">
-        <mxGraphModel dx="489" dy="214" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+        <mxGraphModel dx="1110" dy="576" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
             <root>
                 <mxCell id="0"/>
                 <mxCell id="1" parent="0"/>
                 <mxCell id="3" value="Unit" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;verticalAlign=top;container=0;" parent="1" vertex="1">
                     <mxGeometry x="110" y="200" width="210" height="220" as="geometry"/>
                 </mxCell>
-                <mxCell id="19" value="&lt;div&gt;+Enum unitType&lt;/div&gt;&lt;div&gt;+Vector2Int position(2d array)&lt;/div&gt;&lt;div&gt;-Bool isAlive&lt;/div&gt;&lt;div&gt;-Int specialActionUsesLeft&lt;/div&gt;&lt;div&gt;+StatusEffect[] currentStatusEffects&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;+MoveTo(Vector2(Int) newPos)&lt;/div&gt;&lt;div&gt;+Attack()&lt;/div&gt;&lt;div&gt;+LowerHP(Int lowerAmount)&lt;/div&gt;&lt;div&gt;+Update()&lt;/div&gt;&lt;div&gt;+Draw()&lt;/div&gt;&lt;div&gt;-setInactive()&lt;/div&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;container=0;" parent="3" vertex="1">
+                <mxCell id="19" value="&lt;div&gt;+UnitType unitType&lt;/div&gt;&lt;div&gt;+Vector2Int position(2d array)&lt;/div&gt;&lt;div&gt;-Bool isAlive&lt;/div&gt;&lt;div&gt;-Int specialActionUsesLeft&lt;/div&gt;&lt;div&gt;+StatusEffect[] currentStatusEffects&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;+MoveTo(Vector2(Int) newPos)&lt;/div&gt;&lt;div&gt;+Attack()&lt;/div&gt;&lt;div&gt;+LowerHP(Int lowerAmount)&lt;/div&gt;&lt;div&gt;+Update()&lt;/div&gt;&lt;div&gt;+Draw()&lt;/div&gt;&lt;div&gt;-setInactive()&lt;/div&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;container=0;" parent="3" vertex="1">
                     <mxGeometry y="30" width="210" height="190" as="geometry"/>
                 </mxCell>
                 <mxCell id="7" value="UnitType" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;swimlaneLine=1;strokeColor=default;fillColor=default;" parent="1" vertex="1">
                     <mxGeometry x="440" y="200" width="260" height="230" as="geometry"/>
                 </mxCell>
-                <mxCell id="23" value="&lt;div&gt;+String name&lt;/div&gt;&lt;div&gt;+Sprite sprite&lt;/div&gt;&lt;div&gt;+String type(attack/defence/support)&lt;/div&gt;&lt;div&gt;+Int damage&lt;/div&gt;&lt;div&gt;+Int health&lt;/div&gt;&lt;div&gt;+Int defence&lt;/div&gt;&lt;div&gt;+Int initiative&lt;/div&gt;&lt;div&gt;+Int movement&lt;/div&gt;&lt;div&gt;+Int attackRange&lt;br&gt;+Int specialActionRange&lt;/div&gt;&lt;div&gt;+Action&amp;lt;Gamescene Game&amp;gt; Special Action&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" parent="7" vertex="1">
+                <mxCell id="23" value="&lt;div&gt;+String name&lt;/div&gt;&lt;div&gt;+Sprite sprite&lt;/div&gt;&lt;div&gt;+Enum UnitCoreClass&lt;/div&gt;&lt;div&gt;+Int damage&lt;/div&gt;&lt;div&gt;+Int health&lt;/div&gt;&lt;div&gt;+Int defence&lt;/div&gt;&lt;div&gt;+Int initiative&lt;/div&gt;&lt;div&gt;+Int movement&lt;/div&gt;&lt;div&gt;+Int attackRange&lt;br&gt;+Int specialActionRange&lt;/div&gt;&lt;div&gt;+Action&amp;lt;Gamescene Game&amp;gt; Special Action&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" parent="7" vertex="1">
                     <mxGeometry y="30" width="260" height="200" as="geometry"/>
                 </mxCell>
                 <mxCell id="25" style="edgeStyle=none;html=1;endArrow=diamond;endFill=0;dashed=1;" parent="1" edge="1">
@@ -33,6 +33,29 @@
                         <mxPoint x="110" y="314.40999999999997" as="sourcePoint"/>
                         <mxPoint x="321" y="310" as="targetPoint"/>
                         <Array as="points"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="30" value="&amp;lt;&amp;lt;Enum&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;UnitCoreClass&lt;/b&gt;" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=55;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;whiteSpace=wrap;" vertex="1" parent="1">
+                    <mxGeometry x="500" y="480" width="140" height="115" as="geometry"/>
+                </mxCell>
+                <mxCell id="38" value="+ Attack" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" vertex="1" parent="30">
+                    <mxGeometry y="55" width="140" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="32" value="+ Defense" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" vertex="1" parent="30">
+                    <mxGeometry y="75" width="140" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="39" value="+ Support" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;" vertex="1" parent="30">
+                    <mxGeometry y="95" width="140" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="40" value="" style="endArrow=classic;html=1;exitX=0.496;exitY=1.005;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="23" target="30">
+                    <mxGeometry width="50" height="50" relative="1" as="geometry">
+                        <mxPoint x="590" y="450" as="sourcePoint"/>
+                        <mxPoint x="640" y="400" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="41" value="uses" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" vertex="1" connectable="0" parent="40">
+                    <mxGeometry x="-0.1033" y="-1" relative="1" as="geometry">
+                        <mxPoint as="offset"/>
                     </mxGeometry>
                 </mxCell>
             </root>
