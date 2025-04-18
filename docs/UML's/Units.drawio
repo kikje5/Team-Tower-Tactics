@@ -1,0 +1,30 @@
+<mxfile host="65bd71144e">
+    <diagram id="d9Aax4o5OZmp2ksm1-PV" name="Page-1">
+        <mxGraphModel dx="709" dy="311" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="3" value="Unit" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;verticalAlign=top;" vertex="1" parent="1">
+                    <mxGeometry x="160" y="200" width="170" height="250" as="geometry"/>
+                </mxCell>
+                <mxCell id="19" value="&lt;div&gt;+UnitType unitType&lt;/div&gt;&lt;div&gt;+Pos position(2d array)&lt;/div&gt;&lt;div&gt;+Bool isAlive&lt;/div&gt;&lt;div&gt;+Bool isSelected&lt;/div&gt;&lt;div&gt;+Int specialActionUsesLeft&lt;/div&gt;&lt;div&gt;+String activeStatusEffect&lt;/div&gt;&lt;div&gt;+Move()&lt;/div&gt;&lt;div&gt;+Attack()&lt;/div&gt;&lt;div&gt;+LowerHP()&lt;/div&gt;&lt;div&gt;+Update()&lt;/div&gt;&lt;div&gt;+Draw()&lt;/div&gt;&lt;div&gt;+MouseCollision()&lt;/div&gt;&lt;div&gt;+ShowStats()&lt;/div&gt;&lt;div&gt;+setInactive()&lt;/div&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" vertex="1" parent="3">
+                    <mxGeometry y="30" width="170" height="220" as="geometry"/>
+                </mxCell>
+                <mxCell id="7" value="UnitType" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;swimlaneLine=1;strokeColor=default;fillColor=default;" vertex="1" parent="1">
+                    <mxGeometry x="440" y="200" width="220" height="230" as="geometry"/>
+                </mxCell>
+                <mxCell id="23" value="&lt;div&gt;+String name&lt;/div&gt;&lt;div&gt;+Sprite sprite&lt;/div&gt;&lt;div&gt;+String type(attack/defence/support)&lt;/div&gt;&lt;div&gt;+Int damage&lt;/div&gt;&lt;div&gt;+Int health&lt;/div&gt;&lt;div&gt;+Int defence&lt;/div&gt;&lt;div&gt;+Int initiative&lt;/div&gt;&lt;div&gt;+Int movement&lt;/div&gt;&lt;div&gt;+Int attackRange&lt;br&gt;+Int specialActionRange&lt;/div&gt;&lt;div&gt;+Special Action()&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" vertex="1" parent="7">
+                    <mxGeometry y="30" width="220" height="200" as="geometry"/>
+                </mxCell>
+                <mxCell id="25" style="edgeStyle=none;html=1;exitX=1.005;exitY=0.629;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.005;entryY=0.69;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="19" target="23">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="440" y="370" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="26" value="Contains" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
+                    <mxGeometry x="350" y="340" width="60" height="30" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
