@@ -5,14 +5,14 @@ using Microsoft.Xna.Framework.Graphics;
 
 public class Unit : SpriteGameObject
 {
-    public UnitType unitType;
-    public Vector2 position;
+    public UnitType UnitType;
+    public Vector2 Position;
     private bool _isActive = true;
     private int _specialActionUsesLeft;
     //TODO: add array statuseffects
-    public Unit(UnitType unitType) : base(unitType.sprite, 0, "", 0, false)
+    public Unit(UnitType unitType) : base(unitType.Sprite, 0, "", 0, false)
     {
-        this.unitType = unitType;
+        UnitType = unitType;
     }
     public override void Update(Microsoft.Xna.Framework.GameTime gameTime)
     {
@@ -25,7 +25,7 @@ public class Unit : SpriteGameObject
     }
     private void SetInactive()
     {
-        if(this.unitType.health <= 0)
+        if(UnitType.Health <= 0)
         {
             _isActive = false;
         }

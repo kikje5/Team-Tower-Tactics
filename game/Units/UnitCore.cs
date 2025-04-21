@@ -1,6 +1,6 @@
 using Blok3Game.Engine.GameObjects;
 
-public enum UnitCore
+public enum UnitCoreClass
 {
     Attack,
     Support,
