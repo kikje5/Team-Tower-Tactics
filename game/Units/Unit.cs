@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using Blok3Game.Engine.GameObjects;
+using Microsoft.Xna.Framework.Graphics;
 
 public class Unit : GameObject
 {
@@ -14,4 +15,12 @@ public class Unit : GameObject
         this.unitType = unitType;
     }
 
+    public override void Update(Microsoft.Xna.Framework.GameTime gameTime)
+    {
+        base.Update(gameTime);
+    }
+    public override void Draw(Microsoft.Xna.Framework.GameTime gameTime, SpriteBatch spriteBatch)
+    {
+        base.Draw(gameTime, spriteBatch);
+    }
 }
