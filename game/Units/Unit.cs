@@ -32,7 +32,7 @@ public class Unit : SpriteGameObject
     }
     public bool Attack(Unit targetUnit) //This functions lowers the hp of the target unit, checking if a unit can be targeted will be done somewhere else
     {
-        if(CheckAttackRange(targetUnit) && targetUnit._isActive)
+        if(CheckIfAttackTargetIsValid(targetUnit)) //If the target is valid
         {
             int damageDealt = UnitType.Damage - targetUnit.UnitType.Defence;
             if(damageDealt > 0) //to prevent negative damage from healing target unit
@@ -86,7 +86,7 @@ public class Unit : SpriteGameObject
     public bool Move(Vector2 targetSpace)
     {
         //TODO: add a check to see if the space is empty
-        if(Vector2.Distance(Position, targetSpace) <= UnitType.Movement)
+        if(CheckIfMovementTargetIsValid(targetSpace))
         {
             Position = targetSpace;
             return true; //movement action has been taken
@@ -105,5 +105,27 @@ public class Unit : SpriteGameObject
         Position = targetSpace;
         return true; //the unit has been placed down
         //else return false, unit could not be placed down because the target space either wasnt empty or not in the 2 starting placement rows
+    }
+    public bool CheckIfAttackTargetIsValid(Unit targetUnit) //checks if the target is valid
+    {
+        if(CheckAttackRange(targetUnit) && targetUnit._isActive)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+    public bool CheckIfMovementTargetIsValid(Vector2 targetSpace)
+    {
+        if(Vector2.Distance(Position, targetSpace) <= UnitType.Movement)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
     }
 }
