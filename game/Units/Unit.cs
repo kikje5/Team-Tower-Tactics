@@ -108,7 +108,6 @@ public class Unit : SpriteGameObject
     }
     public bool Move(Vector2 targetSpace)
     {
-        //TODO: add a check to see if the space is empty
         if(CheckIfMovementTargetIsValid(targetSpace))
         {
             Position = targetSpace;
@@ -121,7 +120,7 @@ public class Unit : SpriteGameObject
     }
     public bool CheckIfMovementTargetIsValid(Vector2 targetSpace)
     {
-        if(Vector2.Distance(Position, targetSpace) <= UnitType.Movement)
+        if(Vector2.Distance(Position, targetSpace) <= UnitType.Movement) //TODO: add a check to see if the space is empty
         {
             return true;
         }
