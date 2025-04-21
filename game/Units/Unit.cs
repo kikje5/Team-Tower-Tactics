@@ -35,15 +35,15 @@ public class Unit : SpriteGameObject
         if(CheckAttackRange(targetUnit))
         {
             int damageDealt = UnitType.Damage - targetUnit.UnitType.Defence;
-            if(damageDealt > 0)
+            if(damageDealt > 0) //to prevent negative damage from healing target unit
             {
                 targetUnit.UnitType.Health -= damageDealt;
             }
-            return true; //action has been taken
+            return true; //action has been taken because target was in range, regardless of wheter or not damage was dealt
         }
         else
         {
-            return false; //the action could not be taken
+            return false; //the action could not be taken because target was out of range
         }
     }
 
@@ -52,33 +52,33 @@ public class Unit : SpriteGameObject
         if(CheckAttackRange())
         {
             //TowerHP -= UnitType.Damage;
-            return true; //action has been taken
+            return true; //action has been taken because target was in range
         }
         else
         {
-            return false; //action could not be taken
+            return false; //action could not be taken because target was out of range
         }
     }
     public bool CheckAttackRange(Unit targetUnit)
     {
         if(Vector2.Distance(Position, targetUnit.Position) <= UnitType.AttackRange)
         {
-            return true;
+            return true; //Target can be attacked
         }
         else
         {
-            return false;
+            return false; //target can not be attacked
         }
     }
     public bool CheckAttackRange() //Overload tower
     {
         //if(Vector2.Distance(Position, Tower.Position) <= UnitType.AttackRange)
         //{
-            return true;
+            return true; //Target can be attacked
         //}
         //else
         //{
-        //    return false;
+        //    return false; //target can not be attacked
         //}
     }
     public bool Move(Vector2 targetSpace)
@@ -91,7 +91,7 @@ public class Unit : SpriteGameObject
         }
         else
         {
-            return false; //movement action could not be taken
+            return false; //movement action could not be taken because the target space was either to far away or occupied
         }
     }
 }
