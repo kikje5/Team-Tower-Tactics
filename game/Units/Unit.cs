@@ -14,7 +14,7 @@ public class Unit : SpriteGameObject
     public Unit(UnitType unitType) : base(unitType.Sprite, 0, "", 0, false)
     {
         UnitType = unitType;
-        CurrentHealth = unitType.Health;
+        CurrentHealth = unitType.MaxHealth;
     }
     public override void Update(Microsoft.Xna.Framework.GameTime gameTime)
     {

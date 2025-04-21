@@ -8,7 +8,7 @@ public class UnitType
     public string Sprite;
     public UnitCoreClass UnitCoreClass;
     public int Damage;
-    public int Health;
+    public int MaxHealth;
     public int Defence;
     public int Initiative;
     public int Movement;
@@ -34,7 +34,7 @@ public class UnitType
         Sprite = sprite;
         UnitCoreClass = unitCoreClass;
         Damage = damage;
-        Health = health;
+        MaxHealth = health;
         Defence = defence;
         Initiative = initiative;
         Movement = movement;
