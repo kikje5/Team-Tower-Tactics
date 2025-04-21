@@ -83,7 +83,7 @@ public class Unit : SpriteGameObject
             return false;
         }
     }
-    public bool CheckAttackRange(Unit targetUnit)
+    private bool CheckAttackRange(Unit targetUnit)
     {
         if(Vector2.Distance(Position, targetUnit.Position) <= UnitType.AttackRange)
         {
@@ -94,7 +94,7 @@ public class Unit : SpriteGameObject
             return false; //target can not be attacked
         }
     }
-    public bool CheckAttackRange() //Overload tower
+    private bool CheckAttackRange() //Overload tower
     {
         //TODO: Uncomment the code after a tower class has been added
         //if(Vector2.Distance(Position, Tower.Position) <= UnitType.AttackRange)
