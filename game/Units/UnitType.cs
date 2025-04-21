@@ -1,31 +1,45 @@
 
 using System;
+using Blok3Game.Engine.GameObjects;
 
 public class UnitType
 {
-    public string name;
-    public string sprite;
-    public UnitCore unitCore;
-    public int damage;
-    public int health;
-    public int defence;
-    public int initiative;
-    public int movement;
-    public int attackRange;
-    public int specialMoveRange;
-    //TODO: Add Action<GameScene Game> Special Action
-    public UnitType(string name, string sprite, UnitCore unitCore, int damage, int health, int defence, int initiative, int movement, int attackRange, int specialMoveRange)
+    public string Name;
+    public string Sprite;
+    public UnitCoreClass UnitCoreClass;
+    public int Damage;
+    public int Health;
+    public int Defence;
+    public int Initiative;
+    public int Movement;
+    public int AttackRange;
+    public int SpecialMoveRange;
+    public Action<GameObjectList> SpecialAction;
+    public UnitType
+    (
+    string name,
+    string sprite,
+    UnitCoreClass unitCoreClass,
+    int damage,
+    int health,
+    int defence,
+    int initiative,
+    int movement,
+    int attackRange,
+    int specialMoveRange,
+    Action<GameObjectList> specialAction
+    )
     {
-        this.name = name;
-        this.sprite = sprite;
-        this.unitCore = unitCore;
-        this.damage = damage;
-        this.health = health;
-        this.defence = defence;
-        this.initiative = initiative;
-        this.movement = movement;
-        this.attackRange = attackRange;
-        this.specialMoveRange = specialMoveRange;
+        Name = name;
+        Sprite = sprite;
+        UnitCoreClass = unitCoreClass;
+        Damage = damage;
+        Health = health;
+        Defence = defence;
+        Initiative = initiative;
+        Movement = movement;
+        AttackRange = attackRange;
+        SpecialMoveRange = specialMoveRange;
+        SpecialAction = specialAction;
     }
-
 }
