@@ -30,7 +30,7 @@ public class Unit : SpriteGameObject
             _isActive = false;
         }
     }
-    public void Attack(Unit targetUnit) //This functions lowers the hp of the target unit, checking if a unit can be targeted will be done somewhere else
+    public bool Attack(Unit targetUnit) //This functions lowers the hp of the target unit, checking if a unit can be targeted will be done somewhere else
     {
         if(CheckAttackRange(targetUnit))
         {
@@ -39,14 +39,24 @@ public class Unit : SpriteGameObject
             {
                 targetUnit.UnitType.Health -= damageDealt;
             }
+            return true; //action has been taken
+        }
+        else
+        {
+            return false; //the action could not be taken
         }
     }
 
-    public void Attack() //overload for tower
+    public bool Attack() //overload for tower
     {
         if(CheckAttackRange())
         {
             //TowerHP -= UnitType.Damage;
+            return true; //action has been taken
+        }
+        else
+        {
+            return false; //action could not be taken
         }
     }
     public bool CheckAttackRange(Unit targetUnit)
@@ -71,12 +81,17 @@ public class Unit : SpriteGameObject
         //    return false;
         //}
     }
-    public void Move(Vector2 targetSpace)
+    public bool Move(Vector2 targetSpace)
     {
         //TODO: add a check to see if the space is empty
         if(Vector2.Distance(Position, targetSpace) <= UnitType.Movement)
         {
             Position = targetSpace;
+            return true; //movement action has been taken
+        }
+        else
+        {
+            return false; //movement action could not be taken
         }
     }
 }
