@@ -96,7 +96,9 @@ public class Unit : SpriteGameObject
             return false; //movement action could not be taken because the target space was either to far away or occupied
         }
     }
-    public bool PlaceUnit(Vector2 targetSpace) //I am not sure if we want a PlaceUnit function in the unit class, but just incase we do i made one
+    public bool PlaceUnit(Vector2 targetSpace)
+    //This is the function for the initial unit placing phase
+    //I am not sure if we want a PlaceUnit function in the unit class, but just incase we do i made one
     {
         //TODO: Make the code that checks if the unit can be placed down
         //if(targetSpace is empty and in the rows you can place units)
