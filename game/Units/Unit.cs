@@ -30,4 +30,45 @@ public class Unit : SpriteGameObject
             _isActive = false;
         }
     }
+    public void Attack(Unit targetUnit) //This functions lowers the hp of the target unit, checking if a unit can be targeted will be done somewhere else
+    {
+        if(CheckAttackRange(targetUnit))
+        {
+            int damageDealt = UnitType.Damage - targetUnit.UnitType.Defence;
+            if(damageDealt > 0)
+            {
+                targetUnit.UnitType.Health -= damageDealt;
+            }
+        }
+    }
+
+    public void Attack() //overload for tower
+    {
+        if(CheckAttackRange())
+        {
+            //TowerHP -= UnitType.Damage;
+        }
+    }
+    public bool CheckAttackRange(Unit targetUnit)
+    {
+        if(Vector2.Distance(Position, targetUnit.Position) <= UnitType.AttackRange)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+    public bool CheckAttackRange() //Overload tower
+    {
+        //if(Vector2.Distance(Position, Tower.Position) <= UnitType.AttackRange)
+        //{
+            return true;
+        //}
+        //else
+        //{
+        //    return false;
+        //}
+    }
 }
