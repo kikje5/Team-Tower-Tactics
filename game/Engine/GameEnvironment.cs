@@ -72,22 +72,30 @@ public class GameEnvironment : Game
         }
     }
 
-    public void ApplyResolutionSettings(bool fullScreen = false)
+    public void ApplyResolutionSettings(bool fullScreen = false, bool borderLess = false)
     {
+        Window.ClientSizeChanged -= (sender, args) => ApplyResolutionSettings(false);
+
         if (!fullScreen)
         {
-            graphics.PreferredBackBufferWidth = screen.X;
-            graphics.PreferredBackBufferHeight = screen.Y;
+            graphics.PreferredBackBufferWidth = Window.ClientBounds.Width;
+            graphics.PreferredBackBufferHeight = Window.ClientBounds.Height;
             graphics.IsFullScreen = false;
-            graphics.ApplyChanges();
+            Window.AllowUserResizing = true;
+            graphics.HardwareModeSwitch = false;
+
+            Window.ClientSizeChanged += (sender, args) => ApplyResolutionSettings(false);
         }
         else
         {
             graphics.PreferredBackBufferWidth = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Width;
             graphics.PreferredBackBufferHeight = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height;
             graphics.IsFullScreen = true;
-            graphics.ApplyChanges();
         }
+
+        graphics.HardwareModeSwitch = !borderLess;
+
+        graphics.ApplyChanges();
 
         float targetAspectRatio = (float)screen.X / (float)screen.Y;
         int width = graphics.PreferredBackBufferWidth;
@@ -117,7 +125,7 @@ public class GameEnvironment : Game
         DrawingHelper.Initialize(this.GraphicsDevice);
         spriteBatch = new SpriteBatch(GraphicsDevice);
     }
-    
+
     protected void HandleInput()
     {
         inputHelper.Update();

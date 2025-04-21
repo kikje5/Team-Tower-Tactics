@@ -13,8 +13,8 @@ namespace BaseProject
         {
             base.LoadContent();
 
-            screen = new Point(800, 600);
-            ApplyResolutionSettings();
+            screen = new Point(960, 540);
+            ApplyResolutionSettings(true, true);
 
             //AssetManager.AudioManager.PlaySong("main_menu", true);
 
