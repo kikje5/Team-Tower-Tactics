@@ -71,4 +71,12 @@ public class Unit : SpriteGameObject
         //    return false;
         //}
     }
+    public void Move(Vector2 targetSpace)
+    {
+        //TODO: add a check to see if the space is empty
+        if(Vector2.Distance(Position, targetSpace) <= UnitType.Movement)
+        {
+            Position = targetSpace;
+        }
+    }
 }
