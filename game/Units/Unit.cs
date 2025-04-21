@@ -48,11 +48,10 @@ public class Unit : SpriteGameObject
             return false; //the action could not be taken because target was out of range or the target was inactive
         }
     }
-
     public bool Attack() //overload for tower
     //TODO: Uncomment the code after a tower class has been added
     {
-        if(CheckAttackRange())
+        if(CheckIfAttackTargetIsValid())
         {
             //TowerHP -= UnitType.Damage;
             return true; //action has been taken because target was in range
@@ -60,6 +59,28 @@ public class Unit : SpriteGameObject
         else
         {
             return false; //action could not be taken because target was out of range
+        }
+    }
+    public bool CheckIfAttackTargetIsValid(Unit targetUnit) //checks if the target is valid
+    {
+        if(CheckAttackRange(targetUnit) && targetUnit._isActive)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+    public bool CheckIfAttackTargetIsValid() //checks if the target is valid
+    {
+        if(CheckAttackRange())
+        {
+            return true;
+        }
+        else
+        {
+            return false;
         }
     }
     public bool CheckAttackRange(Unit targetUnit)
@@ -98,27 +119,6 @@ public class Unit : SpriteGameObject
             return false; //movement action could not be taken because the target space was either to far away or occupied
         }
     }
-    public bool PlaceUnit(Vector2 targetSpace)
-    //This is the function for the initial unit placing phase
-    //I am not sure if we want a PlaceUnit function in the unit class, but just incase we do i made one
-    {
-        //TODO: Make the code that checks if the unit can be placed down
-        //if(targetSpace is empty and in the rows you can place units)
-        Position = targetSpace;
-        return true; //the unit has been placed down
-        //else return false, unit could not be placed down because the target space either wasnt empty or not in the 2 starting placement rows
-    }
-    public bool CheckIfAttackTargetIsValid(Unit targetUnit) //checks if the target is valid
-    {
-        if(CheckAttackRange(targetUnit) && targetUnit._isActive)
-        {
-            return true;
-        }
-        else
-        {
-            return false;
-        }
-    }
     public bool CheckIfMovementTargetIsValid(Vector2 targetSpace)
     {
         if(Vector2.Distance(Position, targetSpace) <= UnitType.Movement)
@@ -129,5 +129,15 @@ public class Unit : SpriteGameObject
         {
             return false;
         }
+    }
+    public bool PlaceUnit(Vector2 targetSpace)
+    //This is the function for the initial unit placing phase
+    //I am not sure if we want a PlaceUnit function in the unit class, but just incase we do i made one
+    {
+        //TODO: Make the code that checks if the unit can be placed down
+        //if(targetSpace is empty and in the rows you can place units)
+        Position = targetSpace;
+        return true; //the unit has been placed down
+        //else return false, unit could not be placed down because the target space either wasnt empty or not in the 2 starting placement rows
     }
 }
