@@ -9,10 +9,12 @@ public class Unit : SpriteGameObject
     public Vector2 Position;
     private bool _isActive = true;
     private int _specialActionUsesLeft;
+    public int CurrentHealth;
     //TODO: add array statuseffects
     public Unit(UnitType unitType) : base(unitType.Sprite, 0, "", 0, false)
     {
         UnitType = unitType;
+        CurrentHealth = unitType.Health;
     }
     public override void Update(Microsoft.Xna.Framework.GameTime gameTime)
     {
@@ -25,7 +27,7 @@ public class Unit : SpriteGameObject
     }
     private void SetInactive()
     {
-        if(UnitType.Health <= 0)
+        if(CurrentHealth <= 0)
         {
             _isActive = false;
         }
@@ -37,7 +39,7 @@ public class Unit : SpriteGameObject
             int damageDealt = UnitType.Damage - targetUnit.UnitType.Defence;
             if(damageDealt > 0) //to prevent negative damage from healing target unit
             {
-                targetUnit.UnitType.Health -= damageDealt;
+                targetUnit.CurrentHealth -= damageDealt;
             }
             return true; //action has been taken because target was in range and active, regardless of wheter or not damage was dealt
         }
