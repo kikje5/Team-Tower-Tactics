@@ -5,5 +5,4 @@ public enum UnitCore
     Attack,
     Support,
     Defence,
-
 }
