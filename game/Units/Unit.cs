@@ -9,9 +9,9 @@ public class Unit : GameObject
     private bool _isActive;
     private int _specialActionUsesLeft;
     //TODO: add array statuseffects
-    public Unit() : base()
+    public Unit(UnitType unitType) : base()
     {
-
+        this.unitType = unitType;
     }
 
 }
