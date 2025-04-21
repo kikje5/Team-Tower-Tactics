@@ -32,18 +32,18 @@ public class Unit : SpriteGameObject
     }
     public bool Attack(Unit targetUnit) //This functions lowers the hp of the target unit, checking if a unit can be targeted will be done somewhere else
     {
-        if(CheckAttackRange(targetUnit))
+        if(CheckAttackRange(targetUnit) && targetUnit._isActive)
         {
             int damageDealt = UnitType.Damage - targetUnit.UnitType.Defence;
             if(damageDealt > 0) //to prevent negative damage from healing target unit
             {
                 targetUnit.UnitType.Health -= damageDealt;
             }
-            return true; //action has been taken because target was in range, regardless of wheter or not damage was dealt
+            return true; //action has been taken because target was in range and active, regardless of wheter or not damage was dealt
         }
         else
         {
-            return false; //the action could not be taken because target was out of range
+            return false; //the action could not be taken because target was out of range or the target was inactive
         }
     }
 
