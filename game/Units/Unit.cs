@@ -3,14 +3,14 @@ using System.Numerics;
 using Blok3Game.Engine.GameObjects;
 using Microsoft.Xna.Framework.Graphics;
 
-public class Unit : GameObject
+public class Unit : SpriteGameObject
 {
     public UnitType unitType;
     public Vector2 position;
     private bool _isActive = true;
     private int _specialActionUsesLeft;
     //TODO: add array statuseffects
-    public Unit(UnitType unitType) : base()
+    public Unit(UnitType unitType) : base(unitType.sprite, 0, "", 0, false)
     {
         this.unitType = unitType;
     }
