@@ -48,6 +48,7 @@ public class Unit : SpriteGameObject
     }
 
     public bool Attack() //overload for tower
+    //TODO: Uncomment the code after a tower class has been added
     {
         if(CheckAttackRange())
         {
@@ -72,6 +73,7 @@ public class Unit : SpriteGameObject
     }
     public bool CheckAttackRange() //Overload tower
     {
+        //TODO: Uncomment the code after a tower class has been added
         //if(Vector2.Distance(Position, Tower.Position) <= UnitType.AttackRange)
         //{
             return true; //Target can be attacked
