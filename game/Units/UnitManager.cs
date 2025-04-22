@@ -24,6 +24,9 @@ public class UnitManager
         Assasin = new UnitType("Assasin", null, UnitCoreClass.Attack, 15, 6, 0, 18, 3, 1, 3, null);
         Teleporter = new UnitType("Teleporter", null, UnitCoreClass.Attack, 10, 8, 0, 19, 4, 1, 1, null);
 
+        Golem = new UnitType("Golem", null, UnitCoreClass.Defence, 5, 20, 5, 8, 1, 1, 1, null);
+
+
         //name,sprite,core,dmg,hp,df,ini,move,attckrn,spcrng,spc
     }
 }
