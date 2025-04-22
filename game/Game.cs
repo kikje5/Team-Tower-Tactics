@@ -26,8 +26,13 @@ namespace BaseProject
             GameStateManager.AddGameState(GameStateManager.UNIT_SELECT_STATE, new UnitSelectionState());
             GameStateManager.AddGameState(GameStateManager.UNIT_PLACE_STATE, new UnitPlacementState());
             GameStateManager.AddGameState(GameStateManager.GAME_STATE, new GameState());
-            //GameStateManager.SwitchTo(GameStateManager.LOBBY_JOIN_OR_CREATE_STATE);
-            GameStateManager.SwitchTo(GameStateManager.GAME_STATE);
+            GameStateManager.AddGameState("TITLESCREEN", new TitleScreen());
+            GameStateManager.AddGameState("GAME", new GameState());
+            GameStateManager.SwitchTo("TITLE_SCREEN");
+            GameStateManager.SwitchTo(GameStateManager.LOBBY_JOIN_OR_CREATE_STATE);
+
+
+
         }
 
         protected override void OnExiting(object sender, EventArgs args)
