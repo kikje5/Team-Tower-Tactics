@@ -19,6 +19,7 @@ public class UnitManager
 
     public UnitManager()
     {
+        //name, sprite, core, damage, health, defence, initiative, movement, attckrange, specialrange, special
         Kamikaze = new UnitType("kamikaze", null, UnitCoreClass.Attack, 15, 5, 0, 20, 3, 1, 1, null);
         FireFoot = new UnitType("FireFoot", null, UnitCoreClass.Attack, 15, 8, 0, 17, 3, 1, 1, null);
         Assasin = new UnitType("Assasin", null, UnitCoreClass.Attack, 15, 6, 0, 18, 3, 1, 3, null);
@@ -32,6 +33,8 @@ public class UnitManager
         Wizard = new UnitType("Wizard", null, UnitCoreClass.Support, 5, 12, 2, 12, 1, 1, 1, null);
         GreekGod = new UnitType("GreekGod", null, UnitCoreClass.Support, 5, 12, 2, 11, 2, 1, 1, null);
         //All units currently only have an attack range of 1
+        //Sprites are null for now
+        //special ability range is 1 and the ability is null for now
 
 
         //name,sprite,core,dmg,hp,df,ini,move,attckrn,spcrng,spc
