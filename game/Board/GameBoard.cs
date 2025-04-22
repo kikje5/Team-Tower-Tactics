@@ -12,17 +12,16 @@ public class GameBoard : GameObject
 	public int TileSize = 52;
 	private int _unitSize = 48;
 	public Vector2Int BoardSize { get; } = new Vector2Int(8, 8);
-	public int UnitAmount { get; } = 3;
 	private Vector2Int _unitTileOffset;
 	private Texture2D _boardTexture { get; }
 	private Vector2Int _position { get; set; }
 	private Rectangle _boardRectangle { get; set; }
 	private BoardState _boardState { get; set; }
 
-	public GameBoard()
+	public GameBoard(BoardState startingBoardState)
 	{
 		_boardTexture = BoardTextureGenerator.GenerateBoardTexture(BoardSize, TileSize);
-		_boardState = new BoardState(UnitAmount);
+		_boardState = startingBoardState;
 
 		SetPosition(new Vector2Int(0, 0));
 
@@ -51,19 +50,26 @@ public class GameBoard : GameObject
 		_boardRectangle = new Rectangle(_position.X, _position.Y, _boardTexture.Width, _boardTexture.Height);
 	}
 
+	public void SetStartingBoardState(BoardState startingBoardState)
+	{
+		_boardState = startingBoardState;
+	}
+
 	private void DrawBoardState(GameTime gameTime, SpriteBatch spriteBatch)
 	{
 		//Draw Units
 		Unit[] myUnits = _boardState.MyUnits;
 		Unit[] opponentUnits = _boardState.OpponentUnits;
-		for (int i = 0; i < UnitAmount; i++)
+		for (int i = 0; i < myUnits.Length; i++)
 		{
 			Unit unit = myUnits?[i];
 			DrawUnit(unit, spriteBatch);
+		}
 
-			unit = opponentUnits?[i];
+		for (int i = 0; i < opponentUnits.Length; i++)
+		{
+			Unit unit = opponentUnits?[i];
 			DrawUnit(unit, spriteBatch);
-
 		}
 		//Draw Tower
 
@@ -72,7 +78,7 @@ public class GameBoard : GameObject
 
 	private void DrawUnit(Unit unit, SpriteBatch spriteBatch)
 	{
-		if (unit == null)
+		if (unit == null || !unit.Visible)
 		{
 			return;
 		}
