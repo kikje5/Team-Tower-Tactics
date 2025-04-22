@@ -74,6 +74,7 @@ public class Unit : SpriteGameObject
     {
         return CheckAttackRange();
     }
+
     private bool CheckAttackRange(Unit targetUnit)
     {
         return Vector2.Distance(Position, targetUnit.Position) <= UnitType.AttackRange;
