@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using Blok3Game.Engine.GameObjects;
 using Blok3Game.Engine.Helpers;
+using Blok3Game.GameStates;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -24,6 +25,9 @@ public class GameStateManager : IGameLoopObject
     {
         gameStates = new Dictionary<string, IGameLoopObject>();
         currentGameState = null;
+
+
+        // AddGameState("Title", new TitleScreen());
     }
 
     public void AddGameState(string name, IGameLoopObject state)
