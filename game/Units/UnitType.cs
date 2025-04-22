@@ -1,7 +1,7 @@
 
 using System;
 using Blok3Game.Engine.GameObjects;
-
+namespace Blok3Game.Units;
 public class UnitType
 {
     public string Name;
@@ -15,6 +15,7 @@ public class UnitType
     public int AttackRange;
     public int SpecialMoveRange;
     public Action<GameObjectList> SpecialAction;
+
     public UnitType
     (
     string name,
