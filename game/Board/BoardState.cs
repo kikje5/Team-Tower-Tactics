@@ -16,10 +16,12 @@ public class BoardState
 	//TODO: when Tile Effects are implemented change <int> to <TileEffect>
 	public List<int> TileEffects { get; }
 
-	public BoardState(int unitAmount)
+	public BoardState(Unit[] myUnits, Unit[] opponentUnits, Unit myTower, Unit opponentTower)
 	{
-		Unit[] myUnits = new Unit[unitAmount];
-		Unit[] opponentUnits = new Unit[unitAmount];
+		MyUnits = myUnits;
+		OpponentUnits = opponentUnits;
+		MyTower = myTower;
+		OpponentTower = opponentTower;
 		TileEffects = new List<int>();
 	}
 }
