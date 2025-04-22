@@ -27,7 +27,7 @@ public class GameState : GameObjectList
         //myStartingUnits[2] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
 
         Unit[] opponentStartingUnits = new Unit[UnitAmount];
-        opponentStartingUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(5, 4));
+        opponentStartingUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(5, 5));
         //opponentStartingUnits[1] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
         //opponentStartingUnits[2] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
 
@@ -70,7 +70,7 @@ public class GameState : GameObjectList
         {
             for(var i = 0; i < 2; i++)
             {
-                if(Vector2Int.Distance(allStartingUnits[i].Position, mouseGridPos) == 0)
+                if(Vector2Int.Distance(allStartingUnits[i].Position, mouseGridPos) == 0) //using Distance is dumb, but using == does not work
                 {
                     selectedUnit = allStartingUnits[i];
                     Console.Write(allStartingUnits[i].Position);
@@ -87,9 +87,8 @@ public class GameState : GameObjectList
             {
                 if(Vector2Int.Distance(allStartingUnits[i].Position, mouseGridPos) == 0)
                 {
-                    selectedUnit.Attack(allStartingUnits[i]);
+                    if(selectedUnit.Attack(allStartingUnits[i])){Console.Write("Enemy hit");}
                     selectionState = "pick unit";
-                    Console.Write("Enemy hit");
                 }
             }
         }
