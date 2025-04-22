@@ -13,11 +13,10 @@ namespace Blok3Game.GameStates;
 public class GameState : GameObjectList
 {
     GameBoard gameBoard;
-    Unit selectedUnit;
-    Unit[] allStartingUnits = new Unit[6];
-    UnitManager unitManager = new UnitManager();
-    string selectionState = "pick unit";
-    Vector2Int mouseGridPos;
+    private Tower tower;
+
+
+
     public GameState() : base()
     {
         int UnitAmount = 3;
@@ -50,6 +49,9 @@ public class GameState : GameObjectList
         gameBoard.SetPosition(newBoardPosition);
 
         Add(gameBoard);
+        Add(tower = new Tower(new Vector2(0, 0), 15, 5));
+
+
     }
 
     public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)
