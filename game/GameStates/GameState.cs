@@ -86,6 +86,10 @@ public class GameState : GameObjectList
     {
         for (var i = 0; i < 2; i++)
         {
+            if (!allUnits[i].IsAlive)
+            {
+                continue;
+            }
             if (mouseGridPos.Equals(allUnits[i].Position))
             {
                 selectedUnit = i;
@@ -105,6 +109,10 @@ public class GameState : GameObjectList
             {
                 continue;
             }
+            if (!allUnits[i].IsAlive)
+            {
+                continue;
+            }
             if (mouseGridPos.Equals(allUnits[i].Position))
             {
                 if (allUnits[selectedUnit].Attack(allUnits[i]))
@@ -117,9 +125,17 @@ public class GameState : GameObjectList
         return false;
     }
 
-    public void MoveUnit()
+    public bool MoveUnit()
     {
+        for (var i = 0; i < 2; i++)
+        {
+            if (allUnits[i].IsAlive && allUnits[i].Position.Equals(mouseGridPos))
+            {
+                return false;
+            }
+        }
         selectionState = "pick unit";
         allUnits[selectedUnit].Move(mouseGridPos);
+        return true;
     }
 }
