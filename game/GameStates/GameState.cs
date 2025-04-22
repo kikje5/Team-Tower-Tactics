@@ -43,7 +43,6 @@ public class GameState : GameObjectList
 
         BoardState startingBoardState = new BoardState(myStartingUnits, opponentStartingUnits, myStartingTower, opponentStartingTower);
 
-
         gameBoard = new GameBoard(startingBoardState);
 
         Vector2Int ScreenMinusBoard = new Vector2Int(GameEnvironment.Screen) - gameBoard.BoardSize * gameBoard.TileSize;
@@ -57,6 +56,7 @@ public class GameState : GameObjectList
     {
         base.Draw(gameTime, spriteBatch);
     }
+
     public override void HandleInput(InputHelper inputHelper)
     {
         base.HandleInput(inputHelper);
@@ -71,7 +71,7 @@ public class GameState : GameObjectList
         }
         else if(CheckForMovement(inputHelper))
         {
-
+            MoveUnit();
         }
     }
 
