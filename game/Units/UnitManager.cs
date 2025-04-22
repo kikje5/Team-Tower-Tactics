@@ -25,6 +25,9 @@ public class UnitManager
         Teleporter = new UnitType("Teleporter", null, UnitCoreClass.Attack, 10, 8, 0, 19, 4, 1, 1, null);
 
         Golem = new UnitType("Golem", null, UnitCoreClass.Defence, 5, 20, 5, 8, 1, 1, 1, null);
+        Yeti = new UnitType("Yeti", null, UnitCoreClass.Defence, 5, 20, 5, 6, 1, 1, 1, null);
+        HammerGuy = new UnitType("HammerGuy", null, UnitCoreClass.Defence, 10, 20, 5, 5, 2, 1, 1, null);
+
 
 
         //name,sprite,core,dmg,hp,df,ini,move,attckrn,spcrng,spc
