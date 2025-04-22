@@ -34,6 +34,7 @@ public class UnitManager
         //All units currently only have an attack range of 1
         //Sprites are null for now
         //special ability range is 1 and the ability is null for now
+
         UnitsList.Add(Kamikaze);
         UnitsList.Add(FireFoot);
         UnitsList.Add(Assasin);
