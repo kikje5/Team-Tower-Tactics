@@ -31,7 +31,7 @@ namespace Blok3Game.GameStates
         public event Action OnOffscreen;
 
         public MovableMenuItem() : base()
-        {            
+        {
             InitializeVisualElements();
 
             HandleIncomingMessages();
@@ -67,13 +67,13 @@ namespace Blok3Game.GameStates
 		protected void DisplayErrorMessage(string message, Action onMessageDisappeared = null)
 		{
 			ErrorMessage errorMessage = new ErrorMessage(message);
-			errorMessage.Position = new Vector2() 
+			errorMessage.Position = new Vector2()
 			{
 				X = (GameEnvironment.Screen.X - errorMessage.Size.X) / 2,
 				Y = (GameEnvironment.Screen.Y - errorMessage.Size.Y) / 2 - 150
 			};
 
-			errorMessage.OnTimerEnd += (ErrorMessage errorMessage) => 
+			errorMessage.OnTimerEnd += (ErrorMessage errorMessage) =>
 			{
 				Remove(errorMessage);
 				onMessageDisappeared?.Invoke();
@@ -88,7 +88,7 @@ namespace Blok3Game.GameStates
         }
 
         protected void AddTextInput(TextInput textInput)
-        { 
+        {
             Add(textInput);
             textInputs.Add(textInput);
         }
@@ -122,15 +122,15 @@ namespace Blok3Game.GameStates
             base.Update(gameTime);
 
             switch (animationState)
-            { 
+            {
                 case AnimationState.IdleActive:
                 case AnimationState.IdleOffscreenInactive:
                     //do nothing
                     break;
-                case AnimationState.MovingInscreenInactive:                    
+                case AnimationState.MovingInscreenInactive:
                     MoveToCenter();
                     break;
-                case AnimationState.MovingOffscreenInactive:                   
+                case AnimationState.MovingOffscreenInactive:
                     MoveToTop();
                     break;
             }
@@ -167,7 +167,7 @@ namespace Blok3Game.GameStates
             this.animationState = animationState;
         }
 
-        private void CreateBackground()
+        public virtual void CreateBackground()
         {
             background = new SpriteGameObject("Images/UI/Frame", 0, "background");
             background.Scale = 0.3f;
