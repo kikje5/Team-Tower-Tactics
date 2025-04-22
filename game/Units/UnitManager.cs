@@ -16,7 +16,6 @@ public class UnitManager
     public UnitType Wizard;
     public UnitType GreekGod;
 
-
     public UnitManager()
     {
         //name, sprite, core, damage, health, defence, initiative, movement, attckrange, specialrange, special
@@ -35,8 +34,5 @@ public class UnitManager
         //All units currently only have an attack range of 1
         //Sprites are null for now
         //special ability range is 1 and the ability is null for now
-
-
-        //name,sprite,core,dmg,hp,df,ini,move,attckrn,spcrng,spc
     }
 }
