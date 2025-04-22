@@ -13,35 +13,36 @@ namespace Blok3Game.GameStates;
 public class GameState : GameObjectList
 {
     GameBoard gameBoard;
-    Unit selectedUnit;
-    Unit[] allStartingUnits = new Unit[6];
+    int selectedUnit;
+    Unit[] allUnits = new Unit[6];
     UnitManager unitManager = new UnitManager();
     string selectionState = "pick unit";
     Vector2Int mouseGridPos;
+
     public GameState() : base()
     {
         int UnitAmount = 3;
-        Unit[] myStartingUnits = new Unit[UnitAmount];
-        myStartingUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(4, 4));
-        //myStartingUnits[1] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
-        //myStartingUnits[2] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
+        Unit[] myUnits = new Unit[UnitAmount];
+        myUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(4, 4));
+        //myUnits[1] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
+        //myUnits[2] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
 
-        Unit[] opponentStartingUnits = new Unit[UnitAmount];
-        opponentStartingUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(5, 5));
-        //opponentStartingUnits[1] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
-        //opponentStartingUnits[2] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
+        Unit[] opponentUnits = new Unit[UnitAmount];
+        opponentUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(5, 5));
+        //opponentUnits[1] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
+        //opponentUnits[2] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
 
-        allStartingUnits[0] = myStartingUnits[0];
-        //allStartingUnits[1] = myStartingUnits[1];
-        //allStartingUnits[2] = myStartingUnits[2];
-        allStartingUnits[1] = opponentStartingUnits[0];
-        //allStartingUnits[4] = opponentStartingUnits[1];
-        //allStartingUnits[5] = opponentStartingUnits[2];
+        allUnits[0] = myUnits[0];
+        //allUnits[1] = myUnits[1];
+        //allUnits[2] = myUnits[2];
+        allUnits[1] = opponentUnits[0];
+        //allUnits[4] = opponentUnits[1];
+        //allUnits[5] = opponentUnits[2];
 
-        Unit myStartingTower = null;
-        Unit opponentStartingTower = null;
+        Unit myTower = null;
+        Unit opponentTower = null;
 
-        BoardState startingBoardState = new BoardState(myStartingUnits, opponentStartingUnits, myStartingTower, opponentStartingTower);
+        BoardState startingBoardState = new BoardState(myUnits, opponentUnits, myTower, opponentTower);
 
         gameBoard = new GameBoard(startingBoardState);
 
@@ -61,72 +62,64 @@ public class GameState : GameObjectList
     {
         base.HandleInput(inputHelper);
         mouseGridPos = gameBoard.ScreenPositionToGridPosition(inputHelper.MousePosition);
-        if(CheckForSelection(inputHelper))
+        if (selectionState == "pick unit")
         {
-            SelectUnit();
-        }
-        else if(CheckForAttack(inputHelper))
-        {
-            AttackUnit();
-        }
-        else if(CheckForMovement(inputHelper))
-        {
-            MoveUnit();
-        }
-    }
-
-    public bool CheckForSelection(InputHelper inputHelper)
-    {
-        return selectionState == "pick unit" && inputHelper.MouseLeftButtonPressed;
-    }
-
-    public bool CheckForAttack(InputHelper inputHelper)
-    {
-        return selectionState == "pick target" && inputHelper.MouseLeftButtonPressed;
-    }
-
-    public bool CheckForMovement(InputHelper inputHelper)
-    {
-        return selectionState == "pick target" && inputHelper.KeyPressed(Microsoft.Xna.Framework.Input.Keys.Space);
-    }
-
-    public void SelectUnit()
-    {
-        selectedUnit = null;
-        for(var i = 0; i < 2; i++)
-        {
-            if(CheckForSameSpace(allStartingUnits[i].Position, mouseGridPos))
+            if (inputHelper.MouseLeftButtonPressed)
             {
-                selectedUnit = allStartingUnits[i];
-                selectionState = "pick target";
+                SelectUnit();
+            }
+        }
+        else if (selectionState == "pick target")
+        {
+            if (inputHelper.MouseLeftButtonPressed)
+            {
+                AttackUnit();
+            }
+            else if (inputHelper.KeyPressed(Microsoft.Xna.Framework.Input.Keys.Space))
+            {
+                MoveUnit();
             }
         }
     }
 
-    public void AttackUnit()
+    public bool SelectUnit()
     {
-        for(var i = 0; i < 2; i++)
+        for (var i = 0; i < 2; i++)
+        {
+            if (mouseGridPos.Equals(allUnits[i].Position))
             {
-                if(CheckForSameSpace(allStartingUnits[i].Position, mouseGridPos))
+                selectedUnit = i;
+                selectionState = "pick target";
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public bool AttackUnit()
+    {
+        selectionState = "pick unit";
+        for (var i = 0; i < 2; i++)
+        {
+            if (i == selectedUnit)
+            {
+                continue;
+            }
+            if (mouseGridPos.Equals(allUnits[i].Position))
+            {
+                if (allUnits[selectedUnit].Attack(allUnits[i]))
                 {
-                    if(selectedUnit.Attack(allStartingUnits[i]))
-                    {
-                        Console.Write("Enemy hit");
-                    }
+                    Console.Write("Enemy hit");
+                    return true;
                 }
             }
-        selectionState = "pick unit";
+        }
+        return false;
     }
 
     public void MoveUnit()
     {
-        selectedUnit.Move(mouseGridPos);
         selectionState = "pick unit";
-    }
-
-
-    public bool CheckForSameSpace(Vector2Int target1, Vector2Int target2)
-    {
-        return Vector2Int.Distance(target1, target2) == 0; //using Distance is dumb, but using == does not work
+        allUnits[selectedUnit].Move(mouseGridPos);
     }
 }
