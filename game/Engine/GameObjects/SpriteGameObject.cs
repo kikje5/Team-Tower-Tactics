@@ -32,8 +32,8 @@ namespace Blok3Game.Engine.GameObjects
 			// set debug values such as custom image and wether its on or off
 			// NOTE: current image might not exit set your own
 			this.bDebug = bDebug;
-			sprBoundingbox = new SpriteSheet(assetName, sheetIndex); 
-		}    
+			sprBoundingbox = new SpriteSheet(assetName, sheetIndex);
+		}
 
 		public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)
 		{
@@ -61,13 +61,13 @@ namespace Blok3Game.Engine.GameObjects
 
 			// Draw custom debug shape
 			// draw corners
-			sprBoundingbox.Draw(spriteBatch, new Vector2 (BoundingBox.Left, BoundingBox.Top), sprBoundingbox.Center, 0.4f, shade);
-			sprBoundingbox.Draw(spriteBatch, new Vector2 (BoundingBox.Right, BoundingBox.Top), sprBoundingbox.Center, 0.4f, shade);
-			sprBoundingbox.Draw(spriteBatch, new Vector2 (BoundingBox.Left, BoundingBox.Bottom), sprBoundingbox.Center, 0.4f, shade);
-			sprBoundingbox.Draw(spriteBatch, new Vector2 (BoundingBox.Right, BoundingBox.Bottom), sprBoundingbox.Center, 0.4f, shade);
+			sprBoundingbox.Draw(spriteBatch, new Vector2(BoundingBox.Left, BoundingBox.Top), sprBoundingbox.Center, 0.4f, shade);
+			sprBoundingbox.Draw(spriteBatch, new Vector2(BoundingBox.Right, BoundingBox.Top), sprBoundingbox.Center, 0.4f, shade);
+			sprBoundingbox.Draw(spriteBatch, new Vector2(BoundingBox.Left, BoundingBox.Bottom), sprBoundingbox.Center, 0.4f, shade);
+			sprBoundingbox.Draw(spriteBatch, new Vector2(BoundingBox.Right, BoundingBox.Bottom), sprBoundingbox.Center, 0.4f, shade);
 
 			// draw center point
-			sprBoundingbox.Draw(spriteBatch, Position, sprBoundingbox.Center, 0.4f, shade);
+			sprBoundingbox.Draw(spriteBatch, Pos, sprBoundingbox.Center, 0.4f, shade);
 		}
 
 		public SpriteSheet Sprite
@@ -99,16 +99,17 @@ namespace Blok3Game.Engine.GameObjects
 		/// <summary>
 		/// Returns / sets the scale of the sprite.
 		/// </summary>
-		public float Scale 
+		public float Scale
 		{
 			get { return scale; }
-			set { scale = value;  }
+			set { scale = value; }
 		}
 
 		/// <summary>
 		/// Set the shade the sprite will be drawn in.
 		/// </summary>
-		public Color Shade {
+		public Color Shade
+		{
 			get { return shade; }
 			set { shade = value; }
 		}
@@ -124,7 +125,7 @@ namespace Blok3Game.Engine.GameObjects
 			get { return origin; }
 			set { origin = value; }
 		}
-		
+
 		public override Rectangle BoundingBox
 		{
 			get
@@ -184,5 +185,5 @@ namespace Blok3Game.Engine.GameObjects
 			}
 			return false;
 		}
-	}	
+	}
 }

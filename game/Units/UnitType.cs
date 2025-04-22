@@ -9,12 +9,13 @@ public class UnitType
     public UnitCoreClass UnitCoreClass;
     public int Damage;
     public int MaxHealth;
-    public int Defence;
+    public int Defense;
     public int Initiative;
     public int Movement;
     public int AttackRange;
     public int SpecialMoveRange;
     public Action<GameObjectList> SpecialAction;
+    public int SpecialActionUses;
 
     public UnitType
     (
@@ -23,7 +24,7 @@ public class UnitType
     UnitCoreClass unitCoreClass,
     int damage,
     int health,
-    int defence,
+    int defense,
     int initiative,
     int movement,
     int attackRange,
@@ -36,11 +37,12 @@ public class UnitType
         UnitCoreClass = unitCoreClass;
         Damage = damage;
         MaxHealth = health;
-        Defence = defence;
+        Defense = defense;
         Initiative = initiative;
         Movement = movement;
         AttackRange = attackRange;
         SpecialMoveRange = specialMoveRange;
         SpecialAction = specialAction;
+        SpecialActionUses = 1;
     }
 }
