@@ -56,42 +56,77 @@ public class GameState : GameObjectList
     public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)
     {
         base.Draw(gameTime, spriteBatch);
-        for(var i = 0; i < 2; i++)
-            {
-        allStartingUnits[i].DrawBoundingBox(spriteBatch);
-            }
     }
     public override void HandleInput(InputHelper inputHelper)
     {
         base.HandleInput(inputHelper);
         mouseGridPos = gameBoard.ScreenPositionToGridPosition(inputHelper.MousePosition);
-        //Console.Write(mouseGridPos);
-        if(selectionState == "pick unit" && inputHelper.MouseLeftButtonPressed)
+        if(CheckForSelection(inputHelper))
         {
-            for(var i = 0; i < 2; i++)
-            {
-                if(Vector2Int.Distance(allStartingUnits[i].Position, mouseGridPos) == 0) //using Distance is dumb, but using == does not work
-                {
-                    selectedUnit = allStartingUnits[i];
-                    Console.Write(allStartingUnits[i].Position);
-                    Console.Write(mouseGridPos);
-                    selectionState = "pick target";
-                    Console.Write("Unit selected");
-                }
-            }
+            SelectUnit();
         }
+        else if(CheckForAttack(inputHelper))
+        {
+            AttackUnit();
+        }
+        else if(CheckForMovement(inputHelper))
+        {
 
-        else if(selectionState == "pick target" && inputHelper.MouseLeftButtonPressed)
+        }
+    }
+
+    public bool CheckForSelection(InputHelper inputHelper)
+    {
+        return selectionState == "pick unit" && inputHelper.MouseLeftButtonPressed;
+    }
+
+    public bool CheckForAttack(InputHelper inputHelper)
+    {
+        return selectionState == "pick target" && inputHelper.MouseLeftButtonPressed;
+    }
+
+    public bool CheckForMovement(InputHelper inputHelper)
+    {
+        return selectionState == "pick target" && inputHelper.KeyPressed(Microsoft.Xna.Framework.Input.Keys.Space);
+    }
+
+    public void SelectUnit()
+    {
+        selectedUnit = null;
+        for(var i = 0; i < 2; i++)
         {
-            for(var i = 0; i < 2; i++)
+            if(CheckForSameSpace(allStartingUnits[i].Position, mouseGridPos))
             {
-                if(Vector2Int.Distance(allStartingUnits[i].Position, mouseGridPos) == 0)
-                {
-                    if(selectedUnit.Attack(allStartingUnits[i])){Console.Write("Enemy hit");}
-                    selectionState = "pick unit";
-                }
+                selectedUnit = allStartingUnits[i];
+                selectionState = "pick target";
             }
         }
-        //if(inputHelper.MouseLeftButtonPressed){Console.Write("test");}
+    }
+
+    public void AttackUnit()
+    {
+        for(var i = 0; i < 2; i++)
+            {
+                if(CheckForSameSpace(allStartingUnits[i].Position, mouseGridPos))
+                {
+                    if(selectedUnit.Attack(allStartingUnits[i]))
+                    {
+                        Console.Write("Enemy hit");
+                    }
+                }
+            }
+        selectionState = "pick unit";
+    }
+
+    public void MoveUnit()
+    {
+        selectedUnit.Move(mouseGridPos);
+        selectionState = "pick unit";
+    }
+
+
+    public bool CheckForSameSpace(Vector2Int target1, Vector2Int target2)
+    {
+        return Vector2Int.Distance(target1, target2) == 0; //using Distance is dumb, but using == does not work
     }
 }
