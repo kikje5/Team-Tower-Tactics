@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Blok3Game.Engine.GameObjects;
+using Microsoft.Xna.Framework.Input;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System;
@@ -9,19 +10,22 @@ using System;
 public class Tower : SpriteGameObject
 {
     private float TowerHP = 15f;
-    public int defence;
+    public int Defence;
     private Vector2 Position;
-    public Tower(Vector2 position, float towerHP, int defence ) : base("Images/Towers/tower")
+    public Tower(Vector2 position, float towerHP, int defence) : base("Images/Towers/tower")
     {
         Position = position;
         TowerHP = towerHP;
-        this.position = new Vector2(100f, 100f);
-        this.TowerHP = towerHP;
-        this.defence = defence;
+        Defence = defence;
         Origin = new Vector2(Sprite.Width / 2, Sprite.Height / 2);
+        // IsMouseVisible = true;
     }
     public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)
     {
+        var mouseState = Mouse.GetState();
+        position = new Vector2(mouseState.X, mouseState.Y);
+        position = new Vector2(mouseState.X, mouseState.Y);
+
         base.Draw(gameTime, spriteBatch);
     }
 
