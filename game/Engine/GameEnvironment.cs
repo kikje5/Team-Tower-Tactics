@@ -7,8 +7,8 @@ using Microsoft.Xna.Framework.Input;
 
 public class GameEnvironment : Game
 {
-    protected GraphicsDeviceManager graphics;
-    protected SpriteBatch spriteBatch;
+    public GraphicsDeviceManager graphics;
+    public SpriteBatch spriteBatch;
     protected InputHelper inputHelper;
     protected Matrix spriteScale;
     protected Point windowSize;
@@ -18,6 +18,8 @@ public class GameEnvironment : Game
     protected static Random random;
     protected static AssetManager assetManager;
     protected static GameSettingsManager gameSettingsManager;
+    public static GameEnvironment instance;
+
 
     public GameEnvironment()
     {
@@ -29,6 +31,7 @@ public class GameEnvironment : Game
         random = new Random();
         assetManager = new AssetManager(Content);
         gameSettingsManager = new GameSettingsManager();
+        instance = this;
     }
 
     protected override void Initialize()
