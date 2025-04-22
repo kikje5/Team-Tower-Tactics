@@ -20,6 +20,8 @@ public class UnitManager
     public UnitManager()
     {
         Kamikaze = new UnitType("kamikaze", null, UnitCoreClass.Attack, 15, 5, 0, 20, 3, 1, 1, null);
+        FireFoot = new UnitType("FireFoot", null, UnitCoreClass.Attack, 15, 8, 0, 17, 3, 1, 1, null);
+
         //name,sprite,core,dmg,hp,df,ini,move,attckrn,spcrng,spc
     }
 }
