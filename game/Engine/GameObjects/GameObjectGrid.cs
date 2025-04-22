@@ -26,7 +26,7 @@ namespace Blok3Game.Engine.GameObjects
 		{
 			grid[x, y] = obj;
 			obj.Parent = this;
-			obj.Position = new Vector2(x * cellWidth, y * cellHeight);
+			obj.Pos = new Vector2(x * cellWidth, y * cellHeight);
 		}
 
 		public GameObject Get(int x, int y)
@@ -89,7 +89,7 @@ namespace Blok3Game.Engine.GameObjects
 		public override void HandleInput(InputHelper inputHelper)
 		{
 			base.HandleInput(inputHelper);
-			
+
 			foreach (GameObject obj in grid)
 			{
 				obj.HandleInput(inputHelper);

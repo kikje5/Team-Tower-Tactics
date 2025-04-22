@@ -10,6 +10,8 @@ public class GameStateManager : IGameLoopObject
     public const string LOBBY_JOIN_OR_CREATE_STATE = "Lobby Join Or Create";
     public const string LOBBY_WAIT_FOR_PLAYERS_STATE = "Lobby Wait For Players";
     public const string LOBBY_JOIN_GAME_STATE = "Lobby Join Game";
+    public const string UNIT_SELECT_STATE = "Unit Select";
+    public const string UNIT_PLACE_STATE = "Unit Place";
     public const string GAME_STATE = "Game";
     public const string GO_TO_PREVIOUS_SCREEN = "GO TO PREVIOUS SCREEN";
 
@@ -42,7 +44,7 @@ public class GameStateManager : IGameLoopObject
         }
         else
         {
-			SwitchToState(name);
+            SwitchToState(name);
         }
     }
 
