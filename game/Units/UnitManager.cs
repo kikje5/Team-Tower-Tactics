@@ -1,9 +1,25 @@
+using System.Collections.Generic;
+
 namespace Blok3Game.Units;
 
 public class UnitManager
 {
+    public List<UnitType> UnitsList = new List<UnitType>();
+    public UnitType Kamikaze;
+    public UnitType FireFoot;
+    public UnitType Assasin;
+    public UnitType Teleporter;
+    public UnitType Golem;
+    public UnitType Yeti;
+    public UnitType HammerGuy;
+    public UnitType TileInterupter;
+    public UnitType Wizard;
+    public UnitType GreekGod;
+
+
     public UnitManager()
     {
-
+        Kamikaze = new UnitType("kamikaze", null, UnitCoreClass.Attack, 15, 5, 0, 20, 3, 1, 1, null);
+        //name,sprite,core,dmg,hp,df,ini,move,attckrn,spcrng,spc
     }
 }
