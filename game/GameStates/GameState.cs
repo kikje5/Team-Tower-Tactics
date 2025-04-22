@@ -17,25 +17,26 @@ public class GameState : GameObjectList
     Unit[] allStartingUnits = new Unit[6];
     UnitManager unitManager = new UnitManager();
     string selectionState = "pick unit";
+    Vector2Int mouseGridPos;
     public GameState() : base()
     {
         int UnitAmount = 3;
         Unit[] myStartingUnits = new Unit[UnitAmount];
-        myStartingUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(1, 1));
-        myStartingUnits[1] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
-        myStartingUnits[2] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
+        myStartingUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(4, 4));
+        //myStartingUnits[1] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
+        //myStartingUnits[2] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
 
         Unit[] opponentStartingUnits = new Unit[UnitAmount];
-        opponentStartingUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(2, 2));
-        opponentStartingUnits[1] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
-        opponentStartingUnits[2] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
+        opponentStartingUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(5, 4));
+        //opponentStartingUnits[1] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
+        //opponentStartingUnits[2] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
 
         allStartingUnits[0] = myStartingUnits[0];
-        allStartingUnits[1] = myStartingUnits[1];
-        allStartingUnits[2] = myStartingUnits[2];
-        allStartingUnits[3] = opponentStartingUnits[0];
-        allStartingUnits[4] = opponentStartingUnits[1];
-        allStartingUnits[5] = opponentStartingUnits[2];
+        //allStartingUnits[1] = myStartingUnits[1];
+        //allStartingUnits[2] = myStartingUnits[2];
+        allStartingUnits[1] = opponentStartingUnits[0];
+        //allStartingUnits[4] = opponentStartingUnits[1];
+        //allStartingUnits[5] = opponentStartingUnits[2];
 
         Unit myStartingTower = null;
         Unit opponentStartingTower = null;
@@ -55,7 +56,7 @@ public class GameState : GameObjectList
     public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)
     {
         base.Draw(gameTime, spriteBatch);
-        for(var i = 0; i < 6; i++)
+        for(var i = 0; i < 2; i++)
             {
         allStartingUnits[i].DrawBoundingBox(spriteBatch);
             }
@@ -63,30 +64,32 @@ public class GameState : GameObjectList
     public override void HandleInput(InputHelper inputHelper)
     {
         base.HandleInput(inputHelper);
-        if(selectionState == "pick unit")
+        mouseGridPos = gameBoard.ScreenPositionToGridPosition(inputHelper.MousePosition);
+        //Console.Write(mouseGridPos);
+        if(selectionState == "pick unit" && inputHelper.MouseLeftButtonPressed)
         {
-            for(var i = 0; i < 6; i++)
+            for(var i = 0; i < 2; i++)
             {
-                if(allStartingUnits[i].BoundingBox.Contains(inputHelper.MousePosition) && inputHelper.MouseLeftButtonPressed)
+                if(Vector2Int.Distance(allStartingUnits[i].Position, mouseGridPos) == 0)
                 {
                     selectedUnit = allStartingUnits[i];
+                    Console.Write(allStartingUnits[i].Position);
+                    Console.Write(mouseGridPos);
                     selectionState = "pick target";
                     Console.Write("Unit selected");
-                    break;
                 }
             }
         }
 
-        if(selectionState == "pick target")
+        else if(selectionState == "pick target" && inputHelper.MouseLeftButtonPressed)
         {
-            for(var i = 0; i < 6; i++)
+            for(var i = 0; i < 2; i++)
             {
-                if(allStartingUnits[i].BoundingBox.Contains(inputHelper.MousePosition) && inputHelper.MouseLeftButtonPressed)
+                if(Vector2Int.Distance(allStartingUnits[i].Position, mouseGridPos) == 0)
                 {
                     selectedUnit.Attack(allStartingUnits[i]);
                     selectionState = "pick unit";
                     Console.Write("Enemy hit");
-                    break;
                 }
             }
         }
