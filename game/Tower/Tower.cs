@@ -8,13 +8,16 @@ using System;
 
 public class Tower : SpriteGameObject
 {
-    private int TowerHP;
-    private int defence;
-    public Tower(Vector2 position, int towerHP, int defence ) : base("Images/Tower/tower")
+    private float TowerHP = 15f;
+    public int defence;
+    public Tower(Vector2 position, float towerHP, int defence ) : base("Images/Towers/tower")
     {
+        Position = position;
         TowerHP = towerHP;
         this.position = new Vector2(100f, 100f);
         this.TowerHP = towerHP;
+        this.defence = defence;
+        Origin = new Vector2(Sprite.Width / 2, Sprite.Height / 2);
     }
     public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)
     {
