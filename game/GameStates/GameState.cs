@@ -5,6 +5,8 @@ using Blok3Game.Engine;
 using Blok3Game.Units;
 using Blok3Game.Engine.UI;
 using Blok3Game.Engine.Helpers;
+using System;
+using Microsoft.Xna.Framework.Graphics;
 
 namespace Blok3Game.GameStates;
 
@@ -13,19 +15,27 @@ public class GameState : GameObjectList
     GameBoard gameBoard;
     Unit selectedUnit;
     Unit[] allStartingUnits = new Unit[6];
+    UnitManager unitManager = new UnitManager();
     string selectionState = "pick unit";
     public GameState() : base()
     {
         int UnitAmount = 3;
         Unit[] myStartingUnits = new Unit[UnitAmount];
-        myStartingUnits[0] = null;
-        myStartingUnits[1] = null;
-        myStartingUnits[2] = null;
+        myStartingUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(1, 1));
+        myStartingUnits[1] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
+        myStartingUnits[2] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
 
         Unit[] opponentStartingUnits = new Unit[UnitAmount];
-        opponentStartingUnits[0] = null;
-        opponentStartingUnits[1] = null;
-        opponentStartingUnits[2] = null;
+        opponentStartingUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(2, 2));
+        opponentStartingUnits[1] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
+        opponentStartingUnits[2] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
+
+        allStartingUnits[0] = myStartingUnits[0];
+        allStartingUnits[1] = myStartingUnits[1];
+        allStartingUnits[2] = myStartingUnits[2];
+        allStartingUnits[3] = opponentStartingUnits[0];
+        allStartingUnits[4] = opponentStartingUnits[1];
+        allStartingUnits[5] = opponentStartingUnits[2];
 
         Unit myStartingTower = null;
         Unit opponentStartingTower = null;
@@ -42,31 +52,44 @@ public class GameState : GameObjectList
         Add(gameBoard);
     }
 
+    public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)
+    {
+        base.Draw(gameTime, spriteBatch);
+        for(var i = 0; i < 6; i++)
+            {
+        allStartingUnits[i].DrawBoundingBox(spriteBatch);
+            }
+    }
     public override void HandleInput(InputHelper inputHelper)
     {
         base.HandleInput(inputHelper);
         if(selectionState == "pick unit")
         {
-            for(var i = 0; i <= 6; i++)
+            for(var i = 0; i < 6; i++)
             {
                 if(allStartingUnits[i].BoundingBox.Contains(inputHelper.MousePosition) && inputHelper.MouseLeftButtonPressed)
                 {
                     selectedUnit = allStartingUnits[i];
                     selectionState = "pick target";
+                    Console.Write("Unit selected");
+                    break;
                 }
             }
         }
 
         if(selectionState == "pick target")
         {
-            for(var i = 0; i <= 6; i++)
+            for(var i = 0; i < 6; i++)
             {
                 if(allStartingUnits[i].BoundingBox.Contains(inputHelper.MousePosition) && inputHelper.MouseLeftButtonPressed)
                 {
                     selectedUnit.Attack(allStartingUnits[i]);
                     selectionState = "pick unit";
+                    Console.Write("Enemy hit");
+                    break;
                 }
             }
         }
+        //if(inputHelper.MouseLeftButtonPressed){Console.Write("test");}
     }
 }
