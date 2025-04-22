@@ -1,12 +1,24 @@
-using System;
-using System.Numerics;
-using System.Runtime.CompilerServices;
-using Blok3Game.Engine.GameObjects;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Blok3Game.Engine.GameObjects;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System;
 
-private class Tower : SpriteGameObject
+
+public class Tower : SpriteGameObject
 {
-    public Vector2 Position;
     private int TowerHP;
+    private int defence;
+    public Tower(Vector2 position, int towerHP, int defence ) : base("Images/Tower/tower")
+    {
+        TowerHP = towerHP;
+        this.position = new Vector2(100f, 100f);
+        this.TowerHP = towerHP;
+    }
+    public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)
+    {
+        base.Draw(gameTime, spriteBatch);
+    }
 
 }
