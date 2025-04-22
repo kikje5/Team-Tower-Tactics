@@ -64,7 +64,7 @@ public class GameState : GameObjectList
                 if(allStartingUnits[i].BoundingBox.Contains(inputHelper.MousePosition) && inputHelper.MouseLeftButtonPressed)
                 {
                     selectedUnit.Attack(allStartingUnits[i]);
-                    selectionState = "pick target";
+                    selectionState = "pick unit";
                 }
             }
         }
