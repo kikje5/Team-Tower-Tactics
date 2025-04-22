@@ -26,12 +26,10 @@ namespace BaseProject
             GameStateManager.AddGameState(GameStateManager.UNIT_SELECT_STATE, new UnitSelectionState());
             GameStateManager.AddGameState(GameStateManager.UNIT_PLACE_STATE, new UnitPlacementState());
             GameStateManager.AddGameState(GameStateManager.GAME_STATE, new GameState());
-            GameStateManager.AddGameState("TITLESCREEN", new TitleScreen());
+            GameStateManager.AddGameState("TITLE_SCREEN", new TitleScreen());
             GameStateManager.AddGameState("GAME", new GameState());
             GameStateManager.SwitchTo("TITLE_SCREEN");
             GameStateManager.SwitchTo(GameStateManager.LOBBY_JOIN_OR_CREATE_STATE);
-
-
 
         }
 

@@ -22,25 +22,24 @@ namespace Blok3Game.GameStates
 
             startButton = new Button(new Vector2
             (GameEnvironment.Screen.X / 2 + 100,
-            GameEnvironment.Screen.Y / 2 + 300), 0.35f, "Images/UI/MenuButton");
+            GameEnvironment.Screen.Y / 2 + 300), 0.35f, "MenuButton");
             startButton.Text = "Find Room";
             startButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo("LEVEL");
             Add(startButton);
 
             loginButton = new Button(new Vector2
             (GameEnvironment.Screen.X / 2 + 100,
-            GameEnvironment.Screen.Y / 2 + 250), 0.35f, "Images/UI/MenuButton");
+            GameEnvironment.Screen.Y / 2 + 250), 0.35f, "MenuButton");
             loginButton.Text = "Login";
             loginButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo("LOGIN");
             Add(loginButton);
 
             exitButton = new Button(new Vector2
             (GameEnvironment.Screen.X / 2 + 100,
-            GameEnvironment.Screen.Y / 2 + 200), 0.35f, "Images/UI/MenuButton");
+            GameEnvironment.Screen.Y / 2 + 200), 0.35f, "MenuButton");
             exitButton.Text = "Exit";
             exitButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo("EXIT");
             Add(exitButton);
-
 
         }
 
