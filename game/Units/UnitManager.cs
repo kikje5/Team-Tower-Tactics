@@ -28,6 +28,7 @@ public class UnitManager
         Yeti = new UnitType("Yeti", null, UnitCoreClass.Defence, 5, 20, 5, 6, 1, 1, 1, null);
         HammerGuy = new UnitType("HammerGuy", null, UnitCoreClass.Defence, 10, 20, 5, 5, 2, 1, 1, null);
 
+        TileInterupter = new UnitType("TileInterupter", null, UnitCoreClass.Support, 5, 13, 2, 13, 2, 1, 1, null);
 
 
         //name,sprite,core,dmg,hp,df,ini,move,attckrn,spcrng,spc
