@@ -8,13 +8,13 @@ namespace Blok3Game.Engine.UI
     {
         public SpriteSheet Sprite => background.Sprite;
         private SpriteGameObject background;
-        private TextGameObject text;        
+        private TextGameObject text;
 
         public bool Disabled { get; set; }
 
         public Button(Vector2 position, float scale, string imageName) : base()
         {
-            Position = position;
+            Pos = position;
 
             AddBackground(scale, imageName);
             AddText();
@@ -26,7 +26,7 @@ namespace Blok3Game.Engine.UI
         {
             background = new SpriteGameObject($"Images/UI/{imageName}", 0, "button");
             background.Scale = scale;
-            AddBackground(background);            
+            AddBackground(background);
         }
 
         private void AddText()
@@ -82,7 +82,7 @@ namespace Blok3Game.Engine.UI
             {
                 //use text width and height to center text
                 text.Text = value;
-                text.Position = new Vector2(
+                text.Pos = new Vector2(
                     background.Width / 2 - text.Size.X / 2,
                     background.Height / 2 - text.Size.Y / 2);
             }
