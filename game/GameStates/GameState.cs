@@ -3,12 +3,17 @@ using Microsoft.Xna.Framework;
 using Blok3Game.Board;
 using Blok3Game.Engine;
 using Blok3Game.Units;
+using Blok3Game.Engine.UI;
+using Blok3Game.Engine.Helpers;
 
 namespace Blok3Game.GameStates;
 
 public class GameState : GameObjectList
 {
     GameBoard gameBoard;
+    Unit selectedUnit;
+    Unit[] allStartingUnits = new Unit[6];
+    string selectionState = "pick unit";
     public GameState() : base()
     {
         int UnitAmount = 3;
@@ -35,5 +40,33 @@ public class GameState : GameObjectList
         gameBoard.SetPosition(newBoardPosition);
 
         Add(gameBoard);
+    }
+
+    public override void HandleInput(InputHelper inputHelper)
+    {
+        base.HandleInput(inputHelper);
+        if(selectionState == "pick unit")
+        {
+            for(var i = 0; i <= 6; i++)
+            {
+                if(allStartingUnits[i].BoundingBox.Contains(inputHelper.MousePosition) && inputHelper.MouseLeftButtonPressed)
+                {
+                    selectedUnit = allStartingUnits[i];
+                    selectionState = "pick target";
+                }
+            }
+        }
+
+        if(selectionState == "pick target")
+        {
+            for(var i = 0; i <= 6; i++)
+            {
+                if(allStartingUnits[i].BoundingBox.Contains(inputHelper.MousePosition) && inputHelper.MouseLeftButtonPressed)
+                {
+                    selectedUnit.Attack(allStartingUnits[i]);
+                    selectionState = "pick target";
+                }
+            }
+        }
     }
 }
