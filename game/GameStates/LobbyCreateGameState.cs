@@ -77,6 +77,7 @@ namespace Blok3Game.GameStates
             }
 
             uiElement.UIElementState = UIElementMouseState.Normal;
+
         }
     }
 }

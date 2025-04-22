@@ -9,6 +9,10 @@ namespace Blok3Game.GameStates;
 public class GameState : GameObjectList
 {
     GameBoard gameBoard;
+    private Tower tower;
+
+
+
     public GameState() : base()
     {
         int UnitAmount = 3;
@@ -35,5 +39,8 @@ public class GameState : GameObjectList
         gameBoard.SetPosition(newBoardPosition);
 
         Add(gameBoard);
+        Add(tower = new Tower(new Vector2(0, 0), 15, 5));
+
+
     }
 }
