@@ -18,7 +18,7 @@ namespace Blok3Game.GameStates
         private Queue<CreateRoomData> createRoomsDuringNextUICycle;
 
         public LobbyJoinOrCreateState() : base()
-        {   
+        {
             CreateButtons();
             createRoomsDuringNextUICycle = new Queue<CreateRoomData>();
             activeRooms = new Dictionary<string, Button>();
@@ -39,10 +39,10 @@ namespace Blok3Game.GameStates
         {
             base.Reset();
             SocketClient.Instance.SendDataPacket(new ActiveRoomsData());
-        }      
+        }
 
         private void AddRoomInfo(CreateRoomData room)
-        {   
+        {
             createRoomsDuringNextUICycle.Enqueue(room);
         }
 
@@ -56,10 +56,10 @@ namespace Blok3Game.GameStates
                 if (!activeRooms.ContainsKey(room.RoomId))
                 {
                     Button button = CreateButton(
-                        new Vector2(211, 200 + 60 * activeRooms.Count), 
-                        room.RoomId, 
-                        OnEnterRoomButtonClicked, 
-                        BUTTON_SCALE, 
+                        new Vector2(211, 200 + 60 * activeRooms.Count),
+                        room.RoomId,
+                        OnEnterRoomButtonClicked,
+                        BUTTON_SCALE,
                         "Button_Big@1x4");
 					activeRooms.Add(room.RoomId, button);
                 }
@@ -102,9 +102,9 @@ namespace Blok3Game.GameStates
             RemoveRoomFromList(removeRoomData.RoomId);
         }
 
-        private void CreateButtons() 
+        private void CreateButtons()
         {
-            CreateButton(new Vector2(150, 525), "CREATE GAME", OnButtonCreateClicked);
+            CreateButton(new Vector2(400, 425), "CREATE GAME", OnButtonCreateClicked);
         }
 
         private void OnButtonCreateClicked(UIElement element)
@@ -119,7 +119,7 @@ namespace Blok3Game.GameStates
             Button button = uiElement as Button;
             string roomid = button.Text;
 			GameEnvironment.AssetManager.AudioManager.PlaySoundEffect("button_agree");
-            if (roomid != null) 
+            if (roomid != null)
             {
                 SocketClient.Instance.RoomId = roomid;
                 nextScreenName = GameStateManager.LOBBY_JOIN_GAME_STATE;
