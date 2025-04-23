@@ -5,17 +5,33 @@ using Microsoft.Xna.Framework.Input;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System;
+using Blok3Game.Engine;
 
 
 public class Tower : SpriteGameObject
 {
-    private int _towerMaxHP { get; set; } = 15;
-    private int _towerCurrentHP { get; set; } = 15;
+    private int _towerMaxHP = 15;
+    private int _towerCurrentHP = 15;
     public int Defence;
-    private Vector2 Position;
-    public Tower(Vector2 position, int towerHP, int defence) : base("Images/Towers/tower")
+    private Vector2Int _position;
+    public Vector2Int Position
     {
-        Position = position;
+        get {return _position; }
+        set {_position = value;}
+    }
+    public int TowerMaxHP
+    {
+        get {return _towerMaxHP; }
+        set {_towerMaxHP = value;}
+    }
+    public int TowerCurrentHP
+    {
+        get {return _towerCurrentHP; }
+        set {_towerCurrentHP = value;}
+    }
+    public Tower(Vector2Int position, int towerHP, int defence) : base("Images/Towers/tower")
+    {
+        _position = position;
         _towerMaxHP = towerHP;
         _towerCurrentHP = towerHP;
         Defence = defence;
