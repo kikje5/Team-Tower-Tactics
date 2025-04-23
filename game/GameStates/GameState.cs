@@ -119,25 +119,14 @@ public class GameState : GameObjectList
             {
                 SelectUnit();
             }
-<<<<<<< game/GameStates/GameState.cs
             if (turnState == TurnStates.UnitMoving)
-=======
-        }
-        else if (selectionState == "pick target")
-        {
-            if (inputHelper.MouseLeftButtonPressed)
-            {
-                AttackUnit();
-                AttackTower();
-            }
-            else if (inputHelper.KeyPressed(Microsoft.Xna.Framework.Input.Keys.Space))
->>>>>>> game/GameStates/GameState.cs
             {
                 MoveUnit();
             }
             if (turnState == TurnStates.UnitAttacking)
             {
                 AttackUnit();
+                AttackTower();
             }
         }
 
@@ -243,18 +232,19 @@ public class GameState : GameObjectList
 
     public bool AttackTower()
     {
-        selectionState = "pick unit";
         for (var i = 0; i < 2; i++)
         {
             if (mouseGridPos.Equals(allTowers[i].Position))
             {
-                if (allUnits[selectedUnit].Attack(allTowers[i]))
+                if (allUnits[_selectedUnit].Attack(allTowers[i]))
                 {
+                    turnState = TurnStates.MyTurn;
                     Console.Write("Tower hit" + allTowers[i].TowerCurrentHP);
                     return true;
                 }
             }
         }
+        turnState = TurnStates.SelectedUnit;
         return false;
     }
 
@@ -268,20 +258,17 @@ public class GameState : GameObjectList
                 return false;
             }
         }
-<<<<<<< game/GameStates/GameState.cs
-        turnState = TurnStates.MyTurn;
-        allUnits[_selectedUnit].Move(mouseGridPos);
-=======
+
         for (var i = 0; i < 2; i++)
         {
             if (allTowers[i].IsAlive && allTowers[i].Position.Equals(mouseGridPos))
             {
+                turnState = TurnStates.SelectedUnit;
                 return false;
             }
         }
-        selectionState = "pick unit";
-        allUnits[selectedUnit].Move(mouseGridPos);
->>>>>>> game/GameStates/GameState.cs
+        turnState = TurnStates.MyTurn;
+        allUnits[_selectedUnit].Move(mouseGridPos);
         return true;
     }
 
