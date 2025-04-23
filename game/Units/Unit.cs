@@ -8,7 +8,7 @@ public class Unit : SpriteGameObject
 {
     public UnitType UnitType;
     public Vector2Int Position;
-    private bool _isActive = true;
+    public bool IsAlive = true;
     private int _specialActionUsesLeft;
     public int CurrentHealth;
     //TODO: add array status effects
@@ -18,25 +18,6 @@ public class Unit : SpriteGameObject
         CurrentHealth = unitType.MaxHealth;
         _specialActionUsesLeft = unitType.SpecialActionUses;
         Position = position;
-    }
-
-    public override void Update(Microsoft.Xna.Framework.GameTime gameTime)
-    {
-        base.Update(gameTime);
-        CheckDeath();
-    }
-
-    public override void Draw(Microsoft.Xna.Framework.GameTime gameTime, SpriteBatch spriteBatch)
-    {
-        base.Draw(gameTime, spriteBatch);
-    }
-
-    private void CheckDeath()
-    {
-        if (CurrentHealth <= 0)
-        {
-            _isActive = false;
-        }
     }
 
     public bool Attack(Unit targetUnit) //This functions lowers the hp of the target unit, checking if a unit can be targeted will be done somewhere else
@@ -56,6 +37,10 @@ public class Unit : SpriteGameObject
         {
             targetUnit.CurrentHealth -= damageDealt;
         }
+        if (targetUnit.CurrentHealth <= 0)
+        {
+            targetUnit.IsAlive = false;
+        }
     }
 
     public bool Attack() //overload for tower
@@ -71,7 +56,7 @@ public class Unit : SpriteGameObject
 
     public bool CheckIfAttackTargetIsValid(Unit targetUnit) //checks if the target is valid
     {
-        return CheckAttackRange(targetUnit) && targetUnit._isActive;
+        return CheckAttackRange(targetUnit) && targetUnit.IsAlive;
     }
 
     public bool CheckIfAttackTargetIsValid() //checks if the target is valid
