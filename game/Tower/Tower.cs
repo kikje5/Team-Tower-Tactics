@@ -30,7 +30,7 @@ public class Tower : SpriteGameObject
         get {return _towerCurrentHP; }
         set {_towerCurrentHP = value;}
     }
-    public Tower(Vector2Int position, int towerHP, int defence) : base("Images/Towers/BlueTower")
+    public Tower(Vector2Int position, int towerHP, int defence, string towerSprite) : base(towerSprite)
     {
         _position = position;
         _towerMaxHP = towerHP;

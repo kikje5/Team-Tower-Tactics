@@ -1,4 +1,4 @@
-using Blok3Game.Engine.GameObjects;
+﻿using Blok3Game.Engine.GameObjects;
 using Microsoft.Xna.Framework;
 using Blok3Game.Board;
 using Blok3Game.Engine;
@@ -25,12 +25,12 @@ public class GameState : GameObjectList
     {
         int UnitAmount = 3;
         Unit[] myUnits = new Unit[UnitAmount];
-        myUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(4, 4));
+        myUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(4, 4)); //testing for knight guy :D 
         //myUnits[1] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
         //myUnits[2] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
 
         Unit[] opponentUnits = new Unit[UnitAmount];
-        opponentUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(5, 5));
+        opponentUnits[0] = new Unit(unitManager.KnightGuy, new Vector2Int(5, 5));
         //opponentUnits[1] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
         //opponentUnits[2] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
 
@@ -41,8 +41,8 @@ public class GameState : GameObjectList
         //allUnits[4] = opponentUnits[1];
         //allUnits[5] = opponentUnits[2];
 
-        Tower myTower = new Tower(new Vector2Int(1, 1), 15, 0);
-        Tower opponentTower = new Tower(new Vector2Int(2, 2), 15, 0);
+        Tower myTower = new Tower(new Vector2Int(1, 1), 15, 0, "Images/Towers/BlueTower");
+        Tower opponentTower = new Tower(new Vector2Int(2, 2), 15, 0, "Images/Towers/RedTower");
 
         allTowers[0] = myTower;
         allTowers[1] = opponentTower;
