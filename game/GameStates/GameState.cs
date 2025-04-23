@@ -158,6 +158,13 @@ public class GameState : GameObjectList
                 return false;
             }
         }
+        for (var i = 0; i < 2; i++)
+        {
+            if (allTowers[i].Position.Equals(mouseGridPos))
+            {
+                return false;
+            }
+        }
         selectionState = "pick unit";
         allUnits[selectedUnit].Move(mouseGridPos);
         return true;
