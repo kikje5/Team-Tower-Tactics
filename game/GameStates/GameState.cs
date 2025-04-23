@@ -80,7 +80,7 @@ public class GameState : GameObjectList
             if (inputHelper.MouseLeftButtonPressed)
             {
                 AttackUnit();
-                //AttackTower
+                AttackTower();
             }
             else if (inputHelper.KeyPressed(Microsoft.Xna.Framework.Input.Keys.Space))
             {
