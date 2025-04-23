@@ -22,10 +22,6 @@ public class Tower : SpriteGameObject
     }
     public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)
     {
-        var mouseState = Mouse.GetState();
-        position = new Vector2(mouseState.X, mouseState.Y);
-        position = new Vector2(mouseState.X, mouseState.Y);
-
         base.Draw(gameTime, spriteBatch);
     }
 

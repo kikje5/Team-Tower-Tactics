@@ -49,7 +49,7 @@ public class GameState : GameObjectList
         gameBoard.SetPosition(newBoardPosition);
 
         Add(gameBoard);
-        Add(tower = new Tower(new Vector2(0, 0), 15, 5));
+        Add(tower = new Tower(new Vector2(500, 500), 15, 5));
 
 
     }
