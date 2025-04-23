@@ -42,7 +42,7 @@ namespace Blok3Game.GameStates
 
             exitButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 50, GameEnvironment.Screen.Y / 2 + 200), 0.4f, "MenuButton");
             exitButton.Text = "Exit";
-            exitButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo("EXIT");
+            exitButton.Clicked += (sender) => GameEnvironment.Instance.Exit();
             Add(exitButton);
         }
 
