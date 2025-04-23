@@ -13,6 +13,18 @@
 
 #---------------------------------- Content ---------------------------------#
 
+#begin ../../../../../../Downloads/MenuButton.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:../../../../../../Downloads/MenuButton.png;Images/UI/MenuButton.png
+
 #begin Audio/AudioEffects/button_agree.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
@@ -45,6 +57,7 @@
 /processorParam:TextureFormat=Compressed
 /build:Fonts/SpriteFont@20px.spritefont
 
+#begin Images/Towers/tower.png
 #begin Images/Tiles/DarkGrayTile.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -55,6 +68,7 @@
 /processorParam:ResizeToPowerOfTwo=False
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
+/build:Images/Towers/tower.png
 /build:Images/Tiles/DarkGrayTile.png
 
 #begin Images/Tiles/LightGrayTile.png
@@ -141,3 +155,14 @@
 /processorParam:TextureFormat=Color
 /build:Images/Units/placeholder.png
 
+#begin Images/UI/TitleScreen.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Images/UI/TitleScreen.png

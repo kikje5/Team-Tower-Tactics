@@ -1,4 +1,4 @@
-﻿using Blok3Game.Engine.GameObjects;
+using Blok3Game.Engine.GameObjects;
 using Microsoft.Xna.Framework;
 using Blok3Game.Board;
 using Blok3Game.Engine;
@@ -18,6 +18,7 @@ public class GameState : GameObjectList
     UnitManager unitManager = new UnitManager();
     string selectionState = "pick unit";
     Vector2Int mouseGridPos;
+
     public GameState() : base()
     {
         int UnitAmount = 3;
@@ -50,6 +51,7 @@ public class GameState : GameObjectList
         gameBoard.SetPosition(newBoardPosition);
 
         Add(gameBoard);
+
     }
 
     public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)

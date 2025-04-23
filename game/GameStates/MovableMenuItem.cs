@@ -1,4 +1,4 @@
-﻿using Blok3Game.Engine.GameObjects;
+using Blok3Game.Engine.GameObjects;
 using Blok3Game.Engine.JSON;
 using Blok3Game.Engine.SocketIOClient;
 using Blok3Game.Engine.UI;
@@ -64,6 +64,24 @@ namespace Blok3Game.GameStates
             }
         }
 
+
+		protected void DisplayErrorMessage(string message, Action onMessageDisappeared = null)
+		{
+			ErrorMessage errorMessage = new ErrorMessage(message);
+			errorMessage.Position = new Vector2()
+			{
+				X = (GameEnvironment.Screen.X - errorMessage.Size.X) / 2,
+				Y = (GameEnvironment.Screen.Y - errorMessage.Size.Y) / 2 - 150
+			};
+
+			errorMessage.OnTimerEnd += (ErrorMessage errorMessage) =>
+			{
+				Remove(errorMessage);
+				onMessageDisappeared?.Invoke();
+			};
+			Add(errorMessage);
+		}
+
         protected void DisplayErrorMessage(string message, Action onMessageDisappeared = null)
         {
             ErrorMessage errorMessage = new ErrorMessage(message);
@@ -80,6 +98,7 @@ namespace Blok3Game.GameStates
             };
             Add(errorMessage);
         }
+
 
         protected void AddButton(Button button)
         {
@@ -167,7 +186,7 @@ namespace Blok3Game.GameStates
             this.animationState = animationState;
         }
 
-        private void CreateBackground()
+        public virtual void CreateBackground()
         {
             background = new SpriteGameObject("Images/UI/Frame", 0, "background");
             background.Scale = 0.3f;
