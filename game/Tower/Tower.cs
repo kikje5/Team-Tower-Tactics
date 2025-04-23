@@ -9,13 +9,15 @@ using System;
 
 public class Tower : SpriteGameObject
 {
-    private float TowerHP = 15f; //test
+    private int _towerMaxHP { get; set; } = 15;
+    private int _towerCurrentHP { get; set; } = 15;
     public int Defence;
     private Vector2 Position;
-    public Tower(Vector2 position, float towerHP, int defence) : base("Images/Towers/tower")
+    public Tower(Vector2 position, int towerHP, int defence) : base("Images/Towers/tower")
     {
         Position = position;
-        TowerHP = towerHP;
+        _towerMaxHP = towerHP;
+        _towerCurrentHP = towerHP;
         Defence = defence;
         Origin = new Vector2(Sprite.Width / 2, Sprite.Height / 2);
         // IsMouseVisible = true;
