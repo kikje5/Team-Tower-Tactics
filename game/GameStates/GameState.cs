@@ -127,6 +127,7 @@ public class GameState : GameObjectList
             if (turnState == TurnStates.UnitAttacking)
             {
                 AttackUnit();
+                AttackTower();
             }
         }
 
@@ -232,18 +233,19 @@ public class GameState : GameObjectList
 
     public bool AttackTower()
     {
-        selectionState = "pick unit";
         for (var i = 0; i < 2; i++)
         {
             if (mouseGridPos.Equals(allTowers[i].Position))
             {
-                if (allUnits[selectedUnit].Attack(allTowers[i]))
+                if (allUnits[_selectedUnit].Attack(allTowers[i]))
                 {
+                    turnState = TurnStates.MyTurn;
                     Console.Write("Tower hit" + allTowers[i].TowerCurrentHP);
                     return true;
                 }
             }
         }
+        turnState = TurnStates.SelectedUnit;
         return false;
     }
 
@@ -252,6 +254,15 @@ public class GameState : GameObjectList
         for (var i = 0; i < 2; i++)
         {
             if (allUnits[i].IsAlive && allUnits[i].Position.Equals(mouseGridPos))
+            {
+                turnState = TurnStates.SelectedUnit;
+                return false;
+            }
+        }
+
+        for (var i = 0; i < 2; i++)
+        {
+            if (allTowers[i].IsAlive && allTowers[i].Position.Equals(mouseGridPos))
             {
                 turnState = TurnStates.SelectedUnit;
                 return false;
