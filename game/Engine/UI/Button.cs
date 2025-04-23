@@ -14,7 +14,7 @@ namespace Blok3Game.Engine.UI
 
         public Button(Vector2 position, float scale, string imageName) : base()
         {
-            Pos = position;
+            Position = position;
 
             AddBackground(scale, imageName);
             AddText();
@@ -82,7 +82,7 @@ namespace Blok3Game.Engine.UI
             {
                 //use text width and height to center text
                 text.Text = value;
-                text.Pos = new Vector2(
+                text.Position = new Vector2(
                     background.Width / 2 - text.Size.X / 2,
                     background.Height / 2 - text.Size.Y / 2);
             }

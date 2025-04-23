@@ -65,27 +65,10 @@ namespace Blok3Game.GameStates
         }
 
 
-		protected void DisplayErrorMessage(string message, Action onMessageDisappeared = null)
-		{
-			ErrorMessage errorMessage = new ErrorMessage(message);
-			errorMessage.Position = new Vector2()
-			{
-				X = (GameEnvironment.Screen.X - errorMessage.Size.X) / 2,
-				Y = (GameEnvironment.Screen.Y - errorMessage.Size.Y) / 2 - 150
-			};
-
-			errorMessage.OnTimerEnd += (ErrorMessage errorMessage) =>
-			{
-				Remove(errorMessage);
-				onMessageDisappeared?.Invoke();
-			};
-			Add(errorMessage);
-		}
-
         protected void DisplayErrorMessage(string message, Action onMessageDisappeared = null)
         {
             ErrorMessage errorMessage = new ErrorMessage(message);
-            errorMessage.Pos = new Vector2()
+            errorMessage.Position = new Vector2()
             {
                 X = (GameEnvironment.Screen.X - errorMessage.Size.X) / 2,
                 Y = (GameEnvironment.Screen.Y - errorMessage.Size.Y) / 2 - 150
@@ -98,7 +81,6 @@ namespace Blok3Game.GameStates
             };
             Add(errorMessage);
         }
-
 
         protected void AddButton(Button button)
         {
@@ -157,9 +139,9 @@ namespace Blok3Game.GameStates
 
         private void MoveToCenter()
         {
-            if (Pos.Y < (GameEnvironment.Screen.Y - background.Height) / 2)
+            if (Position.Y < (GameEnvironment.Screen.Y - background.Height) / 2)
             {
-                Pos += Vector2.UnitY * ANIMATION_SPEED;
+                Position += Vector2.UnitY * ANIMATION_SPEED;
             }
             else
             {
@@ -170,9 +152,9 @@ namespace Blok3Game.GameStates
 
         private void MoveToTop()
         {
-            if (Pos.Y > -background.Height)
+            if (Position.Y > -background.Height)
             {
-                Pos -= Vector2.UnitY * ANIMATION_SPEED;
+                Position -= Vector2.UnitY * ANIMATION_SPEED;
             }
             else
             {
@@ -191,8 +173,8 @@ namespace Blok3Game.GameStates
             background = new SpriteGameObject("Images/UI/Frame", 0, "background");
             background.Scale = 0.3f;
 
-            //use the width and height of the background to position it in the center of the screen
-            background.Pos = new Vector2((GameEnvironment.Screen.X - background.Width) / 2,
+            //use the width and height of the background to positionition it in the center of the screen
+            background.Position = new Vector2((GameEnvironment.Screen.X - background.Width) / 2,
                 (GameEnvironment.Screen.Y - background.Height) / 2 - 50);
             Add(background);
         }
@@ -201,30 +183,30 @@ namespace Blok3Game.GameStates
         {
             base.Reset();
             animationState = AnimationState.IdleOffscreenInactive;
-            Pos = new Vector2(0, -background.Height);
+            Position = new Vector2(0, -background.Height);
             Animate(AnimationState.MovingInscreenInactive);
         }
 
-        protected TextGameObject CreateText(Vector2 position, string text)
+        protected TextGameObject CreateText(Vector2 positionition, string text)
         {
             TextGameObject textObject = new TextGameObject("Fonts/SpriteFont", 1, "text");
-            textObject.Pos = position;
+            textObject.Position = positionition;
             textObject.Color = Color.Black;
             textObject.Text = text;
             Add(textObject);
             return textObject;
         }
 
-        protected TextInput CreateTextInputField(Vector2 position, string accompanyingText)
+        protected TextInput CreateTextInputField(Vector2 positionition, string accompanyingText)
         {
-            CreateText(position - Vector2.UnitY * 20, accompanyingText);
-            TextInput textInput = new TextInput(position, 0.2f);
+            CreateText(positionition - Vector2.UnitY * 20, accompanyingText);
+            TextInput textInput = new TextInput(positionition, 0.2f);
             AddTextInput(textInput);
             return textInput;
         }
-        protected Button CreateButton(Vector2 position, string text, Action<UIElement> onPressed, float scale = BUTTON_SCALE, string imageName = "Button@1x4")
+        protected Button CreateButton(Vector2 positionition, string text, Action<UIElement> onPressed, float scale = BUTTON_SCALE, string imageName = "Button@1x4")
         {
-            Button button = new Button(position, scale, imageName);
+            Button button = new Button(positionition, scale, imageName);
             button.Text = text;
             button.Clicked += onPressed;
             AddButton(button);

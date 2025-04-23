@@ -15,6 +15,9 @@ public class GameStateManager : IGameLoopObject
     public const string UNIT_PLACE_STATE = "Unit Place";
     public const string GAME_STATE = "Game";
     public const string GO_TO_PREVIOUS_SCREEN = "GO TO PREVIOUS SCREEN";
+    public const string TITLE_SCREEN = "Title Screen";
+    public const string SIGNUP = "Signup Screen";
+    public const string LOGIN = "Login Screen";
 
     private readonly Stack<string> previousGameStates = new Stack<string>();
     private string currentStateName = string.Empty;

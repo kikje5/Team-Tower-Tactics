@@ -39,7 +39,7 @@ namespace Blok3Game.Engine.GameObjects
 			visible = true;
 		}
 
-		public virtual Vector2 Pos
+		public virtual Vector2 Position
 		{
 			get { return position; }
 			set { position = value; }
@@ -57,11 +57,11 @@ namespace Blok3Game.Engine.GameObjects
 			{
 				if (parent != null)
 				{
-					return parent.GlobalPosition + Pos;
+					return parent.GlobalPosition + Position;
 				}
 				else
 				{
-					return Pos;
+					return Position;
 				}
 			}
 		}

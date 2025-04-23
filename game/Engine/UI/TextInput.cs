@@ -41,7 +41,7 @@ namespace Blok3Game.Engine.UI
 
         public TextInput(Vector2 position, float scale) : base()
         {
-            Pos = position;
+            Position = position;
 
             AddBackground(scale);
             AddText();
@@ -60,7 +60,7 @@ namespace Blok3Game.Engine.UI
         {
             text = new TextGameObject("Fonts/SpriteFont", 1, "text");
             text.Text = "";
-            text.Pos = new Vector2(20, background.Height / 2 - text.Size.Y / 2 - 5);
+            text.Position = new Vector2(20, background.Height / 2 - text.Size.Y / 2 - 5);
             Add(text);
         }
 
