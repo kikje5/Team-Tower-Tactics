@@ -172,7 +172,7 @@ public class GameState : GameObjectList
 
     private void SetAttackableTiles()
     {
-        Vector2Int[] reachableTiles = gameBoard.GetReachableSquares(allUnits[_selectedUnit].Position, allUnits[_selectedUnit].UnitType.AttackRange);
+        Vector2Int[] reachableTiles = gameBoard.GetAttackableSquares(allUnits[_selectedUnit].Position, allUnits[_selectedUnit].UnitType.AttackRange);
         List<Rectangle> attackableTiles = new List<Rectangle>();
         foreach (Vector2Int tile in reachableTiles)
         {
