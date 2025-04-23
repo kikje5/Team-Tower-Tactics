@@ -5,28 +5,47 @@ using Microsoft.Xna.Framework.Input;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System;
+using Blok3Game.Engine;
 
 
 public class Tower : SpriteGameObject
 {
-    private float TowerHP = 15f;
+    private int _towerMaxHP = 15;
+    private int _towerCurrentHP = 15;
     public int Defence;
-    private Vector2 Position;
-    public Tower(Vector2 position, float towerHP, int defence) : base("Images/Towers/tower")
+    public bool IsAlive = true;
+    private Vector2Int _position;
+    public Vector2Int Position
     {
-        Position = position;
-        TowerHP = towerHP;
+        get {return _position; }
+        set {_position = value;}
+    }
+    public int TowerMaxHP
+    {
+        get {return _towerMaxHP; }
+        set {_towerMaxHP = value;}
+    }
+    public int TowerCurrentHP
+    {
+        get {return _towerCurrentHP; }
+        set {_towerCurrentHP = value;}
+    }
+    public Tower(Vector2Int position, int towerHP, int defence) : base("Images/Towers/tower")
+    {
+        _position = position;
+        _towerMaxHP = towerHP;
+        _towerCurrentHP = towerHP;
         Defence = defence;
         Origin = new Vector2(Sprite.Width / 2, Sprite.Height / 2);
         // IsMouseVisible = true;
     }
     public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)
     {
-        base.Draw(gameTime, spriteBatch);
+        //base.Draw(gameTime, spriteBatch);
     }
 
 }
 
-// TODO: try fixing tower position to grid 
+// TODO: try fixing tower position to grid
 // TODO: add tower health bar
-// TODO: link to mouse position for placement 
+// TODO: link to mouse position for placement

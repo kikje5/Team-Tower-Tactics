@@ -43,15 +43,28 @@ public class Unit : SpriteGameObject
         }
     }
 
-    public bool Attack() //overload for tower
+    public bool Attack(Tower targetTower) //overload for tower
     //TODO: Uncomment the code after a tower class has been added
     {
-        if (CheckIfAttackTargetIsValid())
+        if (CheckIfAttackTargetIsValid(targetTower))
         {
-            //TowerHP -= UnitType.Damage;
+            ApplyDamage(targetTower);
             return true; //action has been taken because target was in range
         }
         return false; //action could not be taken because target was out of range
+    }
+
+    private void ApplyDamage(Tower targetTower)
+    {
+        int damageDealt = UnitType.Damage - targetTower.Defence;
+        if (damageDealt > 0) //to prevent negative damage from healing target unit
+        {
+            targetTower.TowerCurrentHP -= damageDealt;
+        }
+        if (targetTower.TowerCurrentHP <= 0)
+        {
+            targetTower.IsAlive = false;
+        }
     }
 
     public bool CheckIfAttackTargetIsValid(Unit targetUnit) //checks if the target is valid
@@ -59,9 +72,9 @@ public class Unit : SpriteGameObject
         return CheckAttackRange(targetUnit) && targetUnit.IsAlive;
     }
 
-    public bool CheckIfAttackTargetIsValid() //checks if the target is valid
+    public bool CheckIfAttackTargetIsValid(Tower targetTower) //checks if the target is valid
     {
-        return CheckAttackRange();
+        return CheckAttackRange(targetTower);
     }
 
     private bool CheckAttackRange(Unit targetUnit)
@@ -69,17 +82,10 @@ public class Unit : SpriteGameObject
         return Vector2Int.Distance(Position, targetUnit.Position) <= UnitType.AttackRange;
     }
 
-    private bool CheckAttackRange() //Overload tower
+    private bool CheckAttackRange(Tower targetTower) //Overload tower
     {
         //TODO: Uncomment the code after a tower class has been added
-        //if(Vector2.Distance(Position, Tower.Position) <= UnitType.AttackRange)
-        //{
-        return true; //Target can be attacked
-        //}
-        //else
-        //{
-        //    return false; //target can not be attacked
-        //}
+        return Vector2Int.Distance(Position, targetTower.Position) <= UnitType.AttackRange;
     }
 
     public bool Move(Vector2Int targetSpace)
