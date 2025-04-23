@@ -95,7 +95,7 @@ public class GameBoard : GameObject
 
 	private void DrawTower(Tower tower, SpriteBatch spriteBatch)
 	{
-		if (tower == null)
+		if (tower == null || !tower.IsAlive)
 		{
 			return;
 		}

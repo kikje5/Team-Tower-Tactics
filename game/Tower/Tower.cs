@@ -13,6 +13,7 @@ public class Tower : SpriteGameObject
     private int _towerMaxHP = 15;
     private int _towerCurrentHP = 15;
     public int Defence;
+    public bool IsAlive = true;
     private Vector2Int _position;
     public Vector2Int Position
     {
@@ -40,7 +41,7 @@ public class Tower : SpriteGameObject
     }
     public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)
     {
-        base.Draw(gameTime, spriteBatch);
+        //base.Draw(gameTime, spriteBatch);
     }
 
 }
