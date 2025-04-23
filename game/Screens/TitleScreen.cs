@@ -12,6 +12,7 @@ namespace Blok3Game.GameStates
 
         private Button startButton;
         private Button signUpButton;
+        private Button loginButton;
         private Button exitButton;
         private SpriteGameObject customBackground;
         public TitleScreen() : base()
@@ -23,17 +24,23 @@ namespace Blok3Game.GameStates
             customBackground.Position = new Vector2(0, 0);
             Add(customBackground);
 
-            startButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 50, GameEnvironment.Screen.Y / 2 + 50), 0.35f, "MenuButton");
+            startButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 50, GameEnvironment.Screen.Y / 2 + 50), 0.4f, "MenuButton");
             startButton.Text = "Find Room";
             startButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo("LEVEL");
             Add(startButton);
 
-            signUpButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 50, GameEnvironment.Screen.Y / 2 + 100), 0.35f, "MenuButton");
+            signUpButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 50, GameEnvironment.Screen.Y / 2 + 100), 0.4f, "MenuButton");
             signUpButton.Text = "SignUp";
             signUpButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo("SIGNUP");
             Add(signUpButton);
 
-            exitButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 50, GameEnvironment.Screen.Y / 2 + 150), 0.35f, "MenuButton");
+
+            loginButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 50, GameEnvironment.Screen.Y / 2 + 150), 0.4f, "MenuButton");
+            loginButton.Text = "Login";
+            loginButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo("LOGIN");
+            Add(loginButton);
+
+            exitButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 50, GameEnvironment.Screen.Y / 2 + 200), 0.4f, "MenuButton");
             exitButton.Text = "Exit";
             exitButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo("EXIT");
             Add(exitButton);
