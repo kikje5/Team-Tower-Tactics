@@ -14,7 +14,9 @@ public class GameState : GameObjectList
 {
     GameBoard gameBoard;
     int selectedUnit;
+    int selectedTower;
     Unit[] allUnits = new Unit[6];
+    Tower[] allTowers = new Tower[2];
     UnitManager unitManager = new UnitManager();
     string selectionState = "pick unit";
     Vector2Int mouseGridPos;
@@ -77,6 +79,7 @@ public class GameState : GameObjectList
             if (inputHelper.MouseLeftButtonPressed)
             {
                 AttackUnit();
+                //AttackTower
             }
             else if (inputHelper.KeyPressed(Microsoft.Xna.Framework.Input.Keys.Space))
             {
@@ -121,6 +124,23 @@ public class GameState : GameObjectList
                 if (allUnits[selectedUnit].Attack(allUnits[i]))
                 {
                     Console.Write("Enemy hit");
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public bool AttackTower()
+    {
+        selectionState = "pick unit";
+        for (var i = 0; i < 2; i++)
+        {
+            if (mouseGridPos.Equals(allTowers[i].Position))
+            {
+                if (allUnits[selectedUnit].Attack(allTowers[i]))
+                {
+                    Console.Write("Tower hit");
                     return true;
                 }
             }
