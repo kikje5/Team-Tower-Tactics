@@ -12,11 +12,12 @@ public class Unit : SpriteGameObject
     private int _specialActionUsesLeft;
     public int CurrentHealth;
     //TODO: add array status effects
-    public Unit(UnitType unitType) : base(unitType.Sprite, 0, "", 0, false)
+    public Unit(UnitType unitType, Vector2Int position) : base(unitType.Sprite, 0, "", 0, false)
     {
         UnitType = unitType;
         CurrentHealth = unitType.MaxHealth;
         _specialActionUsesLeft = unitType.SpecialActionUses;
+        Position = position;
     }
 
     public override void Update(Microsoft.Xna.Framework.GameTime gameTime)
