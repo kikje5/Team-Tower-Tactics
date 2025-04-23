@@ -141,7 +141,7 @@ public class GameState : GameObjectList
             {
                 if (allUnits[selectedUnit].Attack(allTowers[i]))
                 {
-                    Console.Write("Tower hit");
+                    Console.Write("Tower hit" + allTowers[i].TowerCurrentHP);
                     return true;
                 }
             }
@@ -160,7 +160,7 @@ public class GameState : GameObjectList
         }
         for (var i = 0; i < 2; i++)
         {
-            if (allTowers[i].Position.Equals(mouseGridPos))
+            if (allTowers[i].IsAlive && allTowers[i].Position.Equals(mouseGridPos))
             {
                 return false;
             }

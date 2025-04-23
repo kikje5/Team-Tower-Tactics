@@ -63,7 +63,7 @@ public class Unit : SpriteGameObject
         }
         if (targetTower.TowerCurrentHP <= 0)
         {
-            //TODO: End the match
+            targetTower.IsAlive = false;
         }
     }
 
