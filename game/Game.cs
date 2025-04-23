@@ -1,8 +1,9 @@
-﻿using System;
+using System;
 using Blok3Game.Engine.AssetHandler;
 using Blok3Game.Engine.JSON;
 using Blok3Game.Engine.SocketIOClient;
 using Blok3Game.GameStates;
+using Blok3Game.Units;
 using Microsoft.Xna.Framework;
 
 namespace BaseProject
@@ -22,7 +23,10 @@ namespace BaseProject
             GameStateManager.AddGameState(GameStateManager.LOBBY_CREATE_GAME_STATE, new LobbyCreateGameState());
             GameStateManager.AddGameState(GameStateManager.LOBBY_JOIN_GAME_STATE, new LobbyJoinGameState());
             GameStateManager.AddGameState(GameStateManager.LOBBY_WAIT_FOR_PLAYERS_STATE, new LobbyWaitForPlayersState());
+            GameStateManager.AddGameState(GameStateManager.UNIT_SELECT_STATE, new UnitSelectionState());
+            GameStateManager.AddGameState(GameStateManager.UNIT_PLACE_STATE, new UnitPlacementState());
             GameStateManager.AddGameState(GameStateManager.GAME_STATE, new GameState());
+ 
             GameStateManager.AddGameState("TITLE_SCREEN", new TitleScreen());
             GameStateManager.AddGameState("LOGIN", new LoginScreen());
             GameStateManager.AddGameState("SIGNUP", new SignUpScreen());
@@ -32,6 +36,10 @@ namespace BaseProject
 
             // demo titlescreen
             // GameStateManager.SwitchTo(GameStateManager.LOBBY_JOIN_OR_CREATE_STATE);
+
+
+            //GameStateManager.SwitchTo(GameStateManager.LOBBY_JOIN_OR_CREATE_STATE);
+            GameStateManager.SwitchTo(GameStateManager.GAME_STATE);
 
         }
 

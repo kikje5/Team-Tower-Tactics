@@ -17,7 +17,7 @@ namespace Blok3Game.Engine.GameObjects
 			this.layer = layer;
 			this.id = id;
 			position = Vector2.Zero;
-			velocity = Vector2.Zero; 
+			velocity = Vector2.Zero;
 			visible = true;
 		}
 
@@ -39,7 +39,7 @@ namespace Blok3Game.Engine.GameObjects
 			visible = true;
 		}
 
-		public virtual Vector2 Position
+		public virtual Vector2 Pos
 		{
 			get { return position; }
 			set { position = value; }
@@ -57,11 +57,11 @@ namespace Blok3Game.Engine.GameObjects
 			{
 				if (parent != null)
 				{
-					return parent.GlobalPosition + Position;
+					return parent.GlobalPosition + Pos;
 				}
 				else
 				{
-					return Position;
+					return Pos;
 				}
 			}
 		}

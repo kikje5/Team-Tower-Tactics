@@ -1,0 +1,105 @@
+using System;
+using Blok3Game.Engine;
+using Blok3Game.Engine.GameObjects;
+using Blok3Game.Engine.Helpers;
+using Blok3Game.Units;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+
+namespace Blok3Game.Board;
+public class GameBoard : GameObject
+{
+	public int TileSize = 52;
+	private int _unitSize = 48;
+	public Vector2Int BoardSize { get; } = new Vector2Int(8, 8);
+	private Vector2Int _unitTileOffset;
+	private Texture2D _boardTexture { get; }
+	private Vector2Int _position { get; set; }
+	private Rectangle _boardRectangle { get; set; }
+	private BoardState _boardState { get; set; }
+
+	public GameBoard(BoardState startingBoardState)
+	{
+		_boardTexture = BoardTextureGenerator.GenerateBoardTexture(BoardSize, TileSize);
+		_boardState = startingBoardState;
+
+		SetPosition(new Vector2Int(0, 0));
+
+		_unitTileOffset = new Vector2Int((TileSize - _unitSize) / 2, (TileSize - _unitSize) / 2);
+	}
+
+	public override void Update(GameTime gameTime) {/*Board doesn't do anything every frame*/ }
+
+	public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)
+	{
+		spriteBatch.Draw(_boardTexture, _boardRectangle, Color.White);
+
+		DrawBoardState(gameTime, spriteBatch);
+	}
+
+	public override void HandleInput(InputHelper inputHelper)
+	{
+		//TODO: handle input
+	}
+
+	public override void Reset() { }
+
+	public void SetPosition(Vector2Int new_position)
+	{
+		_position = new_position;
+		_boardRectangle = new Rectangle(_position.X, _position.Y, _boardTexture.Width, _boardTexture.Height);
+	}
+
+	public void SetStartingBoardState(BoardState startingBoardState)
+	{
+		_boardState = startingBoardState;
+	}
+
+	private void DrawBoardState(GameTime gameTime, SpriteBatch spriteBatch)
+	{
+		//Draw Units
+		Unit[] myUnits = _boardState.MyUnits;
+		Unit[] opponentUnits = _boardState.OpponentUnits;
+		for (int i = 0; i < myUnits.Length; i++)
+		{
+			Unit unit = myUnits?[i];
+			DrawUnit(unit, spriteBatch);
+		}
+
+		for (int i = 0; i < opponentUnits.Length; i++)
+		{
+			Unit unit = opponentUnits?[i];
+			DrawUnit(unit, spriteBatch);
+		}
+		//Draw Tower
+
+		//Draw Tile Effects
+	}
+
+	private void DrawUnit(Unit unit, SpriteBatch spriteBatch)
+	{
+		if (unit == null || !unit.Visible)
+		{
+			return;
+		}
+		Texture2D sprite = unit.Sprite.Sprite;
+		Vector2Int gridPosition = unit.Position;
+		Vector2Int screenPosition = GridPositionToScreenPosition(gridPosition) + _unitTileOffset;
+		Rectangle unitRectangle = new Rectangle(screenPosition.X, screenPosition.Y, _unitSize, _unitSize);
+
+		spriteBatch.Draw(sprite, unitRectangle, Color.White);
+	}
+
+	public Vector2Int GridPositionToScreenPosition(Vector2Int gridPosition)
+	{
+		return _position + new Vector2Int(gridPosition.X * TileSize, gridPosition.Y * TileSize);
+	}
+
+	public Vector2Int ScreenPositionToGridPosition(Vector2 screenPosition)
+	{
+		return new Vector2Int((int)((screenPosition.X - _position.X) / TileSize), (int)((screenPosition.Y - _position.Y) / TileSize));
+	}
+
+	//TODO: ADD functions to change the Board state
+
+}

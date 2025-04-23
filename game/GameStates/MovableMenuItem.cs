@@ -1,4 +1,4 @@
-﻿using Blok3Game.Engine.GameObjects;
+using Blok3Game.Engine.GameObjects;
 using Blok3Game.Engine.JSON;
 using Blok3Game.Engine.SocketIOClient;
 using Blok3Game.Engine.UI;
@@ -52,17 +52,18 @@ namespace Blok3Game.GameStates
         protected virtual void HandleIncomingMessages()
         {
             //override this method to handle incoming messages.
-			//use the following code to subscribe to a message:
-			SocketClient.Instance.SubscribeToDataPacket<ErrorData>(OnErrorMessageDataReceived);
+            //use the following code to subscribe to a message:
+            SocketClient.Instance.SubscribeToDataPacket<ErrorData>(OnErrorMessageDataReceived);
         }
 
-		private void OnErrorMessageDataReceived(ErrorData data)
-		{
-			if (IsActive)
-			{
-				DisplayErrorMessage(data.Reason);
-			}
-		}
+        private void OnErrorMessageDataReceived(ErrorData data)
+        {
+            if (IsActive)
+            {
+                DisplayErrorMessage(data.Reason);
+            }
+        }
+
 
 		protected void DisplayErrorMessage(string message, Action onMessageDisappeared = null)
 		{
@@ -80,6 +81,24 @@ namespace Blok3Game.GameStates
 			};
 			Add(errorMessage);
 		}
+
+        protected void DisplayErrorMessage(string message, Action onMessageDisappeared = null)
+        {
+            ErrorMessage errorMessage = new ErrorMessage(message);
+            errorMessage.Pos = new Vector2()
+            {
+                X = (GameEnvironment.Screen.X - errorMessage.Size.X) / 2,
+                Y = (GameEnvironment.Screen.Y - errorMessage.Size.Y) / 2 - 150
+            };
+
+            errorMessage.OnTimerEnd += (ErrorMessage errorMessage) =>
+            {
+                Remove(errorMessage);
+                onMessageDisappeared?.Invoke();
+            };
+            Add(errorMessage);
+        }
+
 
         protected void AddButton(Button button)
         {
@@ -138,9 +157,9 @@ namespace Blok3Game.GameStates
 
         private void MoveToCenter()
         {
-            if (Position.Y < (GameEnvironment.Screen.Y - background.Height) / 2)
+            if (Pos.Y < (GameEnvironment.Screen.Y - background.Height) / 2)
             {
-                Position += Vector2.UnitY * ANIMATION_SPEED;
+                Pos += Vector2.UnitY * ANIMATION_SPEED;
             }
             else
             {
@@ -151,9 +170,9 @@ namespace Blok3Game.GameStates
 
         private void MoveToTop()
         {
-            if (Position.Y > -background.Height)
+            if (Pos.Y > -background.Height)
             {
-                Position -= Vector2.UnitY * ANIMATION_SPEED;
+                Pos -= Vector2.UnitY * ANIMATION_SPEED;
             }
             else
             {
@@ -173,7 +192,7 @@ namespace Blok3Game.GameStates
             background.Scale = 0.3f;
 
             //use the width and height of the background to position it in the center of the screen
-            background.Position = new Vector2((GameEnvironment.Screen.X - background.Width) / 2,
+            background.Pos = new Vector2((GameEnvironment.Screen.X - background.Width) / 2,
                 (GameEnvironment.Screen.Y - background.Height) / 2 - 50);
             Add(background);
         }
@@ -182,14 +201,14 @@ namespace Blok3Game.GameStates
         {
             base.Reset();
             animationState = AnimationState.IdleOffscreenInactive;
-            Position = new Vector2(0, -background.Height);
+            Pos = new Vector2(0, -background.Height);
             Animate(AnimationState.MovingInscreenInactive);
         }
 
         protected TextGameObject CreateText(Vector2 position, string text)
         {
             TextGameObject textObject = new TextGameObject("Fonts/SpriteFont", 1, "text");
-            textObject.Position = position;
+            textObject.Pos = position;
             textObject.Color = Color.Black;
             textObject.Text = text;
             Add(textObject);
