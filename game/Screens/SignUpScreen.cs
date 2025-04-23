@@ -19,15 +19,13 @@ namespace Blok3Game.GameStates
 
             signUpButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 50, GameEnvironment.Screen.Y / 2 + 100), 0.35f, "MenuButton");
             signUpButton.Text = "Submit";
-            signUpButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo("TITLE_SCREEN");
+            signUpButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.TITLE_SCREEN);
             Add(signUpButton);
-
 
             background = new SpriteGameObject("Images/UI/TextInput@1x2", 0, "background");
             background.Scale = Scale;
             background.Position = new Vector2(GameEnvironment.Screen.X / 2 - 100, GameEnvironment.Screen.Y / 2);
             Add(background);
-
 
             textGameObject = new TextGameObject("Fonts/SpriteFont", 1, "text");
             textGameObject.Text = "";
