@@ -43,10 +43,10 @@ public class Unit : SpriteGameObject
         }
     }
 
-    public bool Attack() //overload for tower
+    public bool Attack(Tower targetTower) //overload for tower
     //TODO: Uncomment the code after a tower class has been added
     {
-        if (CheckIfAttackTargetIsValid())
+        if (CheckIfAttackTargetIsValid(targetTower))
         {
             //TowerHP -= UnitType.Damage;
             return true; //action has been taken because target was in range
@@ -59,9 +59,9 @@ public class Unit : SpriteGameObject
         return CheckAttackRange(targetUnit) && targetUnit.IsAlive;
     }
 
-    public bool CheckIfAttackTargetIsValid() //checks if the target is valid
+    public bool CheckIfAttackTargetIsValid(Tower targetTower) //checks if the target is valid
     {
-        return CheckAttackRange();
+        return CheckAttackRange(targetTower);
     }
 
     private bool CheckAttackRange(Unit targetUnit)
@@ -69,10 +69,10 @@ public class Unit : SpriteGameObject
         return Vector2Int.Distance(Position, targetUnit.Position) <= UnitType.AttackRange;
     }
 
-    private bool CheckAttackRange() //Overload tower
+    private bool CheckAttackRange(Tower targetTower) //Overload tower
     {
         //TODO: Uncomment the code after a tower class has been added
-        //if(Vector2.Distance(Position, Tower.Position) <= UnitType.AttackRange)
+        if(Vector2Int.Distance(Position, targetTower.Position) <= UnitType.AttackRange)
         //{
         return true; //Target can be attacked
         //}
