@@ -26,7 +26,7 @@ namespace Blok3Game.Engine.GameObjects
 		{
 			grid[x, y] = obj;
 			obj.Parent = this;
-			obj.Pos = new Vector2(x * cellWidth, y * cellHeight);
+			obj.Position = new Vector2(x * cellWidth, y * cellHeight);
 		}
 
 		public GameObject Get(int x, int y)

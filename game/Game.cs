@@ -26,14 +26,13 @@ namespace BaseProject
             GameStateManager.AddGameState(GameStateManager.UNIT_SELECT_STATE, new UnitSelectionState());
             GameStateManager.AddGameState(GameStateManager.UNIT_PLACE_STATE, new UnitPlacementState());
             GameStateManager.AddGameState(GameStateManager.GAME_STATE, new GameState());
-            GameStateManager.AddGameState("TITLE_SCREEN", new TitleScreen());
-            GameStateManager.AddGameState("LOGIN", new LoginScreen());
-            GameStateManager.AddGameState("SIGNUP", new SignUpScreen());
 
-            GameStateManager.SwitchTo("TITLE_SCREEN");
+            GameStateManager.AddGameState(GameStateManager.TITLE_SCREEN, new TitleScreen());
+            GameStateManager.AddGameState(GameStateManager.LOGIN, new LoginScreen());
+            GameStateManager.AddGameState(GameStateManager.SIGNUP, new SignUpScreen());
 
+            GameStateManager.SwitchTo(GameStateManager.TITLE_SCREEN);
 
-            // demo titlescreen
             // GameStateManager.SwitchTo(GameStateManager.LOBBY_JOIN_OR_CREATE_STATE);
 
         }

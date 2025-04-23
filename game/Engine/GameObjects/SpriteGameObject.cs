@@ -67,7 +67,7 @@ namespace Blok3Game.Engine.GameObjects
 			sprBoundingbox.Draw(spriteBatch, new Vector2(BoundingBox.Right, BoundingBox.Bottom), sprBoundingbox.Center, 0.4f, shade);
 
 			// draw center point
-			sprBoundingbox.Draw(spriteBatch, Pos, sprBoundingbox.Center, 0.4f, shade);
+			sprBoundingbox.Draw(spriteBatch, Position, sprBoundingbox.Center, 0.4f, shade);
 		}
 
 		public SpriteSheet Sprite

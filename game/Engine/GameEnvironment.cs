@@ -32,6 +32,7 @@ public class GameEnvironment : Game
         assetManager = new AssetManager(Content);
         gameSettingsManager = new GameSettingsManager();
         instance = this;
+        IsMouseVisible = true;
     }
 
     protected override void Initialize()
