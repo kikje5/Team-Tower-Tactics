@@ -60,6 +60,8 @@ public class GameBoard : GameObject
 		//Draw Units
 		Unit[] myUnits = _boardState.MyUnits;
 		Unit[] opponentUnits = _boardState.OpponentUnits;
+		Tower myTower = _boardState.MyTower;
+		Tower opponentTower = _boardState.OpponentTower;
 		for (int i = 0; i < myUnits.Length; i++)
 		{
 			Unit unit = myUnits?[i];
@@ -72,7 +74,8 @@ public class GameBoard : GameObject
 			DrawUnit(unit, spriteBatch);
 		}
 		//Draw Tower
-
+		DrawTower(myTower, spriteBatch);
+		DrawTower(opponentTower, spriteBatch);
 		//Draw Tile Effects
 	}
 
@@ -84,6 +87,20 @@ public class GameBoard : GameObject
 		}
 		Texture2D sprite = unit.Sprite.Sprite;
 		Vector2Int gridPosition = unit.Position;
+		Vector2Int screenPosition = GridPositionToScreenPosition(gridPosition) + _unitTileOffset;
+		Rectangle unitRectangle = new Rectangle(screenPosition.X, screenPosition.Y, _unitSize, _unitSize);
+
+		spriteBatch.Draw(sprite, unitRectangle, Color.White);
+	}
+
+	private void DrawTower(Tower tower, SpriteBatch spriteBatch)
+	{
+		if (tower == null || !tower.IsAlive)
+		{
+			return;
+		}
+		Texture2D sprite = tower.Sprite.Sprite;
+		Vector2Int gridPosition = tower.Position;
 		Vector2Int screenPosition = GridPositionToScreenPosition(gridPosition) + _unitTileOffset;
 		Rectangle unitRectangle = new Rectangle(screenPosition.X, screenPosition.Y, _unitSize, _unitSize);
 

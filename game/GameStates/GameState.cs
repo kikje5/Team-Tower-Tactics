@@ -14,7 +14,9 @@ public class GameState : GameObjectList
 {
     GameBoard gameBoard;
     int selectedUnit;
+    int selectedTower;
     Unit[] allUnits = new Unit[6];
+    Tower[] allTowers = new Tower[2];
     UnitManager unitManager = new UnitManager();
     string selectionState = "pick unit";
     Vector2Int mouseGridPos;
@@ -39,8 +41,11 @@ public class GameState : GameObjectList
         //allUnits[4] = opponentUnits[1];
         //allUnits[5] = opponentUnits[2];
 
-        Unit myTower = null;
-        Unit opponentTower = null;
+        Tower myTower = new Tower(new Vector2Int(1, 1), 15, 0);
+        Tower opponentTower = new Tower(new Vector2Int(2, 2), 15, 0);
+
+        allTowers[0] = myTower;
+        allTowers[1] = opponentTower;
 
         BoardState startingBoardState = new BoardState(myUnits, opponentUnits, myTower, opponentTower);
 
@@ -75,6 +80,7 @@ public class GameState : GameObjectList
             if (inputHelper.MouseLeftButtonPressed)
             {
                 AttackUnit();
+                AttackTower();
             }
             else if (inputHelper.KeyPressed(Microsoft.Xna.Framework.Input.Keys.Space))
             {
@@ -126,11 +132,35 @@ public class GameState : GameObjectList
         return false;
     }
 
+    public bool AttackTower()
+    {
+        selectionState = "pick unit";
+        for (var i = 0; i < 2; i++)
+        {
+            if (mouseGridPos.Equals(allTowers[i].Position))
+            {
+                if (allUnits[selectedUnit].Attack(allTowers[i]))
+                {
+                    Console.Write("Tower hit" + allTowers[i].TowerCurrentHP);
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     public bool MoveUnit()
     {
         for (var i = 0; i < 2; i++)
         {
             if (allUnits[i].IsAlive && allUnits[i].Position.Equals(mouseGridPos))
+            {
+                return false;
+            }
+        }
+        for (var i = 0; i < 2; i++)
+        {
+            if (allTowers[i].IsAlive && allTowers[i].Position.Equals(mouseGridPos))
             {
                 return false;
             }

@@ -10,13 +10,13 @@ public class BoardState
 	public Unit[] OpponentUnits { get; }
 
 	//TODO: change type of towers to tower
-	public Unit MyTower { get; }
-	public Unit OpponentTower { get; }
+	public Tower MyTower { get; }
+	public Tower OpponentTower { get; }
 
 	//TODO: when Tile Effects are implemented change <int> to <TileEffect>
 	public List<int> TileEffects { get; }
 
-	public BoardState(Unit[] myUnits, Unit[] opponentUnits, Unit myTower, Unit opponentTower)
+	public BoardState(Unit[] myUnits, Unit[] opponentUnits, Tower myTower, Tower opponentTower)
 	{
 		MyUnits = myUnits;
 		OpponentUnits = opponentUnits;
