@@ -1,10 +1,8 @@
 using Microsoft.Xna.Framework;
 using Blok3Game.Engine.UI;
 using Blok3Game.Engine.GameObjects;
-using Microsoft.Xna.Framework.Graphics;
 using Blok3Game.Engine.Helpers;
 using System.Collections.Generic;
-using System.Runtime.CompilerServices;
 
 namespace Blok3Game.GameStates
 {
