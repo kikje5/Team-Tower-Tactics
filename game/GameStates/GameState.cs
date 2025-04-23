@@ -39,8 +39,8 @@ public class GameState : GameObjectList
         //allUnits[4] = opponentUnits[1];
         //allUnits[5] = opponentUnits[2];
 
-        Unit myTower = null;
-        Unit opponentTower = null;
+        Tower myTower = new Tower(new Vector2Int(1, 1), 15, 0);
+        Tower opponentTower = new Tower(new Vector2Int(1, 1), 15, 0);
 
         BoardState startingBoardState = new BoardState(myUnits, opponentUnits, myTower, opponentTower);
 
