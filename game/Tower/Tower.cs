@@ -9,7 +9,7 @@ using System;
 
 public class Tower : SpriteGameObject
 {
-    private float TowerHP = 15f;
+    private float TowerHP = 15f; //test
     public int Defence;
     private Vector2 Position;
     public Tower(Vector2 position, float towerHP, int defence) : base("Images/Towers/tower")
@@ -27,6 +27,6 @@ public class Tower : SpriteGameObject
 
 }
 
-// TODO: try fixing tower position to grid 
+// TODO: try fixing tower position to grid
 // TODO: add tower health bar
-// TODO: link to mouse position for placement 
+// TODO: link to mouse position for placement
