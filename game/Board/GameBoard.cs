@@ -5,6 +5,7 @@ using Blok3Game.Engine.Helpers;
 using Blok3Game.Units;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using System.Collections.Generic;
 
 namespace Blok3Game.Board;
 public class GameBoard : GameObject
@@ -98,6 +99,25 @@ public class GameBoard : GameObject
 	public Vector2Int ScreenPositionToGridPosition(Vector2 screenPosition)
 	{
 		return new Vector2Int((int)((screenPosition.X - _position.X) / TileSize), (int)((screenPosition.Y - _position.Y) / TileSize));
+	}
+
+	public Vector2Int[] GetReachableSquares(Vector2Int position, int Range)
+	{
+		List<Vector2Int> reachableSquares = new List<Vector2Int>();
+
+		for (int x = 0; x <= BoardSize.X; x++)
+		{
+			for (int y = 0; y <= BoardSize.Y; y++)
+			{
+				Vector2Int gridPosition = new Vector2Int(x, y);
+				if (gridPosition != position && Vector2Int.Distance(position, gridPosition) <= Range)
+				{
+					reachableSquares.Add(gridPosition);
+				}
+			}
+		}
+
+		return reachableSquares.ToArray();
 	}
 
 	//TODO: ADD functions to change the Board state
