@@ -11,22 +11,22 @@ public class UnitManager
     public UnitType Teleporter;
     public UnitType Golem;
     public UnitType Yeti;
-    public UnitType HammerGuy;
+    public UnitType KnightGuy;
     public UnitType TileInterupter;
     public UnitType Wizard;
     public UnitType GreekGod;
 
     public UnitManager()
     {
-        //name, sprite, core, damage, health, defence, initiative, movement, attckrange, specialrange, special
-        Kamikaze = new UnitType("kamikaze", "Images/Units/placeholder", UnitCoreClass.Attack, 15, 5, 0, 20, 3, 1, 1, null);
+        //name, sprite, core, damage, health, defence, initiative, movement, attackrange, specialrange, special
+        Kamikaze = new UnitType("kamikaze", "Images/Units/BlueKamikaze", UnitCoreClass.Attack, 15, 5, 0, 20, 3, 1, 1, null);
         FireFoot = new UnitType("FireFoot", null, UnitCoreClass.Attack, 15, 8, 0, 17, 3, 1, 1, null);
         Assasin = new UnitType("Assasin", null, UnitCoreClass.Attack, 15, 6, 0, 18, 3, 1, 3, null);
         Teleporter = new UnitType("Teleporter", null, UnitCoreClass.Attack, 10, 8, 0, 19, 4, 1, 1, null);
 
         Golem = new UnitType("Golem", null, UnitCoreClass.Defence, 5, 20, 5, 8, 1, 1, 1, null);
         Yeti = new UnitType("Yeti", null, UnitCoreClass.Defence, 5, 20, 5, 6, 1, 1, 1, null);
-        HammerGuy = new UnitType("HammerGuy", null, UnitCoreClass.Defence, 10, 20, 5, 5, 2, 1, 1, null);
+        KnightGuy = new UnitType("KnightGuy", "Images/Units/RedKnight", UnitCoreClass.Defence, 10, 20, 5, 5, 2, 1, 1, null);
 
         TileInterupter = new UnitType("TileInterupter", null, UnitCoreClass.Support, 5, 13, 2, 13, 2, 1, 1, null);
         Wizard = new UnitType("Wizard", null, UnitCoreClass.Support, 5, 12, 2, 12, 1, 1, 1, null);
@@ -42,7 +42,7 @@ public class UnitManager
 
         UnitsList.Add(Golem);
         UnitsList.Add(Yeti);
-        UnitsList.Add(HammerGuy);
+        UnitsList.Add(KnightGuy);
 
         UnitsList.Add(TileInterupter);
         UnitsList.Add(Wizard);
