@@ -5,6 +5,8 @@ using Blok3Game.Engine.Helpers;
 using Blok3Game.Units;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Blok3Game.Board;
 public class GameBoard : GameObject
@@ -115,6 +117,122 @@ public class GameBoard : GameObject
 	public Vector2Int ScreenPositionToGridPosition(Vector2 screenPosition)
 	{
 		return new Vector2Int((int)((screenPosition.X - _position.X) / TileSize), (int)((screenPosition.Y - _position.Y) / TileSize));
+	}
+
+	public Vector2Int[] GetReachableSquares(Vector2Int position, int Range)
+	{
+		List<Vector2Int> reachableSquares = new List<Vector2Int>();
+
+		for (int x = 0; x <= BoardSize.X; x++)
+		{
+			for (int y = 0; y <= BoardSize.Y; y++)
+			{
+				Vector2Int gridPosition = new Vector2Int(x, y);
+				if (IsSquareOccupied(gridPosition))
+				{
+					continue;
+				}
+				if (gridPosition != position && Vector2Int.Distance(position, gridPosition) <= Range)
+				{
+					reachableSquares.Add(gridPosition);
+				}
+			}
+		}
+		return reachableSquares.ToArray();
+	}
+
+	public Vector2Int[] GetAttackableSquares(Vector2Int position, int Range)
+	{
+		List<Vector2Int> attackableSquares = new List<Vector2Int>();
+		List<Vector2Int> reachableSquares = new List<Vector2Int>();
+
+		for (int x = 0; x <= BoardSize.X; x++)
+		{
+			for (int y = 0; y <= BoardSize.Y; y++)
+			{
+				Vector2Int gridPosition = new Vector2Int(x, y);
+				if (gridPosition != position && Vector2Int.Distance(position, gridPosition) <= Range)
+				{
+					reachableSquares.Add(gridPosition);
+				}
+			}
+		}
+
+		Unit[] opponentUnits = _boardState.OpponentUnits;
+		Vector2Int opponentTower = _boardState.OpponentTower.Position;
+
+		for (int i = 0; i < reachableSquares.Count; i++)
+		{
+			Vector2Int gridPosition = reachableSquares[i];
+			if (gridPosition.Equals(opponentTower))
+			{
+				attackableSquares.Add(gridPosition);
+			}
+			for (int j = 0; j < 1/*opponentUnits.Length*/; j++)
+			{
+				Vector2Int opponentUnit = opponentUnits[j].Position;
+				if (gridPosition.Equals(opponentUnit))
+				{
+					attackableSquares.Add(gridPosition);
+				}
+			}
+		}
+		return attackableSquares.ToArray();
+	}
+
+	public bool IsSquareOccupied(Vector2Int position)
+	{
+		return IsSquareOccupiedByUnit(position) || IsSquareOccupiedByTower(position);
+	}
+
+	public bool IsSquareOccupiedByUnit(Vector2Int position)
+	{
+		return IsSquareOccupiedByMyUnit(position) || IsSquareOccupiedByOpponentUnit(position);
+	}
+
+	public bool IsSquareOccupiedByOpponentUnit(Vector2Int position)
+	{
+		Unit[] opponentUnits = _boardState.OpponentUnits;
+
+		for (int i = 0; i < 1/*opponentUnits.Length*/; i++)
+		{
+			if (opponentUnits[i].Position.Equals(position))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	public bool IsSquareOccupiedByMyUnit(Vector2Int position)
+	{
+		Unit[] myUnits = _boardState.MyUnits;
+
+		for (int i = 0; i < 1/*myUnits.Length*/; i++)
+		{
+			if (myUnits[i].Position.Equals(position))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+
+
+	public bool IsSquareOccupiedByTower(Vector2Int position)
+	{
+		Tower myTower = _boardState.MyTower;
+		Tower opponentTower = _boardState.OpponentTower;
+
+		if (myTower.Position.Equals(position) || opponentTower.Position.Equals(position))
+		{
+			return true;
+		}
+
+		return false;
 	}
 
 	//TODO: ADD functions to change the Board state

@@ -7,22 +7,62 @@ using Blok3Game.Engine.UI;
 using Blok3Game.Engine.Helpers;
 using System;
 using Microsoft.Xna.Framework.Graphics;
+using System.Collections.Generic;
 
 namespace Blok3Game.GameStates;
 
+public enum TurnStates
+{
+    OpponentsTurn,
+    MyTurn,
+    SelectedUnit,
+    UnitMoving,
+    UnitAttacking
+}
 public class GameState : GameObjectList
 {
     GameBoard gameBoard;
-    int selectedUnit;
+    private int _selectedUnit { get; set; }
+    private Rectangle _selectedUnitRectangle;
     int selectedTower;
     Unit[] allUnits = new Unit[6];
     Tower[] allTowers = new Tower[2];
     UnitManager unitManager = new UnitManager();
-    string selectionState = "pick unit";
+    TurnStates turnState = TurnStates.MyTurn;
     Vector2Int mouseGridPos;
+    Button MoveButton;
+    Button AttackButton;
+
+    Rectangle[] _moveableTiles;
+    Rectangle[] _attackableTiles;
+
+    private static readonly Texture2D SelectedUnitOverlay = GameEnvironment.AssetManager.GetSprite("Images/Tiles/TileOverlaySelectedUnit");
+    private static readonly Texture2D AttackableTilesOverlay = GameEnvironment.AssetManager.GetSprite("Images/Tiles/TileOverlayAttack");
+    private static readonly Texture2D MoveableTilesOverlay = GameEnvironment.AssetManager.GetSprite("Images/Tiles/TileOverlayMovement");
 
     public GameState() : base()
     {
+        MoveButton = new Button(new Vector2(GameEnvironment.Screen.X / 4 - 50, GameEnvironment.Screen.Y / 2 - 100), 1f, "MenuButton");
+        MoveButton.Text = "Move_Selected_Unit";
+        MoveButton.Clicked += (sender) =>
+        {
+            if (turnState == TurnStates.SelectedUnit)
+            {
+                turnState = TurnStates.UnitMoving;
+            }
+        };
+        Add(MoveButton);
+
+        AttackButton = new Button(new Vector2(GameEnvironment.Screen.X / 4 - 50, GameEnvironment.Screen.Y / 2 + 100), 1f, "MenuButton");
+        AttackButton.Text = "Attack_with_selected_Unit";
+        AttackButton.Clicked += (sender) =>
+        {
+            if (turnState == TurnStates.SelectedUnit)
+            {
+                turnState = TurnStates.UnitAttacking;
+            }
+        };
+        Add(AttackButton);
         int UnitAmount = 3;
         Unit[] myUnits = new Unit[UnitAmount];
         myUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(4, 4));
@@ -62,31 +102,88 @@ public class GameState : GameObjectList
     public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)
     {
         base.Draw(gameTime, spriteBatch);
+
+        DrawUI(spriteBatch);
     }
 
     public override void HandleInput(InputHelper inputHelper)
     {
         base.HandleInput(inputHelper);
         mouseGridPos = gameBoard.ScreenPositionToGridPosition(inputHelper.MousePosition);
-        if (selectionState == "pick unit")
+
+        if (inputHelper.MouseLeftButtonPressed &&
+        mouseGridPos.X >= 0 && mouseGridPos.X < gameBoard.BoardSize.X
+        && mouseGridPos.Y >= 0 && mouseGridPos.Y < gameBoard.BoardSize.Y)
         {
-            if (inputHelper.MouseLeftButtonPressed)
+            if (turnState == TurnStates.MyTurn || turnState == TurnStates.SelectedUnit)
             {
                 SelectUnit();
             }
-        }
-        else if (selectionState == "pick target")
-        {
-            if (inputHelper.MouseLeftButtonPressed)
+            if (turnState == TurnStates.UnitMoving)
+            {
+                MoveUnit();
+            }
+            if (turnState == TurnStates.UnitAttacking)
             {
                 AttackUnit();
                 AttackTower();
             }
-            else if (inputHelper.KeyPressed(Microsoft.Xna.Framework.Input.Keys.Space))
-            {
-                MoveUnit();
-            }
         }
+
+    }
+
+    private bool setSelectedUnit(int unitToSelect)
+    {
+        if (unitToSelect < 0 || unitToSelect > allUnits.Length)
+        {
+            return false;
+        }
+        turnState = TurnStates.SelectedUnit;
+        _selectedUnit = unitToSelect;
+        Vector2Int unitScreenPosition = gameBoard.GridPositionToScreenPosition(allUnits[unitToSelect].Position);
+        _selectedUnitRectangle = new Rectangle(
+            unitScreenPosition.X,
+            unitScreenPosition.Y,
+            SelectedUnitOverlay.Width,
+            SelectedUnitOverlay.Height);
+
+        SetReachableTiles();
+        SetAttackableTiles();
+        return true;
+    }
+
+    private void SetReachableTiles()
+    {
+        Vector2Int[] reachableTiles = gameBoard.GetReachableSquares(allUnits[_selectedUnit].Position, allUnits[_selectedUnit].UnitType.Movement);
+        List<Rectangle> moveableTiles = new List<Rectangle>();
+        foreach (Vector2Int tile in reachableTiles)
+        {
+            if (allUnits[_selectedUnit].Position.Equals(tile))
+            {
+                continue;
+            }
+            Vector2Int tileScreenPosition = gameBoard.GridPositionToScreenPosition(tile);
+            Rectangle tileRectangle = new Rectangle(tileScreenPosition.X, tileScreenPosition.Y, MoveableTilesOverlay.Width, MoveableTilesOverlay.Height);
+            moveableTiles.Add(tileRectangle);
+        }
+        _moveableTiles = moveableTiles.ToArray();
+    }
+
+    private void SetAttackableTiles()
+    {
+        Vector2Int[] reachableTiles = gameBoard.GetAttackableSquares(allUnits[_selectedUnit].Position, allUnits[_selectedUnit].UnitType.AttackRange);
+        List<Rectangle> attackableTiles = new List<Rectangle>();
+        foreach (Vector2Int tile in reachableTiles)
+        {
+            if (allUnits[_selectedUnit].Position.Equals(tile))
+            {
+                continue;
+            }
+            Vector2Int tileScreenPosition = gameBoard.GridPositionToScreenPosition(tile);
+            Rectangle tileRectangle = new Rectangle(tileScreenPosition.X, tileScreenPosition.Y, MoveableTilesOverlay.Width, MoveableTilesOverlay.Height);
+            attackableTiles.Add(tileRectangle);
+        }
+        _attackableTiles = attackableTiles.ToArray();
     }
 
     public bool SelectUnit()
@@ -99,20 +196,19 @@ public class GameState : GameObjectList
             }
             if (mouseGridPos.Equals(allUnits[i].Position))
             {
-                selectedUnit = i;
-                selectionState = "pick target";
+                setSelectedUnit(i);
                 return true;
             }
         }
+        turnState = TurnStates.MyTurn;
         return false;
     }
 
     public bool AttackUnit()
     {
-        selectionState = "pick unit";
         for (var i = 0; i < 2; i++)
         {
-            if (i == selectedUnit)
+            if (i == _selectedUnit)
             {
                 continue;
             }
@@ -122,30 +218,33 @@ public class GameState : GameObjectList
             }
             if (mouseGridPos.Equals(allUnits[i].Position))
             {
-                if (allUnits[selectedUnit].Attack(allUnits[i]))
+                if (allUnits[_selectedUnit].Attack(allUnits[i]))
                 {
+                    turnState = TurnStates.MyTurn;
                     Console.Write("Enemy hit");
                     return true;
                 }
             }
         }
+        turnState = TurnStates.SelectedUnit;
         return false;
     }
 
     public bool AttackTower()
     {
-        selectionState = "pick unit";
         for (var i = 0; i < 2; i++)
         {
             if (mouseGridPos.Equals(allTowers[i].Position))
             {
-                if (allUnits[selectedUnit].Attack(allTowers[i]))
+                if (allUnits[_selectedUnit].Attack(allTowers[i]))
                 {
+                    turnState = TurnStates.MyTurn;
                     Console.Write("Tower hit" + allTowers[i].TowerCurrentHP);
                     return true;
                 }
             }
         }
+        turnState = TurnStates.SelectedUnit;
         return false;
     }
 
@@ -155,18 +254,51 @@ public class GameState : GameObjectList
         {
             if (allUnits[i].IsAlive && allUnits[i].Position.Equals(mouseGridPos))
             {
+                turnState = TurnStates.SelectedUnit;
                 return false;
             }
         }
+
         for (var i = 0; i < 2; i++)
         {
             if (allTowers[i].IsAlive && allTowers[i].Position.Equals(mouseGridPos))
             {
+                turnState = TurnStates.SelectedUnit;
                 return false;
             }
         }
-        selectionState = "pick unit";
-        allUnits[selectedUnit].Move(mouseGridPos);
+        turnState = TurnStates.MyTurn;
+        allUnits[_selectedUnit].Move(mouseGridPos);
         return true;
+    }
+
+    void DrawUI(SpriteBatch spriteBatch)
+    {
+
+        DrawTileOverlays(spriteBatch);
+    }
+
+    void DrawTileOverlays(SpriteBatch spriteBatch)
+    {
+        if (turnState == TurnStates.SelectedUnit || turnState == TurnStates.UnitMoving || turnState == TurnStates.UnitAttacking)
+        {
+            spriteBatch.Draw(SelectedUnitOverlay, _selectedUnitRectangle, Color.White);
+        }
+
+        if (turnState == TurnStates.UnitMoving)
+        {
+            foreach (Rectangle tile in _moveableTiles)
+            {
+                spriteBatch.Draw(MoveableTilesOverlay, tile, Color.White);
+            }
+        }
+
+        if (turnState == TurnStates.UnitAttacking)
+        {
+            foreach (Rectangle tile in _attackableTiles)
+            {
+                spriteBatch.Draw(AttackableTilesOverlay, tile, Color.White);
+            }
+        }
     }
 }

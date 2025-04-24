@@ -28,7 +28,7 @@ public class Vector2Int
 
 	public int Distance(Vector2Int other) => Math.Abs(X - other.X + Y - other.Y);
 
-	public static int Distance(Vector2Int a, Vector2Int b) => Math.Abs(a.X - b.X + a.Y - b.Y);
+	public static int Distance(Vector2Int a, Vector2Int b) => Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y);
 
 	public override string ToString()
 	{
