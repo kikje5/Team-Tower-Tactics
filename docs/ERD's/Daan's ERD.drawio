@@ -1,6 +1,6 @@
 <mxfile host="65bd71144e">
     <diagram id="q1VGiSLuK0HwOAItHb3S" name="Page-1">
-        <mxGraphModel dx="489" dy="217" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+        <mxGraphModel dx="473" dy="210" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
             <root>
                 <mxCell id="0"/>
                 <mxCell id="1" parent="0"/>
@@ -98,16 +98,20 @@
                 <mxCell id="20" value="Im not sure how ELO works, but i think you gain elo after a match so its not directly based on loses/wins.&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;If it is calculated that way. this table breaks the 2nd and 3rd form&lt;/div&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
                     <mxGeometry x="700" y="700" width="120" height="140" as="geometry"/>
                 </mxCell>
-                <mxCell id="21" value="" style="endArrow=classic;html=1;strokeColor=#FF0000;" edge="1" parent="1" target="19">
+                <mxCell id="21" value="" style="endArrow=classic;html=1;strokeColor=#FF0000;exitX=0.392;exitY=0.498;exitDx=0;exitDy=0;exitPerimeter=0;" edge="1" parent="1" source="43">
                     <mxGeometry width="50" height="50" relative="1" as="geometry">
-                        <mxPoint x="580" y="540" as="sourcePoint"/>
-                        <mxPoint x="630" y="490" as="targetPoint"/>
+                        <mxPoint x="600.0000000000001" y="539.95" as="sourcePoint"/>
+                        <mxPoint x="612" y="539.95" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="22" value="" style="endArrow=classic;html=1;strokeColor=#FF0000;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitX=0.359;exitY=0.99;exitDx=0;exitDy=0;exitPerimeter=0;" edge="1" parent="1" target="20">
+                <mxCell id="22" value="" style="endArrow=classic;html=1;strokeColor=#FF0000;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1">
                     <mxGeometry width="50" height="50" relative="1" as="geometry">
-                        <mxPoint x="759.6999999999999" y="680" as="sourcePoint"/>
-                        <mxPoint x="760.2999999999998" y="704.24" as="targetPoint"/>
+                        <mxPoint x="759.89" y="690" as="sourcePoint"/>
+                        <mxPoint x="760.0399999999998" y="700" as="targetPoint"/>
+                        <Array as="points">
+                            <mxPoint x="760" y="680"/>
+                            <mxPoint x="759.89" y="690"/>
+                        </Array>
                     </mxGeometry>
                 </mxCell>
                 <mxCell id="23" value="" style="endArrow=classic;startArrow=classic;html=1;strokeColor=#B266FF;" edge="1" parent="1">
@@ -183,6 +187,27 @@
                     <mxGeometry width="50" height="50" relative="1" as="geometry">
                         <mxPoint x="100" y="470" as="sourcePoint"/>
                         <mxPoint x="471" y="470" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="43" value="" style="shape=curlyBracket;whiteSpace=wrap;html=1;rounded=1;flipH=1;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;strokeColor=#FF0000;" vertex="1" parent="1">
+                    <mxGeometry x="590" y="500" width="20" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="44" value="" style="endArrow=none;html=1;strokeColor=#FF0000;entryX=0.928;entryY=-0.003;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1">
+                    <mxGeometry width="50" height="50" relative="1" as="geometry">
+                        <mxPoint x="340" y="500" as="sourcePoint"/>
+                        <mxPoint x="590" y="500" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="45" value="" style="endArrow=none;html=1;strokeColor=#FF0000;entryX=0.928;entryY=-0.003;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1">
+                    <mxGeometry width="50" height="50" relative="1" as="geometry">
+                        <mxPoint x="340" y="580" as="sourcePoint"/>
+                        <mxPoint x="590" y="580" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="48" value="" style="endArrow=none;html=1;strokeColor=#FF0000;" edge="1" parent="1">
+                    <mxGeometry width="50" height="50" relative="1" as="geometry">
+                        <mxPoint x="700" y="682.38" as="sourcePoint"/>
+                        <mxPoint x="820" y="682" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
             </root>
