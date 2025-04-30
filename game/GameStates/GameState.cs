@@ -81,14 +81,7 @@ public class GameState : GameObjectList
         {
             if (turnState == TurnStates.SelectedUnit)
             {
-                currentTurnInCycle++;
-                if(currentTurnInCycle == 2) //if all units have taken their action, should be 6 when we use all units
-                {
-                    currentTurnInCycle = 0; //resets cycle
-                }
-                setSelectedUnit(currentTurnInCycle);
-                actionUsedThisTurn = false;
-                moveUsedThisTurn = false;
+                EndTurn();
             }
         };
         Add(EndTurnButton);
@@ -374,5 +367,20 @@ public class GameState : GameObjectList
             //Console.Write("int" + allUnits[3].UnitType.Initiative);
             //Console.Write("int" + allUnits[4].UnitType.Initiative);
             //Console.Write("int" + allUnits[5].UnitType.Initiative);
+    }
+    public void EndTurn()
+    {
+        currentTurnInCycle++;
+        if(currentTurnInCycle == 2) //if all units have taken their action, should be 6 when we use all units
+        {
+            currentTurnInCycle = 0; //resets cycle
+        }
+        setSelectedUnit(currentTurnInCycle);
+        actionUsedThisTurn = false;
+        moveUsedThisTurn = false;
+        if(!allUnits[currentTurnInCycle].IsAlive)
+        {
+            EndTurn();
+        }
     }
 }
