@@ -58,7 +58,7 @@ public class GameState : GameObjectList
         MoveButton.Text = "Move_Selected_Unit";
         MoveButton.Clicked += (sender) =>
         {
-            if (turnState == TurnStates.SelectedUnit)
+            if (turnState == TurnStates.SelectedUnit && !moveUsedThisTurn)
             {
                 turnState = TurnStates.UnitMoving;
             }
@@ -69,7 +69,7 @@ public class GameState : GameObjectList
         AttackButton.Text = "Attack_with_selected_Unit";
         AttackButton.Clicked += (sender) =>
         {
-            if (turnState == TurnStates.SelectedUnit)
+            if (turnState == TurnStates.SelectedUnit && !actionUsedThisTurn)
             {
                 turnState = TurnStates.UnitAttacking;
             }
@@ -287,13 +287,13 @@ public class GameState : GameObjectList
                 {
                     turnState = TurnStates.MyTurn;
                     turnIsChecked = false;
+                    actionUsedThisTurn = true;
                     Console.Write("Tower hit" + allTowers[i].TowerCurrentHP);
                     return true;
                 }
             }
         }
         turnState = TurnStates.SelectedUnit;
-        actionUsedThisTurn = true;
         turnIsChecked = false;
         return false;
     }
