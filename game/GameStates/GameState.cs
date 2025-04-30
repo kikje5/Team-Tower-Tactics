@@ -87,6 +87,7 @@ public class GameState : GameObjectList
                 {
                     currentTurnInCycle = 0; //resets cycle
                 }
+                setSelectedUnit(currentTurnInCycle);
                 actionUsedThisTurn = false;
                 moveUsedThisTurn = false;
                 turnIsChecked = false;
@@ -136,7 +137,7 @@ public class GameState : GameObjectList
         int unitArraySize = 2;
 
         sort(allUnits, unitArraySize);
-
+        setSelectedUnit(currentTurnInCycle);
     }
 
     public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)
@@ -149,7 +150,8 @@ public class GameState : GameObjectList
     public override void Update(GameTime gameTime)
     {
         base.Update(gameTime);
-        turnCheck(); //
+        turnCheck(); //does the setSelectedUnit function, instead of doing this in update,
+        //we could do this at the end of each attack or move, but im not sure which of the 2 is better
     }
     public override void HandleInput(InputHelper inputHelper)
     {
