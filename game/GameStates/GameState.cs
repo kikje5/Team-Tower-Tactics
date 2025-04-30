@@ -382,5 +382,6 @@ public class GameState : GameObjectList
         {
             EndTurn();
         }
+        //TODO: Improve code quality
     }
 }
