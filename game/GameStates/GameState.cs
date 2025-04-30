@@ -83,7 +83,7 @@ public class GameState : GameObjectList
             if (turnState == TurnStates.SelectedUnit)
             {
                 currentTurnInCycle++;
-                if(currentTurnInCycle == 2) //if all units have taken their action
+                if(currentTurnInCycle == 2) //if all units have taken their action, should be 6 when we use all units
                 {
                     currentTurnInCycle = 0; //resets cycle
                 }
@@ -149,7 +149,7 @@ public class GameState : GameObjectList
     public override void Update(GameTime gameTime)
     {
         base.Update(gameTime);
-        turnCheck();
+        turnCheck(); //
     }
     public override void HandleInput(InputHelper inputHelper)
     {
