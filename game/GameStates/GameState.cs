@@ -386,6 +386,11 @@ public class GameState : GameObjectList
         {
         setSelectedUnit(currentTurnInCycle);
         turnIsChecked = true;
+        //this makes it so the turn state doesnt become selectunit after the attack or move button is clicked
+        //it should remain attacl/move until those actions have been done, and then become selectunit
+        //i tried simply putting the setSelectedUnit function where i put turnIsChecked = true, because that is better coding quality
+        //but that causes a bug with the blue selection tiles
+        //TODO: Figure out how to fix this so i can improve code quality
         }
     }
 }
