@@ -82,7 +82,6 @@ public class GameState : GameObjectList
                 setSelectedUnit(currentTurnInCycle);
                 actionUsedThisTurn = false;
                 moveUsedThisTurn = false;
-                setSelectedUnit(currentTurnInCycle);
             }
         };
         Add(EndTurnButton);
