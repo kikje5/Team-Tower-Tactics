@@ -107,8 +107,8 @@ public class GameState : GameObjectList
         gameBoard.SetPosition(newBoardPosition);
 
         Add(gameBoard);
-        Add(tower = new Tower(new Vector2(500, 500), 15, 5));
-
+        int unitArraySize = 2;
+        sort(allUnits, unitArraySize);
 
     }
 
@@ -315,16 +315,25 @@ public class GameState : GameObjectList
         }
     }
 
-    public void ColorAssignment(Unit[] targetUnitArray, TeamColor teamColor)
+    public void sort(Unit[] array, int arraySize)
     {
-        for(var i = 0; i < 1; i++) //1 should be 3, but right now we are testing with 2 units on the board
+        for(var i = 0; i < arraySize - 1; i++)
         {
-            targetUnitArray[i].TeamColor = teamColor;
+            for(var j = 0; j < arraySize - 1; j++)
+            {
+                if(array[j].UnitType.Initiative < array[j + 1].UnitType.Initiative)
+                {
+                    Unit temp = array[j];
+                    array[j] = array[j + 1];
+                    array[j + 1] = temp;
+                }
+            }
         }
-    }
-
-    public void ColorAssignment(Tower targetTower, TeamColor teamColor)
-    {
-        targetTower.TeamColor = teamColor;
+            //Console.Write("int" + allUnits[0].UnitType.Initiative);
+            //Console.Write("int" + allUnits[1].UnitType.Initiative);
+            //Console.Write("int" + allUnits[2].UnitType.Initiative);
+            //Console.Write("int" + allUnits[3].UnitType.Initiative);
+            //Console.Write("int" + allUnits[4].UnitType.Initiative);
+            //Console.Write("int" + allUnits[5].UnitType.Initiative);
     }
 }
