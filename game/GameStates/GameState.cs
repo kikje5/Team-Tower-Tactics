@@ -26,7 +26,6 @@ public class GameState : GameObjectList
     private Rectangle _selectedUnitRectangle;
     int selectedTower;
     int currentTurnInCycle = 0; //goes from 0 to 5 for array
-    bool turnIsChecked = false;
     bool moveUsedThisTurn = false;
     bool actionUsedThisTurn = false;
     Unit[] allUnits = new Unit[6];
@@ -83,7 +82,7 @@ public class GameState : GameObjectList
                 setSelectedUnit(currentTurnInCycle);
                 actionUsedThisTurn = false;
                 moveUsedThisTurn = false;
-                turnIsChecked = false;
+                setSelectedUnit(currentTurnInCycle);
             }
         };
         Add(EndTurnButton);
@@ -138,8 +137,6 @@ public class GameState : GameObjectList
     public override void Update(GameTime gameTime)
     {
         base.Update(gameTime);
-        turnCheck(); //does the setSelectedUnit function, instead of doing this in update,
-        //we could do this at the end of each attack or move, but this causes a bug
     }
     public override void HandleInput(InputHelper inputHelper)
     {
@@ -256,7 +253,7 @@ public class GameState : GameObjectList
                 if (allUnits[_selectedUnit].Attack(allUnits[i]))
                 {
                     turnState = TurnStates.MyTurn;
-                    turnIsChecked = false;
+                    setSelectedUnit(currentTurnInCycle);
                     actionUsedThisTurn = true;
                     Console.Write("Enemy hit");
                     return true;
@@ -276,7 +273,7 @@ public class GameState : GameObjectList
                 if (allUnits[_selectedUnit].Attack(allTowers[i]))
                 {
                     turnState = TurnStates.MyTurn;
-                    turnIsChecked = false;
+                    setSelectedUnit(currentTurnInCycle);
                     actionUsedThisTurn = true;
                     Console.Write("Tower hit" + allTowers[i].TowerCurrentHP);
                     return true;
@@ -284,7 +281,7 @@ public class GameState : GameObjectList
             }
         }
         turnState = TurnStates.SelectedUnit;
-        turnIsChecked = false;
+        setSelectedUnit(currentTurnInCycle);
         return false;
     }
 
@@ -295,7 +292,7 @@ public class GameState : GameObjectList
             if (allUnits[i].IsAlive && allUnits[i].Position.Equals(mouseGridPos))
             {
                 turnState = TurnStates.SelectedUnit;
-                turnIsChecked = false;
+                setSelectedUnit(currentTurnInCycle);
                 return false;
             }
         }
@@ -305,14 +302,14 @@ public class GameState : GameObjectList
             if (allTowers[i].IsAlive && allTowers[i].Position.Equals(mouseGridPos))
             {
                 turnState = TurnStates.SelectedUnit;
-                turnIsChecked = false;
+                setSelectedUnit(currentTurnInCycle);
                 return false;
             }
         }
         turnState = TurnStates.MyTurn;
-        turnIsChecked = false;
         moveUsedThisTurn = true;
         allUnits[_selectedUnit].Move(mouseGridPos);
+        setSelectedUnit(currentTurnInCycle);
         return true;
     }
 
@@ -366,19 +363,5 @@ public class GameState : GameObjectList
             //Console.Write("int" + allUnits[3].UnitType.Initiative);
             //Console.Write("int" + allUnits[4].UnitType.Initiative);
             //Console.Write("int" + allUnits[5].UnitType.Initiative);
-    }
-
-    public void turnCheck()
-    {
-        if(!turnIsChecked)
-        {
-        setSelectedUnit(currentTurnInCycle);
-        turnIsChecked = true;
-        //this makes it so the turn state doesnt become selectunit after the attack or move button is clicked
-        //it should remain attacl/move until those actions have been done, and then become selectunit
-        //i tried simply putting the setSelectedUnit function where i put turnIsChecked = true, because that is better coding quality
-        //but that causes a bug with the blue selection tiles
-        //TODO: Figure out how to fix this so i can improve code quality
-        }
     }
 }
