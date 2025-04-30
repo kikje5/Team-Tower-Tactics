@@ -385,9 +385,5 @@ public class GameState : GameObjectList
         setSelectedUnit(currentTurnInCycle);
         turnIsChecked = true;
         }
-
-        if(actionUsedThisTurn && moveUsedThisTurn)
-        {
-        }
     }
 }
