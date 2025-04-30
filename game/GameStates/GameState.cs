@@ -65,7 +65,7 @@ public class GameState : GameObjectList
         Add(AttackButton);
         int UnitAmount = 3;
         Unit[] myUnits = new Unit[UnitAmount];
-        myUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(4, 4)); //testing for knight guy :D 
+        myUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(4, 4)); //testing for knight guy :D
         //myUnits[1] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
         //myUnits[2] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
 
@@ -96,6 +96,8 @@ public class GameState : GameObjectList
         gameBoard.SetPosition(newBoardPosition);
 
         Add(gameBoard);
+        int unitArraySize = 2;
+        sort(allUnits, unitArraySize);
 
     }
 
@@ -300,5 +302,27 @@ public class GameState : GameObjectList
                 spriteBatch.Draw(AttackableTilesOverlay, tile, Color.White);
             }
         }
+    }
+
+    public void sort(Unit[] array, int arraySize)
+    {
+        for(var i = 0; i < arraySize - 1; i++)
+        {
+            for(var j = 0; j < arraySize - 1; j++)
+            {
+                if(array[j].UnitType.Initiative < array[j + 1].UnitType.Initiative)
+                {
+                    Unit temp = array[j];
+                    array[j] = array[j + 1];
+                    array[j + 1] = temp;
+                }
+            }
+        }
+            //Console.Write("int" + allUnits[0].UnitType.Initiative);
+            //Console.Write("int" + allUnits[1].UnitType.Initiative);
+            //Console.Write("int" + allUnits[2].UnitType.Initiative);
+            //Console.Write("int" + allUnits[3].UnitType.Initiative);
+            //Console.Write("int" + allUnits[4].UnitType.Initiative);
+            //Console.Write("int" + allUnits[5].UnitType.Initiative);
     }
 }
