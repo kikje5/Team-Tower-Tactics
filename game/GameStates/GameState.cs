@@ -34,6 +34,8 @@ public class GameState : GameObjectList
     int selectedTower;
     int currentTurnInCycle = 0; //goes from 0 to 5 for array
     bool turnIsChecked = false;
+    bool moveUsedThisTurn = false;
+    bool actionUsedThisTurn = false;
     Unit[] allUnits = new Unit[6];
     Tower[] allTowers = new Tower[2];
     UnitManager unitManager = new UnitManager();
@@ -41,6 +43,7 @@ public class GameState : GameObjectList
     Vector2Int mouseGridPos;
     Button MoveButton;
     Button AttackButton;
+    Button EndTurnButton;
 
     Rectangle[] _moveableTiles;
     Rectangle[] _attackableTiles;
@@ -72,6 +75,25 @@ public class GameState : GameObjectList
             }
         };
         Add(AttackButton);
+
+        EndTurnButton = new Button(new Vector2(GameEnvironment.Screen.X / 4 - 50, GameEnvironment.Screen.Y / 2), 1f, "MenuButton");
+        EndTurnButton.Text = "End turn";
+        EndTurnButton.Clicked += (sender) =>
+        {
+            if (turnState == TurnStates.SelectedUnit)
+            {
+                currentTurnInCycle++;
+                if(currentTurnInCycle == 2) //if all units have taken their action
+                {
+                    currentTurnInCycle = 0; //resets cycle
+                }
+                actionUsedThisTurn = false;
+                moveUsedThisTurn = false;
+                turnIsChecked = false;
+            }
+        };
+        Add(EndTurnButton);
+
         int UnitAmount = 3;
         Unit[] myUnits = new Unit[UnitAmount];
         myUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(4, 4)); //testing for knight guy :D
@@ -245,6 +267,7 @@ public class GameState : GameObjectList
                 {
                     turnState = TurnStates.MyTurn;
                     turnIsChecked = false;
+                    actionUsedThisTurn = true;
                     Console.Write("Enemy hit");
                     return true;
                 }
@@ -270,6 +293,7 @@ public class GameState : GameObjectList
             }
         }
         turnState = TurnStates.SelectedUnit;
+        actionUsedThisTurn = true;
         turnIsChecked = false;
         return false;
     }
@@ -297,6 +321,7 @@ public class GameState : GameObjectList
         }
         turnState = TurnStates.MyTurn;
         turnIsChecked = false;
+        moveUsedThisTurn = true;
         allUnits[_selectedUnit].Move(mouseGridPos);
         return true;
     }
@@ -359,6 +384,10 @@ public class GameState : GameObjectList
         {
         setSelectedUnit(currentTurnInCycle);
         turnIsChecked = true;
+        }
+
+        if(actionUsedThisTurn && moveUsedThisTurn)
+        {
         }
     }
 }
