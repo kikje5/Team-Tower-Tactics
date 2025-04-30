@@ -25,6 +25,8 @@ public class GameState : GameObjectList
     private int _selectedUnit { get; set; }
     private Rectangle _selectedUnitRectangle;
     int selectedTower;
+    int currentTurnInCycle = 0; //goes from 0 to 5 for array
+    bool turnIsChecked = false;
     Unit[] allUnits = new Unit[6];
     Tower[] allTowers = new Tower[2];
     UnitManager unitManager = new UnitManager();
@@ -96,7 +98,9 @@ public class GameState : GameObjectList
         gameBoard.SetPosition(newBoardPosition);
 
         Add(gameBoard);
+
         int unitArraySize = 2;
+
         sort(allUnits, unitArraySize);
 
     }
@@ -108,6 +112,11 @@ public class GameState : GameObjectList
         DrawUI(spriteBatch);
     }
 
+    public override void Update(GameTime gameTime)
+    {
+        base.Update(gameTime);
+        turnCheck();
+    }
     public override void HandleInput(InputHelper inputHelper)
     {
         base.HandleInput(inputHelper);
@@ -223,6 +232,7 @@ public class GameState : GameObjectList
                 if (allUnits[_selectedUnit].Attack(allUnits[i]))
                 {
                     turnState = TurnStates.MyTurn;
+                    turnIsChecked = false;
                     Console.Write("Enemy hit");
                     return true;
                 }
@@ -241,12 +251,14 @@ public class GameState : GameObjectList
                 if (allUnits[_selectedUnit].Attack(allTowers[i]))
                 {
                     turnState = TurnStates.MyTurn;
+                    turnIsChecked = false;
                     Console.Write("Tower hit" + allTowers[i].TowerCurrentHP);
                     return true;
                 }
             }
         }
         turnState = TurnStates.SelectedUnit;
+        turnIsChecked = false;
         return false;
     }
 
@@ -257,6 +269,7 @@ public class GameState : GameObjectList
             if (allUnits[i].IsAlive && allUnits[i].Position.Equals(mouseGridPos))
             {
                 turnState = TurnStates.SelectedUnit;
+                turnIsChecked = false;
                 return false;
             }
         }
@@ -266,10 +279,12 @@ public class GameState : GameObjectList
             if (allTowers[i].IsAlive && allTowers[i].Position.Equals(mouseGridPos))
             {
                 turnState = TurnStates.SelectedUnit;
+                turnIsChecked = false;
                 return false;
             }
         }
         turnState = TurnStates.MyTurn;
+        turnIsChecked = false;
         allUnits[_selectedUnit].Move(mouseGridPos);
         return true;
     }
@@ -324,5 +339,14 @@ public class GameState : GameObjectList
             //Console.Write("int" + allUnits[3].UnitType.Initiative);
             //Console.Write("int" + allUnits[4].UnitType.Initiative);
             //Console.Write("int" + allUnits[5].UnitType.Initiative);
+    }
+
+    public void turnCheck()
+    {
+        if(!turnIsChecked)
+        {
+        setSelectedUnit(currentTurnInCycle);
+        turnIsChecked = true;
+        }
     }
 }
