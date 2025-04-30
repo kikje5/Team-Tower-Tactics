@@ -151,7 +151,7 @@ public class GameState : GameObjectList
     {
         base.Update(gameTime);
         turnCheck(); //does the setSelectedUnit function, instead of doing this in update,
-        //we could do this at the end of each attack or move, but im not sure which of the 2 is better
+        //we could do this at the end of each attack or move, but this causes a bug
     }
     public override void HandleInput(InputHelper inputHelper)
     {
