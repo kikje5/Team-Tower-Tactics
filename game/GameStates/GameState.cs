@@ -128,7 +128,7 @@ public class GameState : GameObjectList
         {
             if (turnState == TurnStates.MyTurn || turnState == TurnStates.SelectedUnit)
             {
-                SelectUnit();
+                //SelectUnit();
             }
             if (turnState == TurnStates.UnitMoving)
             {
