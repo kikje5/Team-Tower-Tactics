@@ -366,7 +366,7 @@ public class GameState : GameObjectList
         setSelectedUnit(currentTurnInCycle);
         actionUsedThisTurn = false;
         moveUsedThisTurn = false;
-        if(!allUnits[currentTurnInCycle].IsAlive)
+        if(!allUnits[currentTurnInCycle].IsAlive) //If the enemy is Dead, loops this function to skip their turn
         {
             EndTurn();
         }
