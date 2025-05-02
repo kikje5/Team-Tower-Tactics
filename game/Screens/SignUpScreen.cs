@@ -11,6 +11,7 @@ namespace Blok3Game.GameStates
         // plaats hier variabelen
 
         private Button signUpButton;
+        private Button backButton;
         protected List<TextInput> textInputs;
         protected List<TextGameObject> texts;
         private TextGameObject textGameObject;
@@ -52,6 +53,11 @@ namespace Blok3Game.GameStates
             signUpButton.Text = "Submit";
             signUpButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.TITLE_SCREEN);
             Add(signUpButton);
+
+            backButton = new Button(new Vector2(GameEnvironment.Screen.X / 4 - 200, GameEnvironment.Screen.Y / 2 + 200), 0.4f, "MenuButton");
+            backButton.Text = "Back";
+            backButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GO_TO_PREVIOUS_SCREEN);
+            Add(backButton);
 
         }
         public override void HandleInput(InputHelper inputHelper){
