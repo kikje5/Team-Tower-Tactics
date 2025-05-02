@@ -309,4 +309,12 @@ public class GameState : GameObjectList
             }
         }
     }
+
+    public void ColorAssignment(Unit[] targetUnitArray, TeamColor teamColor)
+    {
+        for(var i = 0; i < targetUnitArray.Length; i++)
+        {
+            targetUnitArray[i].TeamColor = teamColor;
+        }
+    }
 }
