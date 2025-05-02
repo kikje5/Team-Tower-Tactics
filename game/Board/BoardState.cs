@@ -6,6 +6,7 @@ namespace Blok3Game.Board;
 
 public class BoardState
 {
+	public Unit[] AllUnits { get; }
 	public Unit[] MyUnits { get; }
 	public Unit[] OpponentUnits { get; }
 
@@ -16,8 +17,9 @@ public class BoardState
 	//TODO: when Tile Effects are implemented change <int> to <TileEffect>
 	public List<int> TileEffects { get; }
 
-	public BoardState(Unit[] myUnits, Unit[] opponentUnits, Tower myTower, Tower opponentTower)
+	public BoardState(Unit[] allUnits, Unit[] myUnits, Unit[] opponentUnits, Tower myTower, Tower opponentTower)
 	{
+		allUnits = allUnits;
 		MyUnits = myUnits;
 		OpponentUnits = opponentUnits;
 		MyTower = myTower;
