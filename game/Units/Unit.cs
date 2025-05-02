@@ -71,12 +71,12 @@ public class Unit : SpriteGameObject
 
     public bool CheckIfAttackTargetIsValid(Unit targetUnit) //checks if the target is valid
     {
-        return CheckAttackRange(targetUnit) && targetUnit.IsAlive;
+        return CheckAttackRange(targetUnit) && targetUnit.IsAlive && !(TeamColor == targetUnit.TeamColor);
     }
 
     public bool CheckIfAttackTargetIsValid(Tower targetTower) //checks if the target is valid
     {
-        return CheckAttackRange(targetTower);
+        return CheckAttackRange(targetTower) && !(TeamColor == targetTower.TeamColor);
     }
 
     private bool CheckAttackRange(Unit targetUnit)
