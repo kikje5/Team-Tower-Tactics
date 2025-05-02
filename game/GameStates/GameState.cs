@@ -317,4 +317,9 @@ public class GameState : GameObjectList
             targetUnitArray[i].TeamColor = teamColor;
         }
     }
+
+    public void ColorAssignment(Tower targetTower, TeamColor teamColor)
+    {
+        targetTower.TeamColor = teamColor;
+    }
 }
