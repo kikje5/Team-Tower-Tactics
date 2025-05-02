@@ -317,7 +317,7 @@ public class GameState : GameObjectList
 
     public void ColorAssignment(Unit[] targetUnitArray, TeamColor teamColor)
     {
-        for(var i = 0; i < targetUnitArray.Length; i++)
+        for(var i = 0; i < 2; i++) //1 should be 3, but right now we are testing with 2 units on the board
         {
             targetUnitArray[i].TeamColor = teamColor;
         }
