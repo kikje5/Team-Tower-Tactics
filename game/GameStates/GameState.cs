@@ -335,7 +335,7 @@ public class GameState : GameObjectList
         }
     }
 
-    public void sort(Unit[] array, int arraySize)
+    public void sort(Unit[] array, int arraySize) //used to sort the allUnitsArray based on initiative
     {
         for(var i = 0; i < arraySize - 1; i++)
         {
@@ -350,20 +350,30 @@ public class GameState : GameObjectList
             }
         }
     }
+
     public void EndTurn()
     {
         currentTurnInCycle++;
+        LoopTurnCycle();
+
+        setSelectedUnit(currentTurnInCycle);
+
+        actionUsedThisTurn = false;
+        moveUsedThisTurn = false;
+
+        if(!allUnits[currentTurnInCycle].IsAlive) //If the enemy is Dead, repeats this function to skip their turn
+        {
+            EndTurn();
+        }
+    }
+
+    public void LoopTurnCycle()
+    //If the currentTurnInCycle equals 6, it means all units(0 to 5) took their turn
+    //This functions sets the currentTurnInCycle back to 0 when this happens to start a new cycle
+    {
         if(currentTurnInCycle == 2) //if all units have taken their action, should be 6 when we use all units
         {
             currentTurnInCycle = 0; //resets cycle
         }
-        setSelectedUnit(currentTurnInCycle);
-        actionUsedThisTurn = false;
-        moveUsedThisTurn = false;
-        if(!allUnits[currentTurnInCycle].IsAlive) //If the enemy is Dead, loops this function to skip their turn
-        {
-            EndTurn();
-        }
-        //TODO: Improve code quality
     }
 }
