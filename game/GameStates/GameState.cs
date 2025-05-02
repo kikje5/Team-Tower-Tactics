@@ -19,6 +19,13 @@ public enum TurnStates
     UnitMoving,
     UnitAttacking
 }
+
+public enum TeamColor
+{
+    Red,
+    Blue
+}
+
 public class GameState : GameObjectList
 {
     GameBoard gameBoard;
@@ -64,7 +71,7 @@ public class GameState : GameObjectList
         Add(AttackButton);
         int UnitAmount = 3;
         Unit[] myUnits = new Unit[UnitAmount];
-        myUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(4, 4)); //testing for knight guy :D 
+        myUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(4, 4)); //testing for knight guy :D
         //myUnits[1] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
         //myUnits[2] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
 
