@@ -349,12 +349,6 @@ public class GameState : GameObjectList
                 }
             }
         }
-            //Console.Write("int" + allUnits[0].UnitType.Initiative);
-            //Console.Write("int" + allUnits[1].UnitType.Initiative);
-            //Console.Write("int" + allUnits[2].UnitType.Initiative);
-            //Console.Write("int" + allUnits[3].UnitType.Initiative);
-            //Console.Write("int" + allUnits[4].UnitType.Initiative);
-            //Console.Write("int" + allUnits[5].UnitType.Initiative);
     }
     public void EndTurn()
     {
