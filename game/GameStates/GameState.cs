@@ -127,7 +127,7 @@ public class GameState : GameObjectList
 
         int unitArraySize = 2;
 
-        sort(allUnits, unitArraySize);
+        SortTurnOrder(allUnits, unitArraySize);
         setSelectedUnit(currentTurnInCycle);
     }
 
@@ -347,7 +347,7 @@ public class GameState : GameObjectList
         }
     }
 
-    public void sort(Unit[] array, int arraySize) //used to sort the allUnitsArray based on initiative
+    public void SortTurnOrder(Unit[] array, int arraySize) //used to sort the allUnitsArray based on initiative
     {
         for(var i = 0; i < arraySize - 1; i++)
         {
