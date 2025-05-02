@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System;
 using Blok3Game.Engine;
+using Blok3Game.GameStates;
 
 
 public class Tower : SpriteGameObject
@@ -14,6 +15,7 @@ public class Tower : SpriteGameObject
     private int _towerCurrentHP = 15;
     public int Defence;
     public bool IsAlive = true;
+    public TeamColor TeamColor;
     private Vector2Int _position;
     public Vector2Int Position
     {
