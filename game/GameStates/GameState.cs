@@ -99,7 +99,7 @@ public class GameState : GameObjectList
         ColorAssignment(myTower, TeamColor.Blue);
         ColorAssignment(opponentTower, TeamColor.Red);
 
-        BoardState startingBoardState = new BoardState(myUnits, opponentUnits, myTower, opponentTower);
+        BoardState startingBoardState = new BoardState(allUnits, myUnits, opponentUnits, myTower, opponentTower);
 
         gameBoard = new GameBoard(startingBoardState);
 
