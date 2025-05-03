@@ -367,7 +367,7 @@ public class GameState : GameObjectList
         actionUsedThisTurn = false;
         moveUsedThisTurn = false;
 
-        if(!allUnits[currentTurnInCycle].IsAlive) //If the enemy is Dead, repeats this function to skip their turn
+        if(!allUnits[currentTurnInCycle].IsAlive && EndTurnFailSafe()) //If the enemy is Dead, repeats this function to skip their turn
         {
             EndTurn();
         }
@@ -394,5 +394,17 @@ public class GameState : GameObjectList
     {
         turnState = TurnStates.SelectedUnit;
         setSelectedUnit(currentTurnInCycle);
+    }
+
+    public bool EndTurnFailSafe()
+    {
+        for(var i = 0; i < 2; i++) //Loops trough all units
+        {
+            if(allUnits[i].IsAlive) //If atleast 1 unit is alive
+            {
+                return true;
+            }
+        }
+        return false;
     }
 }
