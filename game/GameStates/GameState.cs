@@ -348,27 +348,25 @@ public class GameState : GameObjectList
 
     public void EndTurn()
     {
-        currentTurnInCycle++;
-        LoopTurnCycle();
-
-        setSelectedUnit(currentTurnInCycle);
-
         actionUsedThisTurn = false;
         moveUsedThisTurn = false;
-
-        if(!allUnits[currentTurnInCycle].IsAlive && EndTurnFailSafe()) //If the enemy is Dead, repeats this function to skip their turn
-        {
-            EndTurn();
-        }
+        NextTurn();
     }
 
-    public void LoopTurnCycle()
+    public void NextTurn()
     //If the currentTurnInCycle equals 6, it means all units(0 to 5) took their turn
     //This functions sets the currentTurnInCycle back to 0 when this happens to start a new cycle
     {
-        if(currentTurnInCycle == 2) //if all units have taken their action, should be 6 when we use all units
+        currentTurnInCycle++;
+        if(currentTurnInCycle == currentUnitAmount) //if all units have taken their action, should be 6 when we use all units
         {
             currentTurnInCycle = 0; //resets cycle
+        }
+        setSelectedUnit(currentTurnInCycle);
+
+        if(!allUnits[currentTurnInCycle].IsAlive && NextTurnFailSafe()) //If the enemy is Dead, repeats this function to skip their turn
+        {
+            NextTurn();
         }
     }
 
@@ -385,7 +383,7 @@ public class GameState : GameObjectList
         setSelectedUnit(currentTurnInCycle);
     }
 
-    public bool EndTurnFailSafe()
+    public bool NextTurnFailSafe()
     {
         for(var i = 0; i < currentUnitAmount; i++) //Loops trough all units
         {
