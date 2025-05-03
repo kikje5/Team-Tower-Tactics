@@ -126,7 +126,7 @@ public class GameState : GameObjectList
 
         Add(gameBoard);
 
-        int unitArraySize = 2;
+        int unitArraySize = currentUnitAmount;
 
         SortTurnOrder(allUnits, unitArraySize);
         setSelectedUnit(currentTurnInCycle);
