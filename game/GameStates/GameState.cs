@@ -349,6 +349,7 @@ public class GameState : GameObjectList
 
     public void SortTurnOrder(Unit[] array, int arraySize) //used to sort the allUnitsArray based on initiative
     //TODO: TEST
+    //source: https://www.youtube.com/watch?v=8mJ-OhcfpYg
     {
         for(var i = 1; i < arraySize; i++)
         {
