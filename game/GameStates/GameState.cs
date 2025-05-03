@@ -353,6 +353,7 @@ public class GameState : GameObjectList
                     Unit temp = array[j];
                     array[j] = array[j + 1];
                     array[j + 1] = temp;
+                    //TODO: Find a better algorithm
                 }
             }
         }
