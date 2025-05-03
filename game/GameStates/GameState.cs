@@ -257,7 +257,7 @@ public class GameState : GameObjectList
 
     public bool AttackTower()
     {
-        for (var i = 0; i < currentUnitAmount; i++)
+        for (var i = 0; i < 2; i++)
         {
             if (mouseGridPos.Equals(allTowers[i].Position))
             {
@@ -285,7 +285,7 @@ public class GameState : GameObjectList
             }
         }
 
-        for (var i = 0; i < currentUnitAmount; i++)
+        for (var i = 0; i < 2; i++)
         {
             if (allTowers[i].IsAlive && allTowers[i].Position.Equals(mouseGridPos))
             {
@@ -330,7 +330,7 @@ public class GameState : GameObjectList
         }
     }
 
-    public void SortTurnOrder(Unit[] array, int arraySize) //used to sort the allUnitsArray based on initiative
+    public void SortTurnOrderBubble(Unit[] array, int arraySize) //used to sort the allUnitsArray based on initiative
     {
         for(var i = 0; i < arraySize - 1; i++)
         {
@@ -344,6 +344,23 @@ public class GameState : GameObjectList
                     //TODO: Find a better algorithm
                 }
             }
+        }
+    }
+
+    public void SortTurnOrder(Unit[] array, int arraySize) //used to sort the allUnitsArray based on initiative
+    //TODO: TEST
+    {
+        for(var i = 1; i < arraySize; i++)
+        {
+            var temp = array[i];
+            int j = i - 1;
+
+            while(j >= 0 && array[j].UnitType.Initiative > temp.UnitType.Initiative)
+            {
+                array[j + 1] = array[j];
+                j--;
+            }
+            array[j + 1] = temp;
         }
     }
 
