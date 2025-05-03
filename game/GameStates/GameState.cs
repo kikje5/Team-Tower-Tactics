@@ -291,8 +291,7 @@ public class GameState : GameObjectList
         {
             if (allUnits[i].IsAlive && allUnits[i].Position.Equals(mouseGridPos))
             {
-                turnState = TurnStates.SelectedUnit;
-                setSelectedUnit(currentTurnInCycle);
+                MoveUnitFail();
                 return false;
             }
         }
@@ -301,8 +300,7 @@ public class GameState : GameObjectList
         {
             if (allTowers[i].IsAlive && allTowers[i].Position.Equals(mouseGridPos))
             {
-                turnState = TurnStates.SelectedUnit;
-                setSelectedUnit(currentTurnInCycle);
+                MoveUnitFail();
                 return false;
             }
         }
@@ -390,5 +388,11 @@ public class GameState : GameObjectList
         turnState = TurnStates.MyTurn;
         setSelectedUnit(currentTurnInCycle);
         actionUsedThisTurn = true;
+    }
+
+    public void MoveUnitFail()
+    {
+        turnState = TurnStates.SelectedUnit;
+        setSelectedUnit(currentTurnInCycle);
     }
 }
