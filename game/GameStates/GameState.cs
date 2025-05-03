@@ -244,9 +244,7 @@ public class GameState : GameObjectList
             {
                 if (allUnits[_selectedUnit].Attack(allUnits[i]))
                 {
-                    turnState = TurnStates.MyTurn;
-                    setSelectedUnit(currentTurnInCycle);
-                    actionUsedThisTurn = true;
+                    EndAttackAction();
                     Console.Write("Enemy hit");
                     return true;
                 }
@@ -264,9 +262,7 @@ public class GameState : GameObjectList
             {
                 if (allUnits[_selectedUnit].Attack(allTowers[i]))
                 {
-                    turnState = TurnStates.MyTurn;
-                    setSelectedUnit(currentTurnInCycle);
-                    actionUsedThisTurn = true;
+                    EndAttackAction();
                     Console.Write("Tower hit" + allTowers[i].TowerCurrentHP);
                     return true;
                 }
@@ -375,5 +371,12 @@ public class GameState : GameObjectList
         {
             currentTurnInCycle = 0; //resets cycle
         }
+    }
+
+    public void EndAttackAction()
+    {
+        turnState = TurnStates.MyTurn;
+        setSelectedUnit(currentTurnInCycle);
+        actionUsedThisTurn = true;
     }
 }
