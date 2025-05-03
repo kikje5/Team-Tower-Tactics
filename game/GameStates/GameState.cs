@@ -355,7 +355,7 @@ public class GameState : GameObjectList
             var temp = array[i];
             int j = i - 1;
 
-            while(j >= 0 && array[j].UnitType.Initiative > temp.UnitType.Initiative)
+            while(j >= 0 && array[j].UnitType.Initiative < temp.UnitType.Initiative)
             {
                 array[j + 1] = array[j];
                 j--;
