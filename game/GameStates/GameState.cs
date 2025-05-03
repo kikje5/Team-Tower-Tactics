@@ -28,6 +28,7 @@ public class GameState : GameObjectList
     int currentTurnInCycle = 0; //goes from 0 to 5 for array
     bool moveUsedThisTurn = false;
     bool actionUsedThisTurn = false;
+    int currentUnitAmount = 2;
     Unit[] allUnits = new Unit[6];
     Tower[] allTowers = new Tower[2];
     UnitManager unitManager = new UnitManager();
@@ -212,7 +213,7 @@ public class GameState : GameObjectList
 
     public bool SelectUnit()
     {
-        for (var i = 0; i < 2; i++)
+        for (var i = 0; i < currentUnitAmount; i++)
         {
             if (!allUnits[i].IsAlive)
             {
@@ -230,7 +231,7 @@ public class GameState : GameObjectList
 
     public bool AttackUnit()
     {
-        for (var i = 0; i < 2; i++)
+        for (var i = 0; i < currentUnitAmount; i++)
         {
             if (i == _selectedUnit)
             {
@@ -256,7 +257,7 @@ public class GameState : GameObjectList
 
     public bool AttackTower()
     {
-        for (var i = 0; i < 2; i++)
+        for (var i = 0; i < currentUnitAmount; i++)
         {
             if (mouseGridPos.Equals(allTowers[i].Position))
             {
@@ -275,7 +276,7 @@ public class GameState : GameObjectList
 
     public bool MoveUnit()
     {
-        for (var i = 0; i < 2; i++)
+        for (var i = 0; i < currentUnitAmount; i++)
         {
             if (allUnits[i].IsAlive && allUnits[i].Position.Equals(mouseGridPos))
             {
@@ -284,7 +285,7 @@ public class GameState : GameObjectList
             }
         }
 
-        for (var i = 0; i < 2; i++)
+        for (var i = 0; i < currentUnitAmount; i++)
         {
             if (allTowers[i].IsAlive && allTowers[i].Position.Equals(mouseGridPos))
             {
@@ -386,7 +387,7 @@ public class GameState : GameObjectList
 
     public bool EndTurnFailSafe()
     {
-        for(var i = 0; i < 2; i++) //Loops trough all units
+        for(var i = 0; i < currentUnitAmount; i++) //Loops trough all units
         {
             if(allUnits[i].IsAlive) //If atleast 1 unit is alive
             {
