@@ -342,7 +342,7 @@ public class GameState : GameObjectList
         }
     }
 
-    public void SortTurnOrderBubble(Unit[] array, int arraySize) //used to sort the allUnitsArray based on initiative
+    /*public void SortTurnOrderBubble(Unit[] array, int arraySize) //Old way to sort turn order (gonna keep it just incase)
     {
         for(var i = 0; i < arraySize - 1; i++)
         {
@@ -357,7 +357,7 @@ public class GameState : GameObjectList
                 }
             }
         }
-    }
+    }*/
 
     public void SortTurnOrder(Unit[] array, int arraySize) //used to sort the allUnitsArray based on initiative
     //TODO: TEST
