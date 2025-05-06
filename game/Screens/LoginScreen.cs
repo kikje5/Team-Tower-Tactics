@@ -12,22 +12,24 @@ namespace Blok3Game.GameStates
         // plaats hier variabelen
 
         private Button submitButton;
-
+        private Button noAccountButton;
         private Button backButton;
         private TextGameObject usernameText;
         private TextGameObject passwordText;
 
+        private TextGameObject createAccountText;
         private SpriteGameObject background;
-        private float Scale = 0.3f;
 
         private TextInput usernameInput;
         private TextInput passwordInput;
+
+        private float Scale = 0.3f;
 
         public LoginScreen() : base()
         {
             // constructor
 
-            background = new SpriteGameObject ("Images/UI/LoginScreenTitle");
+            background = new SpriteGameObject("Images/UI/LoginScreenTitle");
             background.Scale = Scale;
             background.Position = new Vector2(100, 0);
             Add(background);
@@ -43,21 +45,10 @@ namespace Blok3Game.GameStates
             usernameText.Text = "Username";
             Add(usernameText);
 
-            submitButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 50, GameEnvironment.Screen.Y / 2 + 150), 0.4f, "MenuButton");
-            submitButton.Text = "Submit";
-            submitButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.TITLE_SCREEN);
-            Add(submitButton);
-
             backButton = new Button(new Vector2(GameEnvironment.Screen.X / 4 - 200, GameEnvironment.Screen.Y / 2 + 200), 0.4f, "MenuButton");
             backButton.Text = "Go back";
             backButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.TITLE_SCREEN);
             Add(backButton);
-
-
-            // background = new SpriteGameObject("Images/UI/TextInput@1x2", 0, "background");
-            // background.Scale = Scale;
-            // background.Position = new Vector2(GameEnvironment.Screen.X / 2 - 100, GameEnvironment.Screen.Y / 2);
-            // Add(background);
 
             // input text at passwordBar
             passwordInput = new TextInput(new Vector2(GameEnvironment.Screen.X / 2 - 150, GameEnvironment.Screen.Y / 2 - 50), 0.15f);
@@ -68,6 +59,22 @@ namespace Blok3Game.GameStates
             passwordText.Color = Color.White;
             passwordText.Text = "Password";
             Add(passwordText);
+
+            submitButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 50, GameEnvironment.Screen.Y / 2 + 125), 0.4f, "MenuButton");
+            submitButton.Text = "Submit";
+            submitButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.TITLE_SCREEN);
+            Add(submitButton);
+
+            noAccountButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 50, GameEnvironment.Screen.Y / 2 + 200), 0.4f, "MenuButton");
+            noAccountButton.Text = "Signup";
+            noAccountButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.SIGNUP);
+            Add(noAccountButton);
+
+            createAccountText = new TextGameObject("Fonts/SpriteFont", 1, "passwordLabel");
+            createAccountText.Position = new Vector2(GameEnvironment.Screen.X / 2 - 50, GameEnvironment.Screen.Y / 2 + 170);
+            createAccountText.Color = Color.White;
+            createAccountText.Text = "No    account?";
+            Add(createAccountText);
 
         }
     }
