@@ -1,4 +1,4 @@
-﻿using Blok3Game.Engine.GameObjects;
+using Blok3Game.Engine.GameObjects;
 using Microsoft.Xna.Framework;
 using Blok3Game.Board;
 using Blok3Game.Engine;
@@ -32,6 +32,10 @@ public class GameState : GameObjectList
     private int _selectedUnit { get; set; }
     private Rectangle _selectedUnitRectangle;
     int selectedTower;
+    int currentTurnInCycle = 0; //goes from 0 to 5 for array
+    bool moveUsedThisTurn = false;
+    bool actionUsedThisTurn = false;
+    int currentUnitAmount = 2;
     Unit[] allUnits = new Unit[6];
     Tower[] allTowers = new Tower[2];
     UnitManager unitManager = new UnitManager();
@@ -39,6 +43,7 @@ public class GameState : GameObjectList
     Vector2Int mouseGridPos;
     Button MoveButton;
     Button AttackButton;
+    Button EndTurnButton;
 
     Rectangle[] _moveableTiles;
     Rectangle[] _attackableTiles;
@@ -53,7 +58,7 @@ public class GameState : GameObjectList
         MoveButton.Text = "Move_Selected_Unit";
         MoveButton.Clicked += (sender) =>
         {
-            if (turnState == TurnStates.SelectedUnit)
+            if (turnState == TurnStates.SelectedUnit && !moveUsedThisTurn)
             {
                 turnState = TurnStates.UnitMoving;
             }
@@ -64,12 +69,24 @@ public class GameState : GameObjectList
         AttackButton.Text = "Attack_with_selected_Unit";
         AttackButton.Clicked += (sender) =>
         {
-            if (turnState == TurnStates.SelectedUnit)
+            if (turnState == TurnStates.SelectedUnit && !actionUsedThisTurn)
             {
                 turnState = TurnStates.UnitAttacking;
             }
         };
         Add(AttackButton);
+
+        EndTurnButton = new Button(new Vector2(GameEnvironment.Screen.X / 4 - 50, GameEnvironment.Screen.Y / 2), 1f, "MenuButton");
+        EndTurnButton.Text = "End turn";
+        EndTurnButton.Clicked += (sender) =>
+        {
+            if (turnState == TurnStates.SelectedUnit)
+            {
+                EndTurn();
+            }
+        };
+        Add(EndTurnButton);
+
         int UnitAmount = 3;
         Unit[] myUnits = new Unit[UnitAmount];
         myUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(4, 4)); //testing for knight guy :D
@@ -109,6 +126,10 @@ public class GameState : GameObjectList
 
         Add(gameBoard);
 
+        int unitArraySize = currentUnitAmount;
+
+        SortTurnOrder(allUnits, unitArraySize);
+        setSelectedUnit(currentTurnInCycle);
     }
 
     public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)
@@ -118,6 +139,10 @@ public class GameState : GameObjectList
         DrawUI(spriteBatch);
     }
 
+    public override void Update(GameTime gameTime)
+    {
+        base.Update(gameTime);
+    }
     public override void HandleInput(InputHelper inputHelper)
     {
         base.HandleInput(inputHelper);
@@ -129,7 +154,7 @@ public class GameState : GameObjectList
         {
             if (turnState == TurnStates.MyTurn || turnState == TurnStates.SelectedUnit)
             {
-                SelectUnit();
+                //SelectUnit();
             }
             if (turnState == TurnStates.UnitMoving)
             {
@@ -200,7 +225,7 @@ public class GameState : GameObjectList
 
     public bool SelectUnit()
     {
-        for (var i = 0; i < 2; i++)
+        for (var i = 0; i < currentUnitAmount; i++)
         {
             if (!allUnits[i].IsAlive)
             {
@@ -218,7 +243,7 @@ public class GameState : GameObjectList
 
     public bool AttackUnit()
     {
-        for (var i = 0; i < 2; i++)
+        for (var i = 0; i < currentUnitAmount; i++)
         {
             if (i == _selectedUnit)
             {
@@ -232,7 +257,7 @@ public class GameState : GameObjectList
             {
                 if (allUnits[_selectedUnit].Attack(allUnits[i]))
                 {
-                    turnState = TurnStates.MyTurn;
+                    EndAttackAction();
                     Console.Write("Enemy hit");
                     return true;
                 }
@@ -250,23 +275,24 @@ public class GameState : GameObjectList
             {
                 if (allUnits[_selectedUnit].Attack(allTowers[i]))
                 {
-                    turnState = TurnStates.MyTurn;
+                    EndAttackAction();
                     Console.Write("Tower hit" + allTowers[i].TowerCurrentHP);
                     return true;
                 }
             }
         }
         turnState = TurnStates.SelectedUnit;
+        setSelectedUnit(currentTurnInCycle);
         return false;
     }
 
     public bool MoveUnit()
     {
-        for (var i = 0; i < 2; i++)
+        for (var i = 0; i < currentUnitAmount; i++)
         {
             if (allUnits[i].IsAlive && allUnits[i].Position.Equals(mouseGridPos))
             {
-                turnState = TurnStates.SelectedUnit;
+                MoveUnitFail();
                 return false;
             }
         }
@@ -275,12 +301,14 @@ public class GameState : GameObjectList
         {
             if (allTowers[i].IsAlive && allTowers[i].Position.Equals(mouseGridPos))
             {
-                turnState = TurnStates.SelectedUnit;
+                MoveUnitFail();
                 return false;
             }
         }
         turnState = TurnStates.MyTurn;
+        moveUsedThisTurn = true;
         allUnits[_selectedUnit].Move(mouseGridPos);
+        setSelectedUnit(currentTurnInCycle);
         return true;
     }
 
@@ -313,7 +341,6 @@ public class GameState : GameObjectList
             }
         }
     }
-
     public void ColorAssignment(Unit[] targetUnitArray, TeamColor teamColor)
     {
         for(var i = 0; i < 1; i++) //1 should be 3, but right now we are testing with 2 units on the board
@@ -325,5 +352,89 @@ public class GameState : GameObjectList
     public void ColorAssignment(Tower targetTower, TeamColor teamColor)
     {
         targetTower.TeamColor = teamColor;
+    }
+
+    /*public void SortTurnOrderBubble(Unit[] array, int arraySize) //Old way to sort turn order (gonna keep it just incase)
+    {
+        for(var i = 0; i < arraySize - 1; i++)
+        {
+            for(var j = 0; j < arraySize - 1; j++)
+            {
+                if(array[j].UnitType.Initiative < array[j + 1].UnitType.Initiative)
+                {
+                    Unit temp = array[j];
+                    array[j] = array[j + 1];
+                    array[j + 1] = temp;
+                    //TODO: Find a better algorithm
+                }
+            }
+        }
+    }*/
+
+    public void SortTurnOrder(Unit[] array, int arraySize) //used to sort the allUnitsArray based on initiative
+    //TODO: TEST
+    //source: https://www.youtube.com/watch?v=8mJ-OhcfpYg
+    {
+        for(var i = 1; i < arraySize; i++)
+        {
+            var temp = array[i];
+            int j = i - 1;
+
+            while(j >= 0 && array[j].UnitType.Initiative < temp.UnitType.Initiative)
+            {
+                array[j + 1] = array[j];
+                j--;
+            }
+            array[j + 1] = temp;
+        }
+    }
+
+    public void EndTurn()
+    {
+        actionUsedThisTurn = false;
+        moveUsedThisTurn = false;
+        NextTurn();
+    }
+
+    public void NextTurn()
+    //If the currentTurnInCycle equals 6, it means all units(0 to 5) took their turn
+    //This functions sets the currentTurnInCycle back to 0 when this happens to start a new cycle
+    {
+        currentTurnInCycle++;
+        if(currentTurnInCycle == currentUnitAmount) //if all units have taken their action, should be 6 when we use all units
+        {
+            currentTurnInCycle = 0; //resets cycle
+        }
+        setSelectedUnit(currentTurnInCycle);
+
+        if(!allUnits[currentTurnInCycle].IsAlive && NextTurnFailSafe()) //If the enemy is Dead, repeats this function to skip their turn
+        {
+            NextTurn();
+        }
+    }
+
+    public void EndAttackAction()
+    {
+        turnState = TurnStates.MyTurn;
+        setSelectedUnit(currentTurnInCycle);
+        actionUsedThisTurn = true;
+    }
+
+    public void MoveUnitFail()
+    {
+        turnState = TurnStates.SelectedUnit;
+        setSelectedUnit(currentTurnInCycle);
+    }
+
+    public bool NextTurnFailSafe()
+    {
+        for(var i = 0; i < currentUnitAmount; i++) //Loops trough all units
+        {
+            if(allUnits[i].IsAlive) //If atleast 1 unit is alive
+            {
+                return true;
+            }
+        }
+        return false;
     }
 }
