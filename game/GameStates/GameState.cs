@@ -1,4 +1,4 @@
-﻿using Blok3Game.Engine.GameObjects;
+using Blok3Game.Engine.GameObjects;
 using Microsoft.Xna.Framework;
 using Blok3Game.Board;
 using Blok3Game.Engine;
@@ -19,6 +19,13 @@ public enum TurnStates
     UnitMoving,
     UnitAttacking
 }
+
+public enum TeamColor
+{
+    Red,
+    Blue
+}
+
 public class GameState : GameObjectList
 {
     GameBoard gameBoard;
@@ -104,7 +111,12 @@ public class GameState : GameObjectList
         allTowers[0] = myTower;
         allTowers[1] = opponentTower;
 
-        BoardState startingBoardState = new BoardState(myUnits, opponentUnits, myTower, opponentTower);
+        ColorAssignment(myUnits, TeamColor.Blue);
+        ColorAssignment(opponentUnits, TeamColor.Red);
+        ColorAssignment(myTower, TeamColor.Blue);
+        ColorAssignment(opponentTower, TeamColor.Red);
+
+        BoardState startingBoardState = new BoardState(allUnits, myUnits, opponentUnits, myTower, opponentTower);
 
         gameBoard = new GameBoard(startingBoardState);
 
@@ -328,6 +340,18 @@ public class GameState : GameObjectList
                 spriteBatch.Draw(AttackableTilesOverlay, tile, Color.White);
             }
         }
+    }
+    public void ColorAssignment(Unit[] targetUnitArray, TeamColor teamColor)
+    {
+        for(var i = 0; i < 1; i++) //1 should be 3, but right now we are testing with 2 units on the board
+        {
+            targetUnitArray[i].TeamColor = teamColor;
+        }
+    }
+
+    public void ColorAssignment(Tower targetTower, TeamColor teamColor)
+    {
+        targetTower.TeamColor = teamColor;
     }
 
     /*public void SortTurnOrderBubble(Unit[] array, int arraySize) //Old way to sort turn order (gonna keep it just incase)

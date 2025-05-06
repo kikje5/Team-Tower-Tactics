@@ -141,7 +141,7 @@ public class GameBoard : GameObject
 		return reachableSquares.ToArray();
 	}
 
-	public Vector2Int[] GetAttackableSquares(Vector2Int position, int Range)
+	public Vector2Int[] GetAttackableSquares(Vector2Int position, int Range) //TODO: Instead of checking opponent unit array and opponent tower, check all units and towers, then check if the teamcolor is diffrent
 	{
 		List<Vector2Int> attackableSquares = new List<Vector2Int>();
 		List<Vector2Int> reachableSquares = new List<Vector2Int>();
