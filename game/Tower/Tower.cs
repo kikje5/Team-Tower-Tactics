@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System;
 using Blok3Game.Engine;
+using Blok3Game.GameStates;
 
 
 public class Tower : SpriteGameObject
@@ -14,6 +15,7 @@ public class Tower : SpriteGameObject
     private int _towerCurrentHP = 15;
     public int Defence;
     public bool IsAlive = true;
+    public TeamColor TeamColor;
     private Vector2Int _position;
     public Vector2Int Position
     {
@@ -30,7 +32,7 @@ public class Tower : SpriteGameObject
         get {return _towerCurrentHP; }
         set {_towerCurrentHP = value;}
     }
-    public Tower(Vector2Int position, int towerHP, int defence) : base("Images/Towers/tower")
+    public Tower(Vector2Int position, int towerHP, int defence, string towerSprite) : base(towerSprite)
     {
         _position = position;
         _towerMaxHP = towerHP;
