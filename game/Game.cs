@@ -30,6 +30,7 @@ namespace BaseProject
             GameStateManager.AddGameState(GameStateManager.TITLE_SCREEN, new TitleScreen());
             GameStateManager.AddGameState(GameStateManager.LOGIN, new LoginScreen());
             GameStateManager.AddGameState(GameStateManager.SIGNUP, new SignUpScreen());
+            GameStateManager.AddGameState(GameStateManager.WIN_SCREEN, new WinScreen());
 
             GameStateManager.SwitchTo(GameStateManager.TITLE_SCREEN);
 

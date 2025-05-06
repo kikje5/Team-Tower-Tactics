@@ -13,18 +13,6 @@
 
 #---------------------------------- Content ---------------------------------#
 
-#begin ../../../../Downloads/TileOverlayAttack.png
-/importer:TextureImporter
-/processor:TextureProcessor
-/processorParam:ColorKeyColor=255,0,255,255
-/processorParam:ColorKeyEnabled=True
-/processorParam:GenerateMipmaps=False
-/processorParam:PremultiplyAlpha=True
-/processorParam:ResizeToPowerOfTwo=False
-/processorParam:MakeSquare=False
-/processorParam:TextureFormat=Color
-/build:Images/Tiles/TileOverlayAttack.png
-
 #begin Audio/AudioEffects/button_agree.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
@@ -81,6 +69,18 @@
 /processorParam:TextureFormat=Color
 /build:Images/Tiles/LightGrayTile.png
 
+#begin Images/Tiles/TileOverlayAttack.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Images/Tiles/TileOverlayAttack.png
+
 #begin Images/Tiles/TileOverlayMovement.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -93,8 +93,7 @@
 /processorParam:TextureFormat=Color
 /build:Images/Tiles/TileOverlayMovement.png
 
-
-#begin Images/Towers/RedTower.png
+#begin Images/Tiles/TileOverlaySelectedUnit.png
 /importer:TextureImporter
 /processor:TextureProcessor
 /processorParam:ColorKeyColor=255,0,255,255
@@ -104,7 +103,7 @@
 /processorParam:ResizeToPowerOfTwo=False
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
-/build:Images/Towers/RedTower.png
+/build:Images/Tiles/TileOverlaySelectedUnit.png
 
 #begin Images/Towers/BlueTower.png
 /importer:TextureImporter
@@ -118,7 +117,7 @@
 /processorParam:TextureFormat=Color
 /build:Images/Towers/BlueTower.png
 
-#begin Images/Tiles/TileOverlaySelectedUnit.png
+#begin Images/Towers/RedTower.png
 /importer:TextureImporter
 /processor:TextureProcessor
 /processorParam:ColorKeyColor=255,0,255,255
@@ -128,7 +127,7 @@
 /processorParam:ResizeToPowerOfTwo=False
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
-/build:Images/Tiles/TileOverlaySelectedUnit.png
+/build:Images/Towers/RedTower.png
 
 #begin Images/Towers/tower.png
 /importer:TextureImporter
@@ -225,6 +224,18 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:Images/UI/TitleScreen.png
+
+#begin Images/UI/WinScreenTitle.jpg
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Images/UI/WinScreenTitle.jpg
 
 #begin Images/Units/BlueKamikaze.png
 /importer:TextureImporter
