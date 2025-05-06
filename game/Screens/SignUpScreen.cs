@@ -1,15 +1,13 @@
 using Microsoft.Xna.Framework;
 using Blok3Game.Engine.UI;
 using Blok3Game.Engine.GameObjects;
+using Microsoft.Xna.Framework.Graphics;
 using Blok3Game.Engine.Helpers;
-using System.Collections.Generic;
 
 namespace Blok3Game.GameStates
 {
     public class SignUpScreen : GameObjectList
     {
-        // plaats hier variabelen
-
         private Button submitButton;
         private Button backButton;
         private TextGameObject usernameText;
@@ -20,7 +18,7 @@ namespace Blok3Game.GameStates
         private TextInput passwordInput;
         public SignUpScreen() : base()
         {
-            customBackground = new SpriteGameObject ("Images/UI/SignupScreenTitle");
+            customBackground = new SpriteGameObject("Images/UI/SignupScreenTitle");
             customBackground.Scale = 0.3f;
             customBackground.Position = new Vector2(100, 0);
             Add(customBackground);
@@ -62,7 +60,8 @@ namespace Blok3Game.GameStates
             Add(backButton);
 
         }
-        public override void HandleInput(InputHelper inputHelper){
+        public override void HandleInput(InputHelper inputHelper)
+        {
             base.HandleInput(inputHelper);
         }
     }
