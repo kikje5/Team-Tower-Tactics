@@ -3,6 +3,7 @@ using System.Numerics;
 using Blok3Game.Engine.GameObjects;
 using Blok3Game.Engine;
 using Microsoft.Xna.Framework.Graphics;
+using Blok3Game.GameStates;
 namespace Blok3Game.Units;
 public class Unit : SpriteGameObject
 {
@@ -11,6 +12,7 @@ public class Unit : SpriteGameObject
     public bool IsAlive = true;
     private int _specialActionUsesLeft;
     public int CurrentHealth;
+    public TeamColor TeamColor;
     //TODO: add array status effects
     public Unit(UnitType unitType, Vector2Int position) : base(unitType.Sprite, 0, "", 0, false)
     {
@@ -69,12 +71,12 @@ public class Unit : SpriteGameObject
 
     public bool CheckIfAttackTargetIsValid(Unit targetUnit) //checks if the target is valid
     {
-        return CheckAttackRange(targetUnit) && targetUnit.IsAlive;
+        return CheckAttackRange(targetUnit) && targetUnit.IsAlive && !(TeamColor == targetUnit.TeamColor);
     }
 
     public bool CheckIfAttackTargetIsValid(Tower targetTower) //checks if the target is valid
     {
-        return CheckAttackRange(targetTower);
+        return CheckAttackRange(targetTower) && !(TeamColor == targetTower.TeamColor);
     }
 
     private bool CheckAttackRange(Unit targetUnit)
