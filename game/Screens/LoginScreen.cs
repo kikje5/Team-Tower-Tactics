@@ -29,17 +29,11 @@ namespace Blok3Game.GameStates
         {
             // constructor
 
- 
+
             _background = new SpriteGameObject("Images/UI/LoginScreenTitle");
             _background.Scale = _scale;
             _background.Position = new Vector2(100, 0);
             Add(_background);
-
-            loginButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 50, GameEnvironment.Screen.Y / 2 + 100), 0.35f, "MenuButton");
-            loginButton.Text = "SignUp";
-            loginButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.TITLE_SCREEN);
-            Add(loginButton);
-
 
             // input text at usernameBar
             _usernameInput = new TextInput(new Vector2(GameEnvironment.Screen.X / 2 - 150, GameEnvironment.Screen.Y / 2 + 50), 0.15f);
