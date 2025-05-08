@@ -4,6 +4,7 @@ using Blok3Game.Engine.GameObjects;
 using Blok3Game.Engine;
 using Microsoft.Xna.Framework.Graphics;
 using Blok3Game.GameStates;
+using Blok3Game.Board;
 namespace Blok3Game.Units;
 public class Unit : SpriteGameObject
 {
@@ -46,7 +47,6 @@ public class Unit : SpriteGameObject
     }
 
     public bool Attack(Tower targetTower) //overload for tower
-    //TODO: Uncomment the code after a tower class has been added
     {
         if (CheckIfAttackTargetIsValid(targetTower))
         {
