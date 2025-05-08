@@ -8,6 +8,8 @@ using Blok3Game.Engine.Helpers;
 using System;
 using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
+using Blok3Game.Engine.JSON;
+using Blok3Game.Engine.SocketIOClient;
 
 namespace Blok3Game.GameStates;
 
@@ -28,6 +30,8 @@ public enum TeamColor
 
 public class GameState : GameObjectList
 {
+    private bool IsBeginningPlayer = false;
+
     GameBoard gameBoard;
     private int _selectedUnit { get; set; }
     private Rectangle _selectedUnitRectangle;
@@ -54,6 +58,7 @@ public class GameState : GameObjectList
 
     public GameState() : base()
     {
+        SocketClient.Instance.SubscribeToDataPacket<MovementData>(HandleMovementData);
         MoveButton = new Button(new Vector2(GameEnvironment.Screen.X / 4 - 50, GameEnvironment.Screen.Y / 2 - 100), 1f, "MenuButton");
         MoveButton.Text = "Move_Selected_Unit";
         MoveButton.Clicked += (sender) =>
@@ -130,6 +135,12 @@ public class GameState : GameObjectList
 
         SortTurnOrder(allUnits, unitArraySize);
         setSelectedUnit(currentTurnInCycle);
+    }
+
+    public void SetIsBeginningPlayer(bool isBeginningPlayer)
+    {
+        IsBeginningPlayer = isBeginningPlayer;
+        Console.WriteLine("IsBeginningPlayer: " + IsBeginningPlayer);
     }
 
     public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)
@@ -305,11 +316,28 @@ public class GameState : GameObjectList
                 return false;
             }
         }
-        turnState = TurnStates.MyTurn;
-        moveUsedThisTurn = true;
-        allUnits[_selectedUnit].Move(mouseGridPos);
+        SocketClient.Instance.SendDataPacket(new MovementData()
+        {
+            GameData = new GameData()
+            {
+                RoomId = SocketClient.Instance.RoomId,
+                IsBeginningPlayer = IsBeginningPlayer
+            },
+            UnitId = _selectedUnit,
+            X = mouseGridPos.X,
+            Y = mouseGridPos.Y
+        });
+
         setSelectedUnit(currentTurnInCycle);
         return true;
+    }
+
+    private void HandleMovementData(MovementData movementData)
+    {
+        Vector2Int newPosition = new Vector2Int(movementData.X, movementData.Y);
+        allUnits[movementData.UnitId].Move(newPosition);
+        turnState = TurnStates.MyTurn;
+        moveUsedThisTurn = true;
     }
 
     void DrawUI(SpriteBatch spriteBatch)
@@ -343,7 +371,7 @@ public class GameState : GameObjectList
     }
     public void ColorAssignment(Unit[] targetUnitArray, TeamColor teamColor)
     {
-        for(var i = 0; i < 1; i++) //1 should be 3, but right now we are testing with 2 units on the board
+        for (var i = 0; i < 1; i++) //1 should be 3, but right now we are testing with 2 units on the board
         {
             targetUnitArray[i].TeamColor = teamColor;
         }
@@ -375,12 +403,12 @@ public class GameState : GameObjectList
     //TODO: TEST
     //source: https://www.youtube.com/watch?v=8mJ-OhcfpYg
     {
-        for(var i = 1; i < arraySize; i++)
+        for (var i = 1; i < arraySize; i++)
         {
             var temp = array[i];
             int j = i - 1;
 
-            while(j >= 0 && array[j].UnitType.Initiative < temp.UnitType.Initiative)
+            while (j >= 0 && array[j].UnitType.Initiative < temp.UnitType.Initiative)
             {
                 array[j + 1] = array[j];
                 j--;
@@ -401,13 +429,13 @@ public class GameState : GameObjectList
     //This functions sets the currentTurnInCycle back to 0 when this happens to start a new cycle
     {
         currentTurnInCycle++;
-        if(currentTurnInCycle == currentUnitAmount) //if all units have taken their action, should be 6 when we use all units
+        if (currentTurnInCycle == currentUnitAmount) //if all units have taken their action, should be 6 when we use all units
         {
             currentTurnInCycle = 0; //resets cycle
         }
         setSelectedUnit(currentTurnInCycle);
 
-        if(!allUnits[currentTurnInCycle].IsAlive && NextTurnFailSafe()) //If the enemy is Dead, repeats this function to skip their turn
+        if (!allUnits[currentTurnInCycle].IsAlive && NextTurnFailSafe()) //If the enemy is Dead, repeats this function to skip their turn
         {
             NextTurn();
         }
@@ -428,9 +456,9 @@ public class GameState : GameObjectList
 
     public bool NextTurnFailSafe()
     {
-        for(var i = 0; i < currentUnitAmount; i++) //Loops trough all units
+        for (var i = 0; i < currentUnitAmount; i++) //Loops trough all units
         {
-            if(allUnits[i].IsAlive) //If atleast 1 unit is alive
+            if (allUnits[i].IsAlive) //If atleast 1 unit is alive
             {
                 return true;
             }

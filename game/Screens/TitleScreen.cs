@@ -25,10 +25,10 @@ namespace Blok3Game.GameStates
             Add(customBackground);
 
             startButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 50, GameEnvironment.Screen.Y / 2 + 50), 0.4f, "MenuButton");
-            // startButton.Text = "Find Room";
-            // startButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.LOBBY_JOIN_OR_CREATE_STATE);
-            startButton.Text = "Start game";
-            startButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GAME_STATE);
+            startButton.Text = "Find Room";
+            startButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.LOBBY_JOIN_OR_CREATE_STATE);
+            // startButton.Text = "Start game";
+            // startButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GAME_STATE);
             Add(startButton);
 
             signUpButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 50, GameEnvironment.Screen.Y / 2 + 100), 0.4f, "MenuButton");

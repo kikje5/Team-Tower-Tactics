@@ -30,6 +30,7 @@ namespace Blok3Game.GameStates
             SocketClient.Instance.SubscribeToDataPacket<EnterRoomData>(OnPlayerEnteredRoomDataReceived);
             SocketClient.Instance.SubscribeToDataPacket<RoomActivePlayersData>(OnActivePlayersDataReceived);
             SocketClient.Instance.SubscribeToDataPacket<StartGameData>(OnGameStartedDataReceived);
+            SocketClient.Instance.SubscribeToDataPacket<StartMyGameData>(OnMyGameStartedDataReceived);
 
             //We need to remove the player from the list when they leave the room.
             //This can either be because they left the room or because they disconnected.
@@ -75,8 +76,8 @@ namespace Blok3Game.GameStates
                 }
             }
             else
-            { 
-                RemovePlayer(userId);            
+            {
+                RemovePlayer(userId);
             }
         }
 
@@ -100,7 +101,7 @@ namespace Blok3Game.GameStates
         }
 
         private void OnPlayerReconnectedDataReceived(PlayerReconnectedData playerReconnectedData)
-        { 
+        {
             AddPlayer(playerReconnectedData.Player);
         }
 
@@ -117,9 +118,18 @@ namespace Blok3Game.GameStates
             Animate(AnimationState.MovingOffscreenInactive);
         }
 
+        private void OnMyGameStartedDataReceived(StartMyGameData data)
+        {
+            SocketClient.Instance.UnsubscribeFromDataPacket<StartMyGameData>(OnMyGameStartedDataReceived);
+            nextScreenName = GameStateManager.GAME_STATE;
+            GameState gameState = (GameState)GameEnvironment.GameStateManager.GetGameState(GameStateManager.GAME_STATE);
+            gameState.SetIsBeginningPlayer(data.IsBeginningPlayer);
+            Animate(AnimationState.MovingOffscreenInactive);
+        }
+
         private void OnButtonStartClicked(UIElement element)
         {
-			GameEnvironment.AssetManager.AudioManager.PlaySoundEffect("button_agree");
+            GameEnvironment.AssetManager.AudioManager.PlaySoundEffect("button_agree");
             SocketClient.Instance.SendDataPacket(new StartGameData()
             {
                 RoomId = SocketClient.Instance.RoomId,
@@ -129,10 +139,10 @@ namespace Blok3Game.GameStates
 
         private void OnButtonCancelClicked(UIElement element)
         {
-			GameEnvironment.AssetManager.AudioManager.PlaySoundEffect("button_cancel");
+            GameEnvironment.AssetManager.AudioManager.PlaySoundEffect("button_cancel");
             nextScreenName = GameStateManager.GO_TO_PREVIOUS_SCREEN;
             SocketClient.Instance.SendDataPacket(new LeaveRoomData());
             Animate(AnimationState.MovingOffscreenInactive);
         }
-    }   
+    }
 }
