@@ -53,24 +53,31 @@ namespace Blok3Game.GameStates
             signUpButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.TITLE_SCREEN);
             Add(signUpButton);
 
+            textGameObject = new TextGameObject("Fonts/SpriteFont", 1, "text");
+            textGameObject.Text = "";
+            textGameObject.Position = new Vector2(GameEnvironment.Screen.X / 2 - 100, GameEnvironment.Screen.Y / 2);
+            Add(textGameObject);
+
         }
-        public override void HandleInput(InputHelper inputHelper){
+        public override void HandleInput(InputHelper inputHelper)
+        {
             base.HandleInput(inputHelper);
 
-            foreach (var input in textInputs){
+            foreach (var input in textInputs)
+            {
                 input.HandleInput(inputHelper);
             }
         }
     }
 }
 
-            // username = new SpriteGameObject("Images/UI/TextInput@1x2", 0, "username");
-            // username.Scale = Scale;
-            // username.Position = new Vector2(GameEnvironment.Screen.X / 2 - 100, GameEnvironment.Screen.Y / 2);
-            // Add(username);
+// username = new SpriteGameObject("Images/UI/TextInput@1x2", 0, "username");
+// username.Scale = Scale;
+// username.Position = new Vector2(GameEnvironment.Screen.X / 2 - 100, GameEnvironment.Screen.Y / 2);
+// Add(username);
 
 
-            // password = new SpriteGameObject("Images/UI/TextInput@1x2", 0, "password");
-            // password.Scale = Scale;
-            // password.Position = new Vector2(GameEnvironment.Screen.X / 2 - 100, GameEnvironment.Screen.Y / 2 - 200);
-            // Add(password);
+// password = new SpriteGameObject("Images/UI/TextInput@1x2", 0, "password");
+// password.Scale = Scale;
+// password.Position = new Vector2(GameEnvironment.Screen.X / 2 - 100, GameEnvironment.Screen.Y / 2 - 200);
+// Add(password);
