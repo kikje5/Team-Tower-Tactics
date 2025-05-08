@@ -188,7 +188,93 @@ public class GameState : GameObjectList
     {
         base.Draw(gameTime, spriteBatch);
 
-        DrawUI(spriteBatch);
+    public bool SelectUnit()
+    {
+        for (var i = 0; i < currentUnitAmount; i++)
+        {
+            if (!allUnits[i].IsAlive)
+            {
+                continue;
+            }
+            if (mouseGridPos.Equals(allUnits[i].Position))
+            {
+                setSelectedUnit(i);
+                return true;
+            }
+        }
+        turnState = TurnStates.MyTurn;
+        return false;
+    }
+
+    public bool AttackUnit()
+    {
+        for (var i = 0; i < currentUnitAmount; i++)
+        {
+            if (i == _selectedUnit)
+            {
+                continue;
+            }
+            if (!allUnits[i].IsAlive)
+            {
+                continue;
+            }
+            if (mouseGridPos.Equals(allUnits[i].Position))
+            {
+                if (allUnits[_selectedUnit].Attack(allUnits[i]))
+                {
+                    EndAttackAction();
+                    Console.Write("Enemy hit");
+                    return true;
+                }
+            }
+        }
+        turnState = TurnStates.SelectedUnit;
+        return false;
+    }
+
+    public bool AttackTower()
+    {
+        for (var i = 0; i < 2; i++)
+        {
+            if (mouseGridPos.Equals(allTowers[i].Position))
+            {
+                if (allUnits[_selectedUnit].Attack(allTowers[i]))
+                {
+                    EndAttackAction();
+                    Console.Write("Tower hit" + allTowers[i].TowerCurrentHP);
+                    return true;
+                }
+            }
+        }
+        turnState = TurnStates.SelectedUnit;
+        setSelectedUnit(currentTurnInCycle);
+        return false;
+    }
+
+    public bool MoveUnit()
+    {
+        for (var i = 0; i < currentUnitAmount; i++)
+        {
+            if (allUnits[i].Position.Equals(mouseGridPos))
+            {
+                MoveUnitFail();
+                return false;
+            }
+        }
+
+        for (var i = 0; i < 2; i++)
+        {
+            if (allTowers[i].Position.Equals(mouseGridPos))
+            {
+                MoveUnitFail();
+                return false;
+            }
+        }
+        turnState = TurnStates.MyTurn;
+        moveUsedThisTurn = true;
+        allUnits[_selectedUnit].Move(mouseGridPos);
+        setSelectedUnit(currentTurnInCycle);
+        return true;
     }
 
     void DrawUI(SpriteBatch spriteBatch)
