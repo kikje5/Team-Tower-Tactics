@@ -52,32 +52,32 @@ public class GameBoard : GameObject
 		_boardRectangle = new Rectangle(_position.X, _position.Y, _boardTexture.Width, _boardTexture.Height);
 	}
 
-	public void SetStartingBoardState(BoardState startingBoardState)
+	public void SetStartingBoardState(BoardState newStartingBoardState)
 	{
-		_boardState = startingBoardState;
+		_boardState = newStartingBoardState;
 	}
 
 	private void DrawBoardState(GameTime gameTime, SpriteBatch spriteBatch)
 	{
 		//Draw Units
-		Unit[] myUnits = _boardState.MyUnits;
-		Unit[] opponentUnits = _boardState.OpponentUnits;
-		Tower myTower = _boardState.MyTower;
-		Tower opponentTower = _boardState.OpponentTower;
-		for (int i = 0; i < myUnits.Length; i++)
+		Unit[] beginningPlayerUnits = _boardState.BeginningPlayerUnits;
+		Unit[] secondPlayerUnits = _boardState.SecondPlayerUnits;
+		Tower beginningPlayerTower = _boardState.BeginningPlayerTower;
+		Tower secondPlayerTower = _boardState.SecondPlayerTower;
+		for (int i = 0; i < beginningPlayerUnits.Length; i++)
 		{
-			Unit unit = myUnits?[i];
+			Unit unit = beginningPlayerUnits?[i];
 			DrawUnit(unit, spriteBatch);
 		}
 
-		for (int i = 0; i < opponentUnits.Length; i++)
+		for (int i = 0; i < secondPlayerUnits.Length; i++)
 		{
-			Unit unit = opponentUnits?[i];
+			Unit unit = secondPlayerUnits?[i];
 			DrawUnit(unit, spriteBatch);
 		}
 		//Draw Tower
-		DrawTower(myTower, spriteBatch);
-		DrawTower(opponentTower, spriteBatch);
+		DrawTower(beginningPlayerTower, spriteBatch);
+		DrawTower(secondPlayerTower, spriteBatch);
 		//Draw Tile Effects
 	}
 
@@ -141,7 +141,7 @@ public class GameBoard : GameObject
 		return reachableSquares.ToArray();
 	}
 
-	public Vector2Int[] GetAttackableSquares(Vector2Int position, int Range) //TODO: Instead of checking opponent unit array and opponent tower, check all units and towers, then check if the teamcolor is diffrent
+	public Vector2Int[] GetAttackableSquares(Vector2Int position, int Range, bool isBeginningPlayer) //TODO: Instead of checking opponent unit array and opponent tower, check all units and towers, then check if the teamcolor is diffrent
 	{
 		List<Vector2Int> attackableSquares = new List<Vector2Int>();
 		List<Vector2Int> reachableSquares = new List<Vector2Int>();
@@ -157,21 +157,29 @@ public class GameBoard : GameObject
 				}
 			}
 		}
-
-		Unit[] opponentUnits = _boardState.OpponentUnits;
-		Vector2Int opponentTower = _boardState.OpponentTower.Position;
+		Unit[] opponentUnits;
+		Tower opponentTower;
+		if (isBeginningPlayer)
+		{
+			opponentUnits = _boardState.SecondPlayerUnits;
+			opponentTower = _boardState.SecondPlayerTower;
+		}
+		else
+		{
+			opponentUnits = _boardState.BeginningPlayerUnits;
+			opponentTower = _boardState.BeginningPlayerTower;
+		}
 
 		for (int i = 0; i < reachableSquares.Count; i++)
 		{
 			Vector2Int gridPosition = reachableSquares[i];
-			if (gridPosition.Equals(opponentTower))
+			if (gridPosition.Equals(opponentTower.Position))
 			{
 				attackableSquares.Add(gridPosition);
 			}
 			for (int j = 0; j < 1/*opponentUnits.Length*/; j++)
 			{
-				Vector2Int opponentUnit = opponentUnits[j].Position;
-				if (gridPosition.Equals(opponentUnit))
+				if (gridPosition.Equals(opponentUnits[j].Position))
 				{
 					attackableSquares.Add(gridPosition);
 				}
@@ -187,12 +195,12 @@ public class GameBoard : GameObject
 
 	public bool IsSquareOccupiedByUnit(Vector2Int position)
 	{
-		return IsSquareOccupiedByMyUnit(position) || IsSquareOccupiedByOpponentUnit(position);
+		return IsSquareOccupiedByBeginningPlayerUnit(position) || IsSquareOccupiedBySecondPlayerUnit(position);
 	}
 
-	public bool IsSquareOccupiedByOpponentUnit(Vector2Int position)
+	public bool IsSquareOccupiedBySecondPlayerUnit(Vector2Int position)
 	{
-		Unit[] opponentUnits = _boardState.OpponentUnits;
+		Unit[] opponentUnits = _boardState.SecondPlayerUnits;
 
 		for (int i = 0; i < 1/*opponentUnits.Length*/; i++)
 		{
@@ -205,9 +213,9 @@ public class GameBoard : GameObject
 		return false;
 	}
 
-	public bool IsSquareOccupiedByMyUnit(Vector2Int position)
+	public bool IsSquareOccupiedByBeginningPlayerUnit(Vector2Int position)
 	{
-		Unit[] myUnits = _boardState.MyUnits;
+		Unit[] myUnits = _boardState.BeginningPlayerUnits;
 
 		for (int i = 0; i < 1/*myUnits.Length*/; i++)
 		{
@@ -224,8 +232,8 @@ public class GameBoard : GameObject
 
 	public bool IsSquareOccupiedByTower(Vector2Int position)
 	{
-		Tower myTower = _boardState.MyTower;
-		Tower opponentTower = _boardState.OpponentTower;
+		Tower myTower = _boardState.BeginningPlayerTower;
+		Tower opponentTower = _boardState.SecondPlayerTower;
 
 		if (myTower.Position.Equals(position) || opponentTower.Position.Equals(position))
 		{
