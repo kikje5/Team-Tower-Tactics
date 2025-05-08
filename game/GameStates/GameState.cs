@@ -271,10 +271,14 @@ public class GameState : GameObjectList
             }
         }
         turnState = TurnStates.MyTurn;
-        moveUsedThisTurn = true;
-        allUnits[_selectedUnit].Move(mouseGridPos);
-        setSelectedUnit(currentTurnInCycle);
-        return true;
+        if(allUnits[_selectedUnit].Move(mouseGridPos))
+        {
+            moveUsedThisTurn = true;
+            setSelectedUnit(currentTurnInCycle);
+            return true;
+        }
+        MoveUnitFail();
+        return false;
     }
 
     void DrawUI(SpriteBatch spriteBatch)
