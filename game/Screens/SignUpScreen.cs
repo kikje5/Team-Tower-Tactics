@@ -18,6 +18,8 @@ namespace Blok3Game.GameStates
         private TextInput _passwordInput;
         public SignUpScreen() : base()
         {
+
+            // Add BackgroundTitle to screen
             _customBackground = new SpriteGameObject("Images/UI/SignupScreenTitle");
             _customBackground.Scale = 0.3f;
             _customBackground.Position = new Vector2(100, 0);
@@ -48,21 +50,15 @@ namespace Blok3Game.GameStates
             // Add submit Button to go back to TitleScreen
             _submitButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 50, GameEnvironment.Screen.Y / 2 + 125), 0.35f, "MenuButton");
             _submitButton.Text = "Submit";
-            // moet ik dit naar de login screen sturen, zodat je dan inlogt en vervolgens naar de titlescreen gaat?
             _submitButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.TITLE_SCREEN);
             Add(_submitButton);
 
-            // Button to go to previous screen
+            // Button goes to previous screen
             _backButton = new Button(new Vector2(70, 450), 0.4f, "MenuButton");
             _backButton.Text = "Go back";
             _backButton.Clicked += (sender) =>
             GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GO_TO_PREVIOUS_SCREEN);
             Add(_backButton);
-
-            // textGameObject = new TextGameObject("Fonts/SpriteFont", 1, "text");
-            // textGameObject.Text = "";
-            // textGameObject.Position = new Vector2(GameEnvironment.Screen.X / 2 - 100, GameEnvironment.Screen.Y / 2);
-            // Add(textGameObject);
 
         }
         public override void HandleInput(InputHelper inputHelper)
@@ -71,22 +67,3 @@ namespace Blok3Game.GameStates
         }
     }
 }
-
-//             foreach (var input in textInputs)
-//             {
-//                 input.HandleInput(inputHelper);
-//             }
-//         }
-//     }
-// }
-
-// username = new SpriteGameObject("Images/UI/TextInput@1x2", 0, "username");
-// username.Scale = Scale;
-// username.Position = new Vector2(GameEnvironment.Screen.X / 2 - 100, GameEnvironment.Screen.Y / 2);
-// Add(username);
-
-
-// password = new SpriteGameObject("Images/UI/TextInput@1x2", 0, "password");
-// password.Scale = Scale;
-// password.Position = new Vector2(GameEnvironment.Screen.X / 2 - 100, GameEnvironment.Screen.Y / 2 - 200);
-// Add(password);
