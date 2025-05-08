@@ -3,129 +3,128 @@ const GameMessageHandler = require("./api/gameMessageHandler");
 const RoomMessageHandler = require("./api/roomMessageHandler");
 
 class SocketConnectionListener {
-	#databaseConnector;
-	#roomMessageHandler;
-	#gameMessageHandler;
-	
-	#io = null;
-	#rooms = { };
-	#cryptoHelper = require("./framework/utils/cryptoHelper");
-	#sessionStore = require("./framework/utils/sessionStore");
+  #databaseConnector;
+  #roomMessageHandler;
+  #gameMessageHandler;
 
-	#getRandomId = () => this.#cryptoHelper.generateHexId().toString("hex");
+  #io = null;
+  #rooms = {};
+  #cryptoHelper = require("./framework/utils/cryptoHelper");
+  #sessionStore = require("./framework/utils/sessionStore");
 
-	initializeServer(server) {
-		this.#databaseConnector = new MySqlDatabase();
-		this.#io = require("socket.io")(server);
-		
-		this.#roomMessageHandler = new RoomMessageHandler(this.#io, this, this.#rooms);
-		this.#gameMessageHandler = new GameMessageHandler(this.#io, this, this.#rooms);
+  #getRandomId = () => this.#cryptoHelper.generateHexId().toString("hex");
 
-		this.#handleSocketSession();
-		this.#handleIncomingConnections(this.#io);
-	}
+  initializeServer(server) {
+    this.#databaseConnector = new MySqlDatabase();
+    this.#io = require("socket.io")(server);
 
-	exectutePreparedQuery(query, parameters) {
-		return this.#databaseConnector.executePreparedQuery(query, parameters);
-	}
+    this.#roomMessageHandler = new RoomMessageHandler(this.#io, this, this.#rooms);
+    this.#gameMessageHandler = new GameMessageHandler(this.#io, this, this.#rooms);
 
-	#handleSocketSession() {
-		this.#io.use((socket, next) => {
-			//get the session id from the connection attempt.
-			const sessionId = socket.handshake.query.sessionId;
+    this.#handleSocketSession();
+    this.#handleIncomingConnections(this.#io);
+  }
 
-			//if the session id is present, find the session in the session store.
-			const session = this.#sessionStore.findSession(sessionId);
+  executePreparedQuery(query, parameters) {
+    return this.#databaseConnector.executePreparedQuery(query, parameters);
+  }
 
-			//if the session is found, then the user is reconnected.
-			if (session) {
-				//restore the session id and user id on the socket.
-				socket.sessionId = sessionId;
-				socket.userId = session.userId;
-				
-				//if the session contains a room id, then the user was in a room before the connection was lost.
-				if (session.roomId) {
-					//restore the room id and player name on the socket.
-					socket.roomId = session.roomId;
-					socket.playerName = session.playerName;
+  #handleSocketSession() {
+    this.#io.use((socket, next) => {
+      //get the session id from the connection attempt.
+      const sessionId = socket.handshake.query.sessionId;
 
-					//join the room again.
-					this.#roomMessageHandler.enterRoom(socket, session.roomId, session.playerName);
+      //if the session id is present, find the session in the session store.
+      const session = this.#sessionStore.findSession(sessionId);
 
-					//emit a message to all players in the room that the player has reconnected.
-					this.#emitPlayerStateChangeToAllPlayersInRoom(socket, "player reconnected");
+      //if the session is found, then the user is reconnected.
+      if (session) {
+        //restore the session id and user id on the socket.
+        socket.sessionId = sessionId;
+        socket.userId = session.userId;
 
-					console.log(socket.sessionId, "restored in room", session.roomId);
-				} else
-				{
-					console.log(socket.sessionId, "restored");
-				}
-			} else {
-				//If the session id is not present, create a new one.
-				socket.sessionId = this.#getRandomId();
-				socket.userId = this.#getRandomId();
+        //if the session contains a room id, then the user was in a room before the connection was lost.
+        if (session.roomId) {
+          //restore the room id and player name on the socket.
+          socket.roomId = session.roomId;
+          socket.playerName = session.playerName;
 
-				console.log(socket.sessionId, "connected");
-			}
-			socket.emit("session established", { sessionId: socket.sessionId, userId: socket.userId });
-			return next();
-		});
-	}
+          //join the room again.
+          this.#roomMessageHandler.enterRoom(socket, session.roomId, session.playerName);
 
-	async #handleIncomingConnections() {
-		this.#io.on('connection', (socket) => {
-			//make sure that this socket can receive id based messages by entering the room.
-			socket.join(socket.userId);
-			this.#storeSession(socket);
-			this.#handleDisconnect(socket);
-			
-			this.#roomMessageHandler.handleIncomingMessages(socket);
-			this.#gameMessageHandler.handleIncomingMessages(socket);
+          //emit a message to all players in the room that the player has reconnected.
+          this.#emitPlayerStateChangeToAllPlayersInRoom(socket, "player reconnected");
 
-			socket.emit("session established", {
-				sessionId: socket.sessionId,
-				userId: socket.userId
-			});
-		});
-	}
+          console.log(socket.sessionId, "restored in room", session.roomId);
+        } else {
+          console.log(socket.sessionId, "restored");
+        }
+      } else {
+        //If the session id is not present, create a new one.
+        socket.sessionId = this.#getRandomId();
+        socket.userId = this.#getRandomId();
 
-	#leaveRoomAfterDisconnect(socket, timer) {
-		setTimeout(() => {
-			//check if the socket is still disconnected.
-			if (!socket.connected) {
-				//leave the room.
-				this.#roomMessageHandler.leaveRoom(socket);
-			}
-		}, timer);
-	}
+        console.log(socket.sessionId, "connected");
+      }
+      socket.emit("session established", {sessionId: socket.sessionId, userId: socket.userId});
+      return next();
+    });
+  }
 
-	#emitPlayerStateChangeToAllPlayersInRoom(socket, state) {
-		this.#roomMessageHandler.emitPlayerStateChangeToAllPlayersInRoom(socket, state);
-	}
+  async #handleIncomingConnections() {
+    this.#io.on("connection", (socket) => {
+      //make sure that this socket can receive id based messages by entering the room.
+      socket.join(socket.userId);
+      this.#storeSession(socket);
+      this.#handleDisconnect(socket);
 
-	#handleDisconnect(socket) { 
-		socket.on("disconnect", async () => {
-			//first emit a message to all players in the room that the player has disconnected.
-			this.#emitPlayerStateChangeToAllPlayersInRoom(socket, "player disconnected");
+      this.#roomMessageHandler.handleIncomingMessages(socket);
+      this.#gameMessageHandler.handleIncomingMessages(socket);
 
-			//wait for 10 seconds to see if the connection is reestablished. If it is not, then leave the room.
-			//if the connection is reestablished after this period, the player will be added to the room again.
-			//this is done to prevent the room from being removed if the connection is lost for a short period of time.
-			this.#leaveRoomAfterDisconnect(socket, 10000);
-			console.log(socket.sessionId, "disconnected");
+      socket.emit("session established", {
+        sessionId: socket.sessionId,
+        userId: socket.userId,
+      });
+    });
+  }
 
-			//store the session, so that it can be restored if the connection is reestablished.
-			this.#storeSession(socket);
-		});
-	}
+  #leaveRoomAfterDisconnect(socket, timer) {
+    setTimeout(() => {
+      //check if the socket is still disconnected.
+      if (!socket.connected) {
+        //leave the room.
+        this.#roomMessageHandler.leaveRoom(socket);
+      }
+    }, timer);
+  }
 
-	#storeSession(socket) {
-		this.#sessionStore.saveSession(socket.sessionId, {
-			userId: socket.userId,
-			roomId: socket.roomId,
-			playerName: socket.playerName
-		});
-	}
+  #emitPlayerStateChangeToAllPlayersInRoom(socket, state) {
+    this.#roomMessageHandler.emitPlayerStateChangeToAllPlayersInRoom(socket, state);
+  }
+
+  #handleDisconnect(socket) {
+    socket.on("disconnect", async () => {
+      //first emit a message to all players in the room that the player has disconnected.
+      this.#emitPlayerStateChangeToAllPlayersInRoom(socket, "player disconnected");
+
+      //wait for 10 seconds to see if the connection is reestablished. If it is not, then leave the room.
+      //if the connection is reestablished after this period, the player will be added to the room again.
+      //this is done to prevent the room from being removed if the connection is lost for a short period of time.
+      this.#leaveRoomAfterDisconnect(socket, 10000);
+      console.log(socket.sessionId, "disconnected");
+
+      //store the session, so that it can be restored if the connection is reestablished.
+      this.#storeSession(socket);
+    });
+  }
+
+  #storeSession(socket) {
+    this.#sessionStore.saveSession(socket.sessionId, {
+      userId: socket.userId,
+      roomId: socket.roomId,
+      playerName: socket.playerName,
+    });
+  }
 }
 
 module.exports = SocketConnectionListener;

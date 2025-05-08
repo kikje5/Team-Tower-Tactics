@@ -135,7 +135,7 @@ public class GameEnvironment : Game
         inputHelper.Update();
         if (inputHelper.KeyPressed(Keys.Escape))
         {
-            Exit();
+            GameStateManager.SwitchTo(GameStateManager.TITLE_SCREEN);
         }
         if (inputHelper.KeyPressed(Keys.F5))
         {
