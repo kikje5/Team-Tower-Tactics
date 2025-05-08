@@ -5,6 +5,7 @@ using Blok3Game.Engine.UI;
 using Microsoft.Xna.Framework;
 using System.Collections.Generic;
 using Blok3Game.Engine.GameObjects;
+using System;
 
 namespace Blok3Game.GameStates
 {
@@ -120,11 +121,10 @@ namespace Blok3Game.GameStates
 
         private void OnMyGameStartedDataReceived(StartMyGameData data)
         {
-            SocketClient.Instance.UnsubscribeFromDataPacket<StartMyGameData>(OnMyGameStartedDataReceived);
-            nextScreenName = GameStateManager.GAME_STATE;
+            Console.WriteLine("My game started data received: ");
+
             GameState gameState = (GameState)GameEnvironment.GameStateManager.GetGameState(GameStateManager.GAME_STATE);
-            gameState.SetIsBeginningPlayer(data.IsBeginningPlayer);
-            Animate(AnimationState.MovingOffscreenInactive);
+            gameState.StartGame(data.IsBeginningPlayer);
         }
 
         private void OnButtonStartClicked(UIElement element)

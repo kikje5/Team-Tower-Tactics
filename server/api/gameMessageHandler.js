@@ -40,7 +40,8 @@ class GameMessageHandler extends MessageHandler {
       //other clients can remove the game from the list of active games.
       p1Socket.emit("start my game", {roomId: data.roomId, isBeginningPlayer: p1Begins});
       p2Socket.emit("start my game", {roomId: data.roomId, isBeginningPlayer: !p1Begins});
-      this._io.emit("start game", {roomId: data.roomId});
+      sockets[0].emit("start game", {roomId: data.roomId});
+      sockets[1].emit("start game", {roomId: data.roomId});
     });
   }
 
