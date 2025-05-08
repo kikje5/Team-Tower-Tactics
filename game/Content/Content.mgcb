@@ -15,7 +15,7 @@
 
 
 #begin ../../../../Downloads/TileOverlayAttack.png
-=======
+
 #begin Images/Tiles/TileOverlayAttack.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -324,4 +324,3 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:Images/UI/MenuButton.png
-
