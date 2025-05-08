@@ -10,19 +10,19 @@ namespace Blok3Game.GameStates
     {
         // plaats hier variabelen
 
-        private Button startButton;
-        private Button signUpButton;
-        private Button loginButton;
-        private Button exitButton;
-        private SpriteGameObject customBackground;
+        private Button _startButton;
+        // private Button signUpButton;
+        private Button _loginButton;
+        private Button _exitButton;
+        private SpriteGameObject _customBackground;
         public TitleScreen() : base()
         {
             // constructor
 
-            customBackground = new SpriteGameObject("Images/UI/TitleScreen", 0, "background");
-            customBackground.Scale = 1f;
-            customBackground.Position = new Vector2(0, 0);
-            Add(customBackground);
+            _customBackground = new SpriteGameObject("Images/UI/TitleScreen", 0, "background");
+            _customBackground.Scale = 1f;
+            _customBackground.Position = new Vector2(0, 0);
+            Add(_customBackground);
 
             startButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 50, GameEnvironment.Screen.Y / 2 + 50), 0.4f, "MenuButton");
             startButton.Text = "Find Room";
@@ -31,21 +31,21 @@ namespace Blok3Game.GameStates
             // startButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GAME_STATE);
             Add(startButton);
 
-            signUpButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 50, GameEnvironment.Screen.Y / 2 + 100), 0.4f, "MenuButton");
-            signUpButton.Text = "SignUp";
-            signUpButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.SIGNUP);
-            Add(signUpButton);
+            // signUpButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 50, GameEnvironment.Screen.Y / 2 + 100), 0.4f, "MenuButton");
+            // signUpButton.Text = "SignUp";
+            // signUpButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.SIGNUP);
+            // Add(signUpButton);
 
 
-            loginButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 50, GameEnvironment.Screen.Y / 2 + 150), 0.4f, "MenuButton");
-            loginButton.Text = "Login";
-            loginButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.LOGIN);
-            Add(loginButton);
+            _loginButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 75, GameEnvironment.Screen.Y / 2 + 100), 0.6f, "MenuButton");
+            _loginButton.Text = "Login";
+            _loginButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.LOGIN);
+            Add(_loginButton);
 
-            exitButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 50, GameEnvironment.Screen.Y / 2 + 200), 0.4f, "MenuButton");
-            exitButton.Text = "Exit";
-            exitButton.Clicked += (sender) => GameEnvironment.instance.Exit();
-            Add(exitButton);
+            _exitButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 75, GameEnvironment.Screen.Y / 2 + 150), 0.6f, "MenuButton");
+            _exitButton.Text = "Exit";
+            _exitButton.Clicked += (sender) => GameEnvironment.instance.Exit();
+            Add(_exitButton);
         }
 
         public override void Reset()
