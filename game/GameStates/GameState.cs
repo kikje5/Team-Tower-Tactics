@@ -1,4 +1,4 @@
-using Blok3Game.Engine.GameObjects;
+﻿using Blok3Game.Engine.GameObjects;
 using Microsoft.Xna.Framework;
 using Blok3Game.Board;
 using Blok3Game.Engine;
@@ -290,7 +290,7 @@ public class GameState : GameObjectList
     {
         for (var i = 0; i < currentUnitAmount; i++)
         {
-            if (allUnits[i].IsAlive && allUnits[i].Position.Equals(mouseGridPos))
+            if (allUnits[i].Position.Equals(mouseGridPos))
             {
                 MoveUnitFail();
                 return false;
@@ -299,17 +299,21 @@ public class GameState : GameObjectList
 
         for (var i = 0; i < 2; i++)
         {
-            if (allTowers[i].IsAlive && allTowers[i].Position.Equals(mouseGridPos))
+            if (allTowers[i].Position.Equals(mouseGridPos))
             {
                 MoveUnitFail();
                 return false;
             }
         }
         turnState = TurnStates.MyTurn;
-        moveUsedThisTurn = true;
-        allUnits[_selectedUnit].Move(mouseGridPos);
-        setSelectedUnit(currentTurnInCycle);
-        return true;
+        if(allUnits[_selectedUnit].Move(mouseGridPos))
+        {
+            moveUsedThisTurn = true;
+            setSelectedUnit(currentTurnInCycle);
+            return true;
+        }
+        MoveUnitFail();
+        return false;
     }
 
     void DrawUI(SpriteBatch spriteBatch)
