@@ -13,13 +13,10 @@
 
 #---------------------------------- Content ---------------------------------#
 
-game/Content/Content.mgcb
- game/Content/Content.mgcb
-
-game/Content/Content.mgcb
-game/Content/Content.mgcb
 
 #begin ../../../../Downloads/TileOverlayAttack.png
+=======
+#begin Images/Tiles/TileOverlayAttack.png
 /importer:TextureImporter
 /processor:TextureProcessor
 /processorParam:ColorKeyColor=255,0,255,255
@@ -31,7 +28,6 @@ game/Content/Content.mgcb
 /processorParam:TextureFormat=Color
 /build:Images/Tiles/TileOverlayAttack.png
 
- game/Content/Content.mgcb
 #begin Audio/AudioEffects/button_agree.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
@@ -185,21 +181,6 @@ game/Content/Content.mgcb
 /processorParam:TextureFormat=Color
 /build:Images/UI/Frame.png
 
- game/Content/Content.mgcb
-#begin Images/UI/LoginScreenTitle.jpg
-/importer:TextureImporter
-/processor:TextureProcessor
-/processorParam:ColorKeyColor=255,0,255,255
-/processorParam:ColorKeyEnabled=True
-/processorParam:GenerateMipmaps=False
-/processorParam:PremultiplyAlpha=True
-/processorParam:ResizeToPowerOfTwo=False
-/processorParam:MakeSquare=False
-/processorParam:TextureFormat=Color
-/build:Images/UI/LoginScreenTitle.jpg
-
-
- game/Content/Content.mgcb
 #begin Images/UI/MenuButton.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -296,8 +277,6 @@ game/Content/Content.mgcb
 /processorParam:TextureFormat=Color
 /build:Images/Units/placeholder.png
 
- game/Content/Content.mgcb
-
 #begin Images/Units/RedKamikaze.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -322,8 +301,27 @@ game/Content/Content.mgcb
 /processorParam:TextureFormat=Color
 /build:Images/Units/RedKnight.png
 
-game/Content/Content.mgcb
- game/Content/Content.mgcb
+#begin Images/UI/LoginScreenTitle.jpg
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Images/UI/LoginScreenTitle.jpg
 
-game/Content/Content.mgcb
-game/Content/Content.mgcb
+#begin Images/UI/MenuButton.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Images/UI/MenuButton.png
+
