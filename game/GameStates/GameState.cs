@@ -34,6 +34,8 @@ public class GameState : GameObjectList
     int selectedTower;
     int currentTurnInCycle = 0; //goes from 0 to 5 for array
     bool moveUsedThisTurn = false;
+    float currentEndTurnTimer = 7200; //60fps times 120 seconds = total frames to countdown(7200)
+    float maxEndTurnTimer = 7200;
     bool actionUsedThisTurn = false;
     int currentUnitAmount = 2;
     Unit[] allUnits = new Unit[6];
