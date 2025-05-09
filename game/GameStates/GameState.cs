@@ -144,6 +144,11 @@ public class GameState : GameObjectList
     public override void Update(GameTime gameTime)
     {
         base.Update(gameTime);
+        currentEndTurnTimer--;
+        if(currentEndTurnTimer <= 0)
+        {
+            EndTurn();
+        }
     }
     public override void HandleInput(InputHelper inputHelper)
     {
@@ -399,6 +404,7 @@ public class GameState : GameObjectList
     {
         actionUsedThisTurn = false;
         moveUsedThisTurn = false;
+        currentEndTurnTimer = maxEndTurnTimer;
         NextTurn();
     }
 
