@@ -8,8 +8,7 @@ using Blok3Game.Engine.Helpers;
 using System;
 using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
-using Blok3Game.Engine.JSON;
-using Blok3Game.Engine.SocketIOClient;
+using System.Timers;
 
 namespace Blok3Game.GameStates;
 
@@ -38,8 +37,9 @@ public class GameState : GameObjectList
     private Rectangle _selectedUnitRectangle;
     int currentTurnInCycle = 0; //goes from 0 to 5 for array
     bool moveUsedThisTurn = false;
+    Timer timer = new Timer(5000); //2 min 120000
     float currentEndTurnTimer = 7200; //60fps times 120 seconds = total frames to countdown(7200)
-    float maxEndTurnTimer = 7200;
+    float maxEndTurnTimer = 7200; //We could use deltaTime, but i doubt our game will run below 60fps with enough diffrence for it to matter much
     bool actionUsedThisTurn = false;
     int currentUnitAmount = 2;
     Unit[] turnOrder = new Unit[2];
@@ -107,7 +107,12 @@ public class GameState : GameObjectList
 
         Add(EndTurnButton);
 
-        BoardState startingBoardState = new BoardState();
+
+        int UnitAmount = 3;
+        Unit[] myUnits = new Unit[UnitAmount];
+        myUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(4, 4)); //testing for knight guy :D
+        //myUnits[1] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
+        //myUnits[2] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
 
         _gameBoard = new GameBoard(startingBoardState);
 
@@ -117,7 +122,16 @@ public class GameState : GameObjectList
         Vector2Int newBoardPosition = ScreenMinusBoard - new Vector2Int(ScreenMinusBoard.Y / 2, ScreenMinusBoard.Y / 4);
         _gameBoard.SetPosition(newBoardPosition);
 
-        Add(_gameBoard);
+        Add(gameBoard);
+
+        int unitArraySize = currentUnitAmount;
+
+        SortTurnOrder(allUnits, unitArraySize);
+        setSelectedUnit(currentTurnInCycle);
+
+        timer.AutoReset = true;
+        timer.Enabled = true;
+        timer.Elapsed += OnTimedEvent;
     }
 
     //* Starting functions
@@ -145,7 +159,7 @@ public class GameState : GameObjectList
     private void SetStartingBoard()
     {
         base.Update(gameTime);
-        EndTurnTimer();
+        //EndTurnTimer();
     }
 
     //* IGameLoopObject functions
@@ -501,5 +515,9 @@ public class GameState : GameObjectList
         {
             EndTurn();
         }
+    }
+    private void OnTimedEvent(Object source, ElapsedEventArgs e)
+    {
+        EndTurn();
     }
 }
