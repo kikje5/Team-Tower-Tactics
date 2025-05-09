@@ -36,7 +36,11 @@ public class GameState : GameObjectList
     int selectedTower;
     int currentTurnInCycle = 0; //goes from 0 to 5 for array
     bool moveUsedThisTurn = false;
-    Stopwatch turnTimeElapsed = new Stopwatch(); //I used the stopwatch because it allows me to access the elapsed time (which the Timer does'nt do)
+    Stopwatch turnTimeElapsed = new Stopwatch();
+    /*I used a stopwatch instead of a timer because it allows me to access the elapsed time (which a Timer does'nt do)
+    This is important because we can use it to warn a player about their turn time and show them the time left
+    the Timer only lets us activate a function when it reaches 0, the Stopwatch lets us use an if statement to activate functions at seperate moments
+    And we can use the timeElapsed as to show the remaining turnTime (timeLeft = maxTurnTime - turnTimeElapsed.ElapsedMilliseconds*/
     bool actionUsedThisTurn = false;
     int currentUnitAmount = 2;
     Unit[] allUnits = new Unit[6];
