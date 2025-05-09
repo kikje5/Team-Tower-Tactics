@@ -35,7 +35,7 @@ public class GameState : GameObjectList
     int selectedTower;
     int currentTurnInCycle = 0; //goes from 0 to 5 for array
     bool moveUsedThisTurn = false;
-    Timer timer = new Timer(5000); //2 min 120000
+    Timer timer = new Timer(120000); //Works on miliseconds, 120000 miliseconds = 2 min
     bool actionUsedThisTurn = false;
     int currentUnitAmount = 2;
     Unit[] allUnits = new Unit[6];
