@@ -1,83 +1,69 @@
 using Microsoft.Xna.Framework;
 using Blok3Game.Engine.UI;
 using Blok3Game.Engine.GameObjects;
+using Microsoft.Xna.Framework.Graphics;
 using Blok3Game.Engine.Helpers;
-using System.Collections.Generic;
 
 namespace Blok3Game.GameStates
 {
     public class SignUpScreen : GameObjectList
     {
-        // plaats hier variabelen
+        private Button _submitButton;
+        private Button _backButton;
+        private TextGameObject _usernameText;
+        private TextGameObject _passwordText;
+        private SpriteGameObject _customBackground;
 
-        private Button signUpButton;
-        protected List<TextInput> textInputs;
-        protected List<TextGameObject> texts;
-        private TextGameObject textGameObject;
-
-        private TextInput usernameInput;
-        private TextInput passwordInput;
+        private TextInput _usernameInput;
+        private TextInput _passwordInput;
         public SignUpScreen() : base()
         {
 
-            textInputs = new List<TextInput>();
-            texts = new List<TextGameObject>();
+            // Add BackgroundTitle to screen
+            _customBackground = new SpriteGameObject("Images/UI/SignupScreenTitle");
+            _customBackground.Scale = 0.3f;
+            _customBackground.Position = new Vector2(100, 0);
+            Add(_customBackground);
 
             // input text at usernameBar
-            usernameInput = new TextInput(new Vector2(GameEnvironment.Screen.X / 2 - 150, GameEnvironment.Screen.Y / 2 + 50), 0.15f);
-            Add(usernameInput);
-            textInputs.Add(usernameInput);
+            _usernameInput = new TextInput(new Vector2(GameEnvironment.Screen.X / 2 - 150, GameEnvironment.Screen.Y / 2 + 50), 0.15f);
+            Add(_usernameInput);
 
             // Add Label for usernameBar
-            textGameObject = new TextGameObject("Fonts/SpriteFont", 1, "text");
-            textGameObject.Position = new Vector2(GameEnvironment.Screen.X / 2 - 150, GameEnvironment.Screen.Y / 2 + 30);
-            textGameObject.Color = Color.White;
-            textGameObject.Text = "Username";
-            Add(textGameObject);
+            _usernameText = new TextGameObject("Fonts/SpriteFont", 1, "usernameLabel");
+            _usernameText.Position = new Vector2(GameEnvironment.Screen.X / 2 - 150, GameEnvironment.Screen.Y / 2 - 70);
+            _usernameText.Color = Color.White;
+            _usernameText.Text = "Username";
+            Add(_usernameText);
 
             // input text at passwordBar
-            passwordInput = new TextInput(new Vector2(GameEnvironment.Screen.X / 2 - 150, GameEnvironment.Screen.Y / 2 - 50), 0.15f);
-            Add(passwordInput);
-            textInputs.Add(passwordInput);
+            _passwordInput = new TextInput(new Vector2(GameEnvironment.Screen.X / 2 - 150, GameEnvironment.Screen.Y / 2 - 50), 0.15f);
+            Add(_passwordInput);
 
             // Add Label for passwordBar
-            textGameObject = new TextGameObject("Fonts/SpriteFont", 1, "text");
-            textGameObject.Position = new Vector2(GameEnvironment.Screen.X / 2 - 150, GameEnvironment.Screen.Y / 2 - 70);
-            textGameObject.Color = Color.White;
-            textGameObject.Text = "Password";
-            Add(textGameObject);
+            _passwordText = new TextGameObject("Fonts/SpriteFont", 1, "passwordLabel");
+            _passwordText.Position = new Vector2(GameEnvironment.Screen.X / 2 - 150, GameEnvironment.Screen.Y / 2 + 30);
+            _passwordText.Color = Color.White;
+            _passwordText.Text = "Password";
+            Add(_passwordText);
 
             // Add submit Button to go back to TitleScreen
-            signUpButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 50, GameEnvironment.Screen.Y / 2 + 100), 0.35f, "MenuButton");
-            signUpButton.Text = "Submit";
-            signUpButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.TITLE_SCREEN);
-            Add(signUpButton);
+            _submitButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 50, GameEnvironment.Screen.Y / 2 + 125), 0.35f, "MenuButton");
+            _submitButton.Text = "Submit";
+            _submitButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.TITLE_SCREEN);
+            Add(_submitButton);
 
-            textGameObject = new TextGameObject("Fonts/SpriteFont", 1, "text");
-            textGameObject.Text = "";
-            textGameObject.Position = new Vector2(GameEnvironment.Screen.X / 2 - 100, GameEnvironment.Screen.Y / 2);
-            Add(textGameObject);
+            // Button goes to previous screen
+            _backButton = new Button(new Vector2(70, 450), 0.4f, "MenuButton");
+            _backButton.Text = "Go back";
+            _backButton.Clicked += (sender) =>
+            GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GO_TO_PREVIOUS_SCREEN);
+            Add(_backButton);
 
         }
         public override void HandleInput(InputHelper inputHelper)
         {
             base.HandleInput(inputHelper);
-
-            foreach (var input in textInputs)
-            {
-                input.HandleInput(inputHelper);
-            }
         }
     }
 }
-
-// username = new SpriteGameObject("Images/UI/TextInput@1x2", 0, "username");
-// username.Scale = Scale;
-// username.Position = new Vector2(GameEnvironment.Screen.X / 2 - 100, GameEnvironment.Screen.Y / 2);
-// Add(username);
-
-
-// password = new SpriteGameObject("Images/UI/TextInput@1x2", 0, "password");
-// password.Scale = Scale;
-// password.Position = new Vector2(GameEnvironment.Screen.X / 2 - 100, GameEnvironment.Screen.Y / 2 - 200);
-// Add(password);
