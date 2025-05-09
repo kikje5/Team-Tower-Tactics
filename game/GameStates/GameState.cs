@@ -156,7 +156,7 @@ public class GameState : GameObjectList
     private void SetStartingBoard()
     {
         base.Update(gameTime);
-        if(turnTimeElapsed.ElapsedMilliseconds >= 5000)
+        if(turnTimeElapsed.ElapsedMilliseconds >= 12000) //12000 milliseconds = 2 minutes
         {
             EndTurn();
         }
