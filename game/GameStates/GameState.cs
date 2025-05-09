@@ -36,7 +36,7 @@ public class GameState : GameObjectList
     int selectedTower;
     int currentTurnInCycle = 0; //goes from 0 to 5 for array
     bool moveUsedThisTurn = false;
-    Stopwatch turnTimeElapsed = new Stopwatch();
+    Stopwatch turnTimeElapsed = new Stopwatch(); //I used the stopwatch because it allows me to access the elapsed time (which the Timer does'nt do)
     bool actionUsedThisTurn = false;
     int currentUnitAmount = 2;
     Unit[] allUnits = new Unit[6];
