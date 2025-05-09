@@ -1,14 +1,16 @@
 const MySqlDatabase = require("./framework/utils/mySqlDatabase");
 const GameMessageHandler = require("./api/gameMessageHandler");
 const RoomMessageHandler = require("./api/roomMessageHandler");
+const DatabaseMessageHandler = require("./api/databaseMessageHandler");
 
 class SocketConnectionListener {
 	#databaseConnector;
 	#roomMessageHandler;
 	#gameMessageHandler;
-	
+	#databaseMessageHandler;
+
 	#io = null;
-	#rooms = { };
+	#rooms = {};
 	#cryptoHelper = require("./framework/utils/cryptoHelper");
 	#sessionStore = require("./framework/utils/sessionStore");
 
@@ -17,15 +19,16 @@ class SocketConnectionListener {
 	initializeServer(server) {
 		this.#databaseConnector = new MySqlDatabase();
 		this.#io = require("socket.io")(server);
-		
+
 		this.#roomMessageHandler = new RoomMessageHandler(this.#io, this, this.#rooms);
 		this.#gameMessageHandler = new GameMessageHandler(this.#io, this, this.#rooms);
+		this.#databaseMessageHandler = new DatabaseMessageHandler(this.#io, this, this.#rooms);
 
 		this.#handleSocketSession();
 		this.#handleIncomingConnections(this.#io);
 	}
 
-	exectutePreparedQuery(query, parameters) {
+	executePreparedQuery(query, parameters) {
 		return this.#databaseConnector.executePreparedQuery(query, parameters);
 	}
 
@@ -42,7 +45,7 @@ class SocketConnectionListener {
 				//restore the session id and user id on the socket.
 				socket.sessionId = sessionId;
 				socket.userId = session.userId;
-				
+
 				//if the session contains a room id, then the user was in a room before the connection was lost.
 				if (session.roomId) {
 					//restore the room id and player name on the socket.
@@ -56,8 +59,7 @@ class SocketConnectionListener {
 					this.#emitPlayerStateChangeToAllPlayersInRoom(socket, "player reconnected");
 
 					console.log(socket.sessionId, "restored in room", session.roomId);
-				} else
-				{
+				} else {
 					console.log(socket.sessionId, "restored");
 				}
 			} else {
@@ -67,24 +69,25 @@ class SocketConnectionListener {
 
 				console.log(socket.sessionId, "connected");
 			}
-			socket.emit("session established", { sessionId: socket.sessionId, userId: socket.userId });
+			socket.emit("session established", {sessionId: socket.sessionId, userId: socket.userId});
 			return next();
 		});
 	}
 
 	async #handleIncomingConnections() {
-		this.#io.on('connection', (socket) => {
+		this.#io.on("connection", (socket) => {
 			//make sure that this socket can receive id based messages by entering the room.
 			socket.join(socket.userId);
 			this.#storeSession(socket);
 			this.#handleDisconnect(socket);
-			
+
 			this.#roomMessageHandler.handleIncomingMessages(socket);
 			this.#gameMessageHandler.handleIncomingMessages(socket);
+			this.#databaseMessageHandler.handleIncomingMessages(socket);
 
 			socket.emit("session established", {
 				sessionId: socket.sessionId,
-				userId: socket.userId
+				userId: socket.userId,
 			});
 		});
 	}
@@ -103,7 +106,7 @@ class SocketConnectionListener {
 		this.#roomMessageHandler.emitPlayerStateChangeToAllPlayersInRoom(socket, state);
 	}
 
-	#handleDisconnect(socket) { 
+	#handleDisconnect(socket) {
 		socket.on("disconnect", async () => {
 			//first emit a message to all players in the room that the player has disconnected.
 			this.#emitPlayerStateChangeToAllPlayersInRoom(socket, "player disconnected");
@@ -123,7 +126,7 @@ class SocketConnectionListener {
 		this.#sessionStore.saveSession(socket.sessionId, {
 			userId: socket.userId,
 			roomId: socket.roomId,
-			playerName: socket.playerName
+			playerName: socket.playerName,
 		});
 	}
 }

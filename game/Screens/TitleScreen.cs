@@ -3,6 +3,9 @@ using Blok3Game.Engine.UI;
 using Blok3Game.Engine.GameObjects;
 using Microsoft.Xna.Framework.Graphics;
 using Blok3Game.Engine.Helpers;
+using Blok3Game.Engine;
+using System;
+using Blok3Game.Engine.JSON;
 
 namespace Blok3Game.GameStates
 {
@@ -46,10 +49,15 @@ namespace Blok3Game.GameStates
             _exitButton.Text = "Exit";
             _exitButton.Clicked += (sender) => GameEnvironment.instance.Exit();
             Add(_exitButton);
+
+
         }
 
         public override void Reset()
         {
+            //DatabaseAPI.CreateUser("test", "test", (CreateUser result) => { Console.WriteLine(result.UserWasCreated); });
+            DatabaseAPI.LoginToUser("test", "test", (LoginToUser result) => { Console.WriteLine(result.LoginWasSuccessful); });
+            //DatabaseAPI.DeleteUser("test", "test", (DeleteUser result) => { Console.WriteLine(result.UserWasDeleted); });
             base.Reset();
             // Animate(AnimationState.MovingInscreenInactive);
         }
