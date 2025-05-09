@@ -56,7 +56,7 @@ namespace Blok3Game.GameStates
         public override void Reset()
         {
             //DatabaseAPI.CreateUser("test", "test", (CreateUser result) => { Console.WriteLine(result.UserWasCreated); });
-            DatabaseAPI.LoginToUser("test", "test", (LoginToUser result) => { Console.WriteLine(result.LoginWasSuccessful); });
+            //DatabaseAPI.LoginToUser("test", "test", (LoginToUser result) => { Console.WriteLine(result.LoginWasSuccessful); });
             //DatabaseAPI.DeleteUser("test", "test", (DeleteUser result) => { Console.WriteLine(result.UserWasDeleted); });
             base.Reset();
             // Animate(AnimationState.MovingInscreenInactive);
