@@ -8,6 +8,7 @@ using Blok3Game.Engine.Helpers;
 using System;
 using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
+using System.Timers;
 
 namespace Blok3Game.GameStates;
 
@@ -34,8 +35,9 @@ public class GameState : GameObjectList
     int selectedTower;
     int currentTurnInCycle = 0; //goes from 0 to 5 for array
     bool moveUsedThisTurn = false;
+    Timer timer = new Timer(5000); //2 min 120000
     float currentEndTurnTimer = 7200; //60fps times 120 seconds = total frames to countdown(7200)
-    float maxEndTurnTimer = 7200;
+    float maxEndTurnTimer = 7200; //We could use deltaTime, but i doubt our game will run below 60fps with enough diffrence for it to matter much
     bool actionUsedThisTurn = false;
     int currentUnitAmount = 2;
     Unit[] allUnits = new Unit[6];
@@ -89,6 +91,7 @@ public class GameState : GameObjectList
         };
         Add(EndTurnButton);
 
+
         int UnitAmount = 3;
         Unit[] myUnits = new Unit[UnitAmount];
         myUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(4, 4)); //testing for knight guy :D
@@ -132,6 +135,10 @@ public class GameState : GameObjectList
 
         SortTurnOrder(allUnits, unitArraySize);
         setSelectedUnit(currentTurnInCycle);
+
+        timer.AutoReset = true;
+        timer.Enabled = true;
+        timer.Elapsed += OnTimedEvent;
     }
 
     public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)
@@ -144,7 +151,7 @@ public class GameState : GameObjectList
     public override void Update(GameTime gameTime)
     {
         base.Update(gameTime);
-        EndTurnTimer();
+        //EndTurnTimer();
     }
     public override void HandleInput(InputHelper inputHelper)
     {
@@ -453,5 +460,9 @@ public class GameState : GameObjectList
         {
             EndTurn();
         }
+    }
+    private void OnTimedEvent(Object source, ElapsedEventArgs e)
+    {
+        EndTurn();
     }
 }
