@@ -145,11 +145,7 @@ public class GameState : GameObjectList
     private void SetStartingBoard()
     {
         base.Update(gameTime);
-        currentEndTurnTimer--;
-        if(currentEndTurnTimer <= 0)
-        {
-            EndTurn();
-        }
+        EndTurnTimer();
     }
 
     //* IGameLoopObject functions
@@ -498,38 +494,12 @@ public class GameState : GameObjectList
         return false;
     }
 
-    public void HandleAttackData(AttackPacket attackData)
+    public void EndTurnTimer()
     {
-        Vector2Int TargetPosition = new Vector2Int(attackData.X, attackData.Y);
-        PreformAttack(TargetPosition, attackData);
-        EndAttackAction();
-    }
-
-    public void HandleEndTurnData(EndTurnPacket endTurnData)
-    {
-        turnState = TurnStates.MyTurn;
-        EndTurn();
-
-        //Console.WriteLine($"Opponent ended their turn. It's now {endTurnData.TeamColor}'s turn.");
-    }
-    public void PreformAttack(Vector2Int TargetPosition, AttackPacket attackData)
-    {
-        for (var i = 0; i < currentUnitAmount; i++) //Checks for a target(unit)
+        currentEndTurnTimer--;
+        if(currentEndTurnTimer <= 0)
         {
-            if (TargetPosition.Equals(turnOrder[i].Position)) //If the unit is the target
-            {
-                turnOrder[attackData.AttackingUnitId].Attack(turnOrder[i]);
-                return;
-            }
-        }
-
-        for (var i = 0; i < 2; i++) //Checks for a target(Tower)
-        {
-            if (TargetPosition.Equals(allTowers[i].Position)) //If the tower is the target
-            {
-                turnOrder[attackData.AttackingUnitId].Attack(allTowers[i]);
-                return;
-            }
+            EndTurn();
         }
     }
 }
