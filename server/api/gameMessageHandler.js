@@ -1,24 +1,58 @@
-const MessageHandler = require('./messageHandler.js');
+const MessageHandler = require("./messageHandler.js");
 class GameMessageHandler extends MessageHandler {
+  constructor(io, databaseConnector, rooms) {
+    super(io, databaseConnector, rooms);
+  }
 
-	constructor(io, databaseConnector, rooms) {
-		super(io, databaseConnector, rooms);
-	}
+  handleIncomingMessages(socket) {
+    this.#handleIncomingStartGameMessages(socket);
+    this.#handleIncomingMoveMessages(socket);
+  }
 
-	handleIncomingMessages(socket) {
-		this.#handleIncomingStartGameMessages(socket);
-	}
+  #handleIncomingStartGameMessages(socket) {
+    socket.on("start game", async (data) => {
+      //get all sockets in the room that just started.
+      var sockets = await this._io.in(data.roomId).fetchSockets();
 
-	#handleIncomingStartGameMessages(socket) {
-		socket.on('start game', (data) => {
-			this._rooms[data.roomId].started = true;
+      if (sockets.length !== 2) {
+        console.error("Invalid number of players in room:", data.roomId);
+        return;
+      }
+      this._rooms[data.roomId].started = true;
 
-			//send a message to all players that the game has started.
-			//the client in the specific room can then start the game.
-			//other clients can remove the game from the list of active games.
-			this._io.emit('start game', { roomId: data.roomId });
-		});
-	}
+      const p1Socket = sockets[0];
+      const p2Socket = sockets[1];
+      const p1Begins = Math.random() < 0.5;
+      var startingPlayer;
+      if (p1Begins) {
+        startingPlayer = 1;
+      } else {
+        startingPlayer = 2;
+      }
+      console.log("starting player:", startingPlayer);
+      const result = await this._databaseConnector.executePreparedQuery(
+        "INSERT INTO debugroomstart(starting_player) VALUES (?)",
+        [startingPlayer]
+      );
+
+      //send a message to all players that the game has started.
+      //the client in the specific room can then start the game.
+      //other clients can remove the game from the list of active games.
+      p1Socket.emit("start my game", {roomId: data.roomId, isBeginningPlayer: p1Begins});
+      p2Socket.emit("start my game", {roomId: data.roomId, isBeginningPlayer: !p1Begins});
+      sockets[0].emit("start game", {roomId: data.roomId});
+      sockets[1].emit("start game", {roomId: data.roomId});
+    });
+  }
+
+  #handleIncomingMoveMessages(socket) {
+    socket.on("move", async (data) => {
+      this._io.emit("move", data);
+      // var sockets = await this._io.in(data.roomId).fetchSockets();
+      // sockets[0].emit("move", data);
+      // sockets[1].emit("move", data);
+    });
+  }
 }
 
 module.exports = GameMessageHandler;
