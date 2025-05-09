@@ -505,7 +505,7 @@ public class GameState : GameObjectList
         return false;
     }
 
-    private void OnTimedEvent(Object source, ElapsedEventArgs e)
+    public void OnTimedEvent(Object source, ElapsedEventArgs e)
     {
         EndTurn();
     }
