@@ -471,10 +471,7 @@ public class GameState : GameObjectList
     {
         actionUsedThisTurn = false;
         moveUsedThisTurn = false;
-        //Stopping and starting the timer works as a reset.
-        timer.Stop();
-        timer.Start();
-
+        TimerRest(timer);
         NextTurn();
     }
 
@@ -511,5 +508,11 @@ public class GameState : GameObjectList
     private void OnTimedEvent(Object source, ElapsedEventArgs e)
     {
         EndTurn();
+    }
+
+    public void TimerRest(Timer timer) //Stopping and starting the timer works as a reset.
+    {
+        timer.Stop();
+        timer.Start();
     }
 }
