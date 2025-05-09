@@ -148,7 +148,7 @@ public class GameState : GameObjectList
     public override void Update(GameTime gameTime)
     {
         base.Update(gameTime);
-        if(turnTimeElapsed.ElapsedMilliseconds >= 5000)
+        if(turnTimeElapsed.ElapsedMilliseconds >= 12000) //12000 milliseconds = 2 minutes
         {
             EndTurn();
         }
