@@ -144,26 +144,12 @@ public class GameState : GameObjectList
 
     private void SetStartingBoard()
     {
-        Tower beginningPlayerTower = new Tower(new Vector2Int(1, 1), 15, 0, "Images/Towers/BlueTower");
-        Tower secondPlayerTower = new Tower(new Vector2Int(6, 6), 15, 0, "Images/Towers/RedTower");
-
-        BeginningPlayerUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(4, 1)); //testing for knight guy :D
-        SecondPlayerUnits[0] = new Unit(unitManager.KnightGuy, new Vector2Int(5, 6));
-
-        turnOrder[0] = BeginningPlayerUnits[0];
-        turnOrder[1] = SecondPlayerUnits[0];
-
-        allTowers[0] = beginningPlayerTower;
-        allTowers[1] = secondPlayerTower;
-
-        ColorAssignment(BeginningPlayerUnits, TeamColor.Blue);
-        ColorAssignment(SecondPlayerUnits, TeamColor.Red);
-        ColorAssignment(beginningPlayerTower, TeamColor.Blue);
-        ColorAssignment(secondPlayerTower, TeamColor.Red);
-
-        BoardState startingBoardState = new BoardState(BeginningPlayerUnits, SecondPlayerUnits, beginningPlayerTower, secondPlayerTower);
-
-        _gameBoard.SetStartingBoardState(startingBoardState);
+        base.Update(gameTime);
+        currentEndTurnTimer--;
+        if(currentEndTurnTimer <= 0)
+        {
+            EndTurn();
+        }
     }
 
     //* IGameLoopObject functions
@@ -478,6 +464,7 @@ public class GameState : GameObjectList
     {
         actionUsedThisTurn = false;
         moveUsedThisTurn = false;
+        currentEndTurnTimer = maxEndTurnTimer;
         NextTurn();
     }
 
