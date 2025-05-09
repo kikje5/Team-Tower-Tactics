@@ -9,6 +9,7 @@ using System;
 using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
 using System.Timers;
+using System.Diagnostics;
 
 namespace Blok3Game.GameStates;
 
@@ -38,6 +39,7 @@ public class GameState : GameObjectList
     int currentTurnInCycle = 0; //goes from 0 to 5 for array
     bool moveUsedThisTurn = false;
     Timer turnTimer = new Timer(120000); //Works on miliseconds, 120000 miliseconds = 2 min
+    Stopwatch turnTimerNew = new Stopwatch();
     bool actionUsedThisTurn = false;
     int currentUnitAmount = 2;
     Unit[] turnOrder = new Unit[2];
@@ -128,8 +130,10 @@ public class GameState : GameObjectList
         setSelectedUnit(currentTurnInCycle);
 
         turnTimer.AutoReset = true;
-        turnTimer.Enabled = true;
-        turnTimer.Elapsed += OnTimedEvent;
+        turnTimer.Enabled = false;
+        //turnTimer.Elapsed += OnTimedEvent;
+
+        turnTimerNew.Start();
     }
 
     //* Starting functions
@@ -157,6 +161,10 @@ public class GameState : GameObjectList
     private void SetStartingBoard()
     {
         base.Update(gameTime);
+        if(turnTimerNew.ElapsedMilliseconds >= 5000)
+        {
+            EndTurn();
+        }
     }
 
     //* IGameLoopObject functions
@@ -471,7 +479,8 @@ public class GameState : GameObjectList
     {
         actionUsedThisTurn = false;
         moveUsedThisTurn = false;
-        TimerReset(turnTimer);
+        //TimerReset(turnTimer);
+        turnTimerNew.Restart();
         NextTurn();
     }
 
@@ -507,7 +516,7 @@ public class GameState : GameObjectList
 
     public void OnTimedEvent(Object source, ElapsedEventArgs e)
     {
-        EndTurn();
+        //EndTurn();
     }
 
     public void TimerReset(Timer timer) //Stopping and starting the timer works as a reset.
