@@ -35,7 +35,7 @@ public class GameState : GameObjectList
     int selectedTower;
     int currentTurnInCycle = 0; //goes from 0 to 5 for array
     bool moveUsedThisTurn = false;
-    Timer timer = new Timer(120000); //Works on miliseconds, 120000 miliseconds = 2 min
+    Timer turnTimer = new Timer(120000); //Works on miliseconds, 120000 miliseconds = 2 min
     bool actionUsedThisTurn = false;
     int currentUnitAmount = 2;
     Unit[] allUnits = new Unit[6];
@@ -134,9 +134,9 @@ public class GameState : GameObjectList
         SortTurnOrder(allUnits, unitArraySize);
         setSelectedUnit(currentTurnInCycle);
 
-        timer.AutoReset = true;
-        timer.Enabled = true;
-        timer.Elapsed += OnTimedEvent;
+        turnTimer.AutoReset = true;
+        turnTimer.Enabled = true;
+        turnTimer.Elapsed += OnTimedEvent;
     }
 
     public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)
@@ -404,7 +404,7 @@ public class GameState : GameObjectList
     {
         actionUsedThisTurn = false;
         moveUsedThisTurn = false;
-        TimerRest(timer);
+        TimerRest(turnTimer);
         NextTurn();
     }
 
