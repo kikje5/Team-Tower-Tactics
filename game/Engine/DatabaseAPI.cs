@@ -1,16 +1,106 @@
 namespace Blok3Game.Engine;
 
 using System;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Runtime.Intrinsics.Arm;
 using System.Security.Cryptography;
 using Blok3Game.Engine.JSON;
 using Blok3Game.Engine.SocketIOClient;
 
-public static class DatabaseAPI
+public class DatabaseAPI
 {
-	private static SocketClient socketClient = SocketClient.Instance;
+	private readonly SocketClient socketClient;
+	private static DatabaseAPI _instance = null;
+	public static DatabaseAPI Instance
+	{
+		get
+		{
+			if (_instance == null)
+			{
+				_instance = new DatabaseAPI();
+			}
+			return _instance;
+		}
+	}
+	private DatabaseAPI()
+	{
+		socketClient = SocketClient.Instance;
 
-	private static string toHexString(byte[] bytes)
+		onUserCreatedActions = new Dictionary<string, Action<CreateUser>>();
+		onUserLoggedInActions = new Dictionary<string, Action<LoginToUser>>();
+		onUserDeletedActions = new Dictionary<string, Action<DeleteUser>>();
+		onUserSaltReceivedActions = new Dictionary<string, Action<GetUserSalt>>();
+
+		socketClient.SubscribeToDataPacket<CreateUser>(OnCreateUserReceived);
+		socketClient.SubscribeToDataPacket<LoginToUser>(OnLoginToUserReceived);
+		socketClient.SubscribeToDataPacket<DeleteUser>(OnDeleteUserReceived);
+		socketClient.SubscribeToDataPacket<GetUserSalt>(OnGetUserSaltReceived);
+	}
+
+	private Dictionary<string, Action<CreateUser>> onUserCreatedActions;
+	private Dictionary<string, Action<LoginToUser>> onUserLoggedInActions;
+	private Dictionary<string, Action<DeleteUser>> onUserDeletedActions;
+	private Dictionary<string, Action<GetUserSalt>> onUserSaltReceivedActions;
+
+	private void OnCreateUserReceived(CreateUser createUser)
+	{
+		if (onUserCreatedActions.ContainsKey(createUser.Name))
+		{
+			onUserCreatedActions[createUser.Name].Invoke(createUser);
+			onUserCreatedActions.Remove(createUser.Name);
+		}
+		else
+		{
+			Console.WriteLine("No action found for user creation with name: " + createUser.Name);
+		}
+		Console.WriteLine("Create user response received: " + createUser.UserWasCreated);
+	}
+
+	private void OnLoginToUserReceived(LoginToUser loginToUser)
+	{
+		if (onUserLoggedInActions.ContainsKey(loginToUser.Name))
+		{
+			onUserLoggedInActions[loginToUser.Name].Invoke(loginToUser);
+			onUserLoggedInActions.Remove(loginToUser.Name);
+		}
+		else
+		{
+			Console.WriteLine("No action found for user login with name: " + loginToUser.Name);
+		}
+		Console.WriteLine("Login user response received: " + loginToUser.LoginWasSuccessful);
+	}
+
+	private void OnDeleteUserReceived(DeleteUser deleteUser)
+	{
+		if (onUserDeletedActions.ContainsKey(deleteUser.Name))
+		{
+			onUserDeletedActions[deleteUser.Name].Invoke(deleteUser);
+			onUserDeletedActions.Remove(deleteUser.Name);
+		}
+		else
+		{
+			Console.WriteLine("No action found for user deletion with name: " + deleteUser.Name);
+		}
+		Console.WriteLine("Delete user response received: " + deleteUser.UserWasDeleted);
+	}
+
+	private void OnGetUserSaltReceived(GetUserSalt getUserSalt)
+	{
+		if (onUserSaltReceivedActions.ContainsKey(getUserSalt.Name))
+		{
+			onUserSaltReceivedActions[getUserSalt.Name].Invoke(getUserSalt);
+			onUserSaltReceivedActions.Remove(getUserSalt.Name);
+		}
+		else
+		{
+			Console.WriteLine("No action found for getting user salt with name: " + getUserSalt.Name);
+		}
+		Console.WriteLine("Get user salt response received: " + getUserSalt.Salt);
+	}
+
+
+	private string toHexString(byte[] bytes)
 	{
 		string hexString = "";
 		foreach (byte b in bytes)
@@ -20,7 +110,7 @@ public static class DatabaseAPI
 		return hexString;
 	}
 
-	private static string generateSalt()
+	private string generateSalt()
 	{
 		Random random = new Random();
 		byte[] salt = new byte[16];
@@ -28,7 +118,7 @@ public static class DatabaseAPI
 		return toHexString(salt);
 	}
 
-	private static string hashPassword(string password, string salt)
+	private string hashPassword(string password, string salt)
 	{
 		using (SHA256 sha256 = SHA256.Create())
 		{
@@ -38,101 +128,74 @@ public static class DatabaseAPI
 		}
 	}
 
-	private static Action<CreateUser> _onUserCreated = null;
-	public static void CreateUser(string name, string password, Action<CreateUser> onUserCreated)
+	public void CreateUser(string name, string password, Action<CreateUser> onUserCreated)
 	{
 		string salt = generateSalt();
 		string passwordDigest = hashPassword(password, salt);
+
 		Console.WriteLine("Creating user with name: " + name);
 		Console.WriteLine("Salt: " + salt);
 		Console.WriteLine("Password Digest: " + passwordDigest);
+
 		CreateUser createUser = new CreateUser
 		{
 			Name = name,
 			PasswordDigest = passwordDigest,
 			Salt = salt
 		};
-		socketClient.SubscribeToDataPacket<CreateUser>(CUUnsubscriber);
-		socketClient.SubscribeToDataPacket(onUserCreated);
+		onUserCreatedActions.Add(name, onUserCreated);
 		socketClient.SendDataPacket(createUser);
 	}
-
-	private static void CUUnsubscriber(CreateUser createUser)
+	public void LoginToUser(string name, string password, Action<LoginToUser> onUserLoggedIn)
 	{
-		socketClient.UnsubscribeFromDataPacket<CreateUser>(CUUnsubscriber);
-		socketClient.UnsubscribeFromDataPacket(_onUserCreated);
-		_onUserCreated = null;
-	}
-
-	private static Action<LoginToUser> _onUserLoggedIn = null;
-	public static void LoginToUser(string name, string password, Action<LoginToUser> onUserLoggedIn)
-	{
-		_onUserLoggedIn = onUserLoggedIn;
 		Console.WriteLine("Logging in user with name: " + name);
-		Console.WriteLine("Password: " + password);
 		GetUserSalt(name, (GetUserSalt getUserSalt) =>
 		{
 			string passwordDigest = hashPassword(password, getUserSalt.Salt);
-
+			Console.WriteLine("Password Digest: " + passwordDigest);
 			LoginToUser loginUser = new LoginToUser
 			{
 				Name = name,
 				PasswordDigest = passwordDigest
 			};
-			socketClient.SubscribeToDataPacket<LoginToUser>(LUUnsubscriber);
-			socketClient.SubscribeToDataPacket(onUserLoggedIn);
+			onUserLoggedInActions.Add(name, onUserLoggedIn);
 			socketClient.SendDataPacket(loginUser);
 		});
 	}
 
-	private static void LUUnsubscriber(LoginToUser loginToUser)
-	{
-		socketClient.UnsubscribeFromDataPacket<LoginToUser>(LUUnsubscriber);
-		socketClient.UnsubscribeFromDataPacket(_onUserLoggedIn);
-		_onUserLoggedIn = null;
-	}
-
-	public static void DeleteUser(string name, string password, Action<DeleteUser> onUserDeleted)
+	public void DeleteUser(string name, string password, Action<DeleteUser> onUserDeleted)
 	{
 		Console.WriteLine("Deleting user with name: " + name);
-		Console.WriteLine("Password: " + password);
 		GetUserSalt(name, (GetUserSalt getUserSalt) =>
 		{
-			string passwordDigest = hashPassword(password, getUserSalt.Salt);
+			string salt = getUserSalt.Salt;
+			Console.WriteLine("User salt: " + salt);
+			string passwordDigest = hashPassword(password, salt);
 			Console.WriteLine("Password Digest: " + passwordDigest);
-
 			DeleteUser deleteUser = new DeleteUser
 			{
 				Name = name,
 				PasswordDigest = passwordDigest
 			};
-			socketClient.SubscribeToDataPacket(onUserDeleted);
+			onUserDeletedActions.Add(name, onUserDeleted);
 			socketClient.SendDataPacket(deleteUser);
 		});
 		;
 	}
 
-
-	private static Action<GetUserSalt> _onUserSaltReceived = null;
-	private static void GetUserSalt(string name, Action<GetUserSalt> onUserSaltReceived)
+	private void GetUserSalt(string name, Action<GetUserSalt> onUserSaltReceived)
 	{
 		Console.WriteLine("Getting user salt for user with name: " + name);
-		_onUserSaltReceived = onUserSaltReceived;
 		GetUserSalt getUserSalt = new GetUserSalt
 		{
 			Name = name
-
 		};
-		socketClient.SubscribeToDataPacket<GetUserSalt>(GUSUnsubscriber);
-		socketClient.SubscribeToDataPacket(_onUserSaltReceived);
+		if (onUserSaltReceivedActions.ContainsKey(name))
+		{
+			Console.WriteLine("User salt request already in progress for user with name: " + name);
+			return;
+		}
+		onUserSaltReceivedActions.Add(name, onUserSaltReceived);
 		socketClient.SendDataPacket(getUserSalt);
 	}
-
-	private static void GUSUnsubscriber(GetUserSalt getUserSalt)
-	{
-		socketClient.UnsubscribeFromDataPacket<GetUserSalt>(GUSUnsubscriber);
-		socketClient.UnsubscribeFromDataPacket(_onUserSaltReceived);
-		_onUserSaltReceived = null;
-	}
-
 }

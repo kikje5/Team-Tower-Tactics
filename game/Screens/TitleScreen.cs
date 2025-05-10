@@ -50,16 +50,30 @@ namespace Blok3Game.GameStates
             _exitButton.Clicked += (sender) => GameEnvironment.instance.Exit();
             Add(_exitButton);
 
+            Button testDatabaseButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 75, GameEnvironment.Screen.Y / 2 + 200), 0.6f, "MenuButton");
+            testDatabaseButton.Text = "Test Database";
+            testDatabaseButton.Clicked += (sender) => testDatabase();
+            Add(testDatabaseButton);
 
         }
 
         public override void Reset()
         {
-            //DatabaseAPI.CreateUser("test", "test", (CreateUser result) => { Console.WriteLine(result.UserWasCreated); });
-            //DatabaseAPI.LoginToUser("test", "test", (LoginToUser result) => { Console.WriteLine(result.LoginWasSuccessful); });
-            //DatabaseAPI.DeleteUser("test", "test", (DeleteUser result) => { Console.WriteLine(result.UserWasDeleted); });
             base.Reset();
             // Animate(AnimationState.MovingInscreenInactive);
+        }
+
+        private void testDatabase()
+        {
+            string name = "test";
+            name += Random.Shared.Next(0, 100).ToString();
+            string password = "test";
+            password += Random.Shared.Next(0, 100).ToString();
+            DatabaseAPI.Instance.CreateUser(name, password, (CreateUser result) => { Console.WriteLine(result.UserWasCreated); });
+            System.Threading.Thread.Sleep(1000);
+            DatabaseAPI.Instance.LoginToUser(name, password, (LoginToUser result) => { Console.WriteLine(result.LoginWasSuccessful); });
+            System.Threading.Thread.Sleep(1000);
+            DatabaseAPI.Instance.DeleteUser(name, password, (DeleteUser result) => { Console.WriteLine(result.UserWasDeleted); });
         }
     }
 }
