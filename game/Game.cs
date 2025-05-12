@@ -12,6 +12,7 @@ namespace BaseProject
     {
 
         public int _towerHP;
+
         protected override void LoadContent()
         {
             base.LoadContent();
@@ -32,7 +33,7 @@ namespace BaseProject
             GameStateManager.AddGameState(GameStateManager.TITLE_SCREEN, new TitleScreen());
             GameStateManager.AddGameState(GameStateManager.LOGIN, new LoginScreen());
             GameStateManager.AddGameState(GameStateManager.SIGNUP, new SignUpScreen());
-            GameStateManager.AddGameState(GameStateManager.WIN_SCREEN, new WinScreen());
+            GameStateManager.AddGameState(GameStateManager.GAMEOVER_SCREEN, new GameOverScreen());
 
             GameStateManager.SwitchTo(GameStateManager.TITLE_SCREEN);
 
@@ -49,19 +50,19 @@ namespace BaseProject
 
         public bool Update(Unit unit, Tower tower)
         {
-                // blue wins.
+                // Red losses.
               if (_towerHP <= 0 && tower.TeamColor == TeamColor.Red)
             {
-                GameEnvironment.GameStateManager.SwitchTo(GameStateManager.WIN_SCREEN);
+                GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GAMEOVER_SCREEN);
                 return true;
             }
-                // Red wins.
+                // Blue losses.
             else if (_towerHP <= 0 && tower.TeamColor == TeamColor.Blue)
             {
-                GameEnvironment.GameStateManager.SwitchTo(GameStateManager.WIN_SCREEN);
+                GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GAMEOVER_SCREEN);
                 return true;
             }
-            
+
                 return false;
         }
     }
