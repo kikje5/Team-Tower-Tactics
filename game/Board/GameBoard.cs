@@ -83,7 +83,7 @@ public class GameBoard : GameObject
 
 	private void DrawUnit(Unit unit, SpriteBatch spriteBatch)
 	{
-		if (unit == null || !unit.IsAlive)
+		if (unit == null)
 		{
 			return;
 		}

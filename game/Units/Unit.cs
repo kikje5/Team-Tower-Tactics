@@ -14,6 +14,8 @@ public class Unit : SpriteGameObject
     private int _specialActionUsesLeft;
     public int CurrentHealth;
     public TeamColor TeamColor;
+    public SpriteSheet AliveSprite;
+    public SpriteSheet DeadSprite;
     //TODO: add array status effects
     public Unit(UnitType unitType, Vector2Int position) : base(unitType.Sprite, 0, "", 0, false)
     {
@@ -21,6 +23,8 @@ public class Unit : SpriteGameObject
         CurrentHealth = unitType.MaxHealth;
         _specialActionUsesLeft = unitType.SpecialActionUses;
         Position = position;
+        AliveSprite = sprite;
+        DeadSprite = new SpriteSheet("Images/Units/placeholder", 0);
     }
 
     public bool Attack(Unit targetUnit) //This functions lowers the hp of the target unit, checking if a unit can be targeted will be done somewhere else
@@ -43,6 +47,7 @@ public class Unit : SpriteGameObject
         if (targetUnit.CurrentHealth <= 0)
         {
             targetUnit.IsAlive = false;
+            targetUnit.SpriteChanger(targetUnit.DeadSprite);
         }
     }
 
@@ -103,5 +108,10 @@ public class Unit : SpriteGameObject
     public bool CheckIfMovementTargetIsValid(Vector2Int targetSpace)
     {
         return Vector2Int.Distance(Position, targetSpace) <= UnitType.Movement; //TODO: add a check to see if the space is empty
+    }
+
+    public void SpriteChanger(SpriteSheet newSprite)
+    {
+        sprite = newSprite;
     }
 }
