@@ -5,6 +5,7 @@ using Blok3Game.Engine;
 using Microsoft.Xna.Framework.Graphics;
 using Blok3Game.GameStates;
 using Blok3Game.Board;
+using Microsoft.Xna.Framework;
 namespace Blok3Game.Units;
 public class Unit : SpriteGameObject
 {
@@ -47,7 +48,6 @@ public class Unit : SpriteGameObject
         if (targetUnit.CurrentHealth <= 0)
         {
             targetUnit.IsAlive = false;
-            targetUnit.SpriteChanger(targetUnit.DeadSprite);
         }
     }
 
@@ -113,5 +113,14 @@ public class Unit : SpriteGameObject
     public void SpriteChanger(SpriteSheet newSprite)
     {
         sprite = newSprite;
+    }
+
+    public void SetCorrectSprite(){
+        if(!IsAlive)
+        {
+            SpriteChanger(DeadSprite);
+            return;
+        }
+        SpriteChanger(AliveSprite);
     }
 }
