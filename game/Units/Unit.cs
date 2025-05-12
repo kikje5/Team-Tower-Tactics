@@ -24,7 +24,7 @@ public class Unit : SpriteGameObject
         _specialActionUsesLeft = unitType.SpecialActionUses;
         Position = position;
         AliveSprite = sprite;
-        DeadSprite = new SpriteSheet("Images/Units/placeholder", 0);
+        DeadSprite = new SpriteSheet("Images/Units/placeholder", 0); //TODO: Replace placeholder with gravestone sprite
     }
 
     public bool Attack(Unit targetUnit) //This functions lowers the hp of the target unit, checking if a unit can be targeted will be done somewhere else
