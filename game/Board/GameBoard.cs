@@ -87,7 +87,9 @@ public class GameBoard : GameObject
 		{
 			return;
 		}
-		unit.SetCorrectSprite();
+		unit.SetCorrectSprite(); //Sets the sprite of unit to the dead/alive sprite based on the IsAlive bool
+		//(the reason for putting it here instead of where the IsAlive bool changes is because of packets,
+		//The packets will apply the IsAlive bool, but not the correct sprite, causing clients to see the wrong sprite)
 		Texture2D sprite = unit.Sprite.Sprite;
 		Vector2Int gridPosition = unit.Position;
 		Vector2Int screenPosition = GridPositionToScreenPosition(gridPosition) + _unitTileOffset;
