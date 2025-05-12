@@ -87,6 +87,7 @@ public class GameBoard : GameObject
 		{
 			return;
 		}
+		unit.SetCorrectSprite();
 		Texture2D sprite = unit.Sprite.Sprite;
 		Vector2Int gridPosition = unit.Position;
 		Vector2Int screenPosition = GridPositionToScreenPosition(gridPosition) + _unitTileOffset;
