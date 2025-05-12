@@ -119,7 +119,7 @@ public class Unit : SpriteGameObject
         if(!IsAlive)
         {
             SpriteChanger(DeadSprite);
-            return;
+            return; //Ends the function
         }
         SpriteChanger(AliveSprite);
     }
