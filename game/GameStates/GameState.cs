@@ -61,7 +61,7 @@ public class GameState : GameObjectList
     public GameState() : base()
     {
         SocketClient.Instance.SubscribeToDataPacket<MovementData>(HandleMovementData);
-        SocketClient.Instance.SubscribeToDataPacket<AttackPacket>(OnAttackDataReceived);
+        SocketClient.Instance.SubscribeToDataPacket<AttackPacket>(HandleAttackData);
 
         MoveButton = new Button(new Vector2(GameEnvironment.Screen.X / 4 - 50, GameEnvironment.Screen.Y / 2 - 100), 1f, "MenuButton");
         MoveButton.Text = "Move_Selected_Unit";
@@ -265,7 +265,7 @@ public class GameState : GameObjectList
 
     //* Attack functions
 
-    public bool AttackUnit()
+    public bool AttackUnit() //TODO: add if statement for checkattack (for overload aswell)
     {
         for (var i = 0; i < currentUnitAmount; i++)
         {
@@ -279,22 +279,21 @@ public class GameState : GameObjectList
             }
             if (mouseGridPos.Equals(turnOrder[i].Position))
             {
-                if (turnOrder[_selectedUnit].Attack(turnOrder[i]))
+                SocketClient.Instance.SendDataPacket(new AttackPacket()
                 {
-                    AttackPacket AttackPacket = new AttackPacket()//creates a new packet with data that lowers attacked target's hp and sets their alive status
+                    GameData = new GameData()
                     {
-                        TeamColor = turnOrder[_selectedUnit].TeamColor,
-                        AttackedUnit = turnOrder[i],
-                        HealthAfterAttack = turnOrder[i].CurrentHealth,
-                        AttackedUnitIsAlive = turnOrder[i].IsAlive,
-                        AttackedTower = null,
-                        AttackedTowerIsAlive = true //can not be null, so will be true (will not be applied when data is recieved)
-                    };
-                    SocketClient.Instance.SendDataPacket(AttackPacket);
-                    EndAttackAction();
+                        RoomId = SocketClient.Instance.RoomId,
+                        IsBeginningPlayer = _isBeginningPlayer
+                    },
+                    AttackingUnitId = _selectedUnit,
+                    X = mouseGridPos.X,
+                    Y = mouseGridPos.Y
+                });
+
                     Console.Write("Enemy hit");
                     return true;
-                }
+
             }
         }
         turnState = TurnStates.MyTurn;
@@ -307,22 +306,20 @@ public class GameState : GameObjectList
         {
             if (mouseGridPos.Equals(allTowers[i].Position))
             {
-                if (turnOrder[_selectedUnit].Attack(allTowers[i]))
+                SocketClient.Instance.SendDataPacket(new AttackPacket()
                 {
-                    AttackPacket AttackPacket = new AttackPacket() //creates a new packet with data that lowers attacked target's hp and sets their alive status
+                    GameData = new GameData()
                     {
-                        TeamColor = turnOrder[_selectedUnit].TeamColor,
-                        AttackedTower = allTowers[i],
-                        HealthAfterAttack = allTowers[i].TowerCurrentHP,
-                        AttackedTowerIsAlive = allTowers[i].IsAlive,
-                        AttackedUnit = null,
-                        AttackedUnitIsAlive = true //Can not be null, so will be true(will not be applied when data is recieved)
-                    };
-                    SocketClient.Instance.SendDataPacket(AttackPacket);
-                    EndAttackAction();
-                    Console.Write("Tower hit" + allTowers[i].TowerCurrentHP);
-                    return true;
-                }
+                        RoomId = SocketClient.Instance.RoomId,
+                        IsBeginningPlayer = _isBeginningPlayer
+                    },
+                    AttackingUnitId = _selectedUnit,
+                    X = mouseGridPos.X,
+                    Y = mouseGridPos.Y
+                });
+
+                Console.Write("Tower hit" + allTowers[i].TowerCurrentHP);
+                return true;
             }
         }
         turnState = TurnStates.MyTurn;
@@ -496,27 +493,31 @@ public class GameState : GameObjectList
         return false;
     }
 
-    public void OnAttackDataReceived(AttackPacket data) //This functions activates when the AttackPacket gets recieved
-    {
-        // This if statement make's the player only recieve the opponent's packets
-        if (data.TeamColor != TeamColor.Blue) //I think the player will always be blue on their client, so it checks that color.
 
-        //TODO: If needed, add an if statement condition to see if the datapacket has already been recieved
-        //(I dont know if we need one or if the datapacket only sends one time, and im not sure how to test with only 1 device).
-        {
-            ApplyDamageData(data); //This function applies the recieved data to lower the attacked target's hp
-        }
+    public void HandleAttackData(AttackPacket attackData)
+    {
+        Vector2Int TargetPosition = new Vector2Int(attackData.X, attackData.Y);
+        CheckTargetForDataUnit(TargetPosition, attackData);
+        EndAttackAction();
     }
-
-    public void ApplyDamageData(AttackPacket data) //This function applies the recieved data to lower the attacked target's hp
+    public void CheckTargetForDataUnit(Vector2Int TargetPosition, AttackPacket attackData)
     {
-        if(data.AttackedTower == null) //Meaning a Unit was attacked
+        for (var i = 0; i < currentUnitAmount; i++) //Checks for a target(unit)
         {
-            data.AttackedUnit.CurrentHealth = data.HealthAfterAttack;
-            data.AttackedUnit.IsAlive = data.AttackedUnitIsAlive;
-            return; //Ends the function if the target is an unit
+            if (TargetPosition.Equals(turnOrder[i].Position))
+            {
+                turnOrder[attackData.AttackingUnitId].Attack(turnOrder[i]);
+                return;
+            }
         }
-        data.AttackedTower.TowerCurrentHP = data.HealthAfterAttack;
-        data.AttackedTower.IsAlive = data.AttackedTowerIsAlive;
+
+        for (var i = 0; i < 2; i++) //Checks for a target(Tower)
+        {
+            if (TargetPosition.Equals(allTowers[i].Position))
+            {
+                turnOrder[attackData.AttackingUnitId].Attack(allTowers[i]);
+                return;
+            }
+        }
     }
 }

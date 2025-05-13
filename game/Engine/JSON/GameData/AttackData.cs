@@ -4,12 +4,10 @@ using Blok3Game.Units;
 
 public class AttackPacket : DataPacket
 {
-    public TeamColor TeamColor;
-    public Unit AttackedUnit;
-    public Tower AttackedTower;
-    public int HealthAfterAttack;
-    public bool AttackedUnitIsAlive;
-    public bool AttackedTowerIsAlive;
+    public GameData GameData { get; set; }
+	public int AttackingUnitId { get; set; }
+	public int X { get; set; }
+	public int Y { get; set; }
     public AttackPacket() : base()
     {
         EventName = "Attack";
