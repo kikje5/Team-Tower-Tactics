@@ -7,7 +7,7 @@ class GameMessageHandler extends MessageHandler {
   handleIncomingMessages(socket) {
     this.#handleIncomingStartGameMessages(socket);
     this.#handleIncomingMoveMessages(socket);
-	this.#handleIncomingAttackMessages(socket);
+    this.#handleIncomingAttackMessages(socket);
   }
 
   #handleIncomingStartGameMessages(socket) {
@@ -55,6 +55,7 @@ class GameMessageHandler extends MessageHandler {
     });
   }
 
+  /* Old function (commented just incase we need it in the future)
   #handleIncomingAttackMessages(socket) {
         socket.on('Attack', async (data) => {
 			const roomDbId = this._rooms[socket.roomId].dbid;
@@ -65,6 +66,16 @@ class GameMessageHandler extends MessageHandler {
             this._io.to(socket.roomId).emit('Attack', data);
         });
     }
+        */
+
+    #handleIncomingAttackMessages(socket) {
+    socket.on("Attack", async (data) => {
+      this._io.emit("Attack", data);
+      // var sockets = await this._io.in(data.roomId).fetchSockets();
+      // sockets[0].emit("Attack", data);
+      // sockets[1].emit("Attack", data);
+    });
+  }
 
 }
 
