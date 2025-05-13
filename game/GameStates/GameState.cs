@@ -518,9 +518,9 @@ public class GameState : GameObjectList
 
         for (var i = 0; i < 2; i++) //Checks for a target(Tower)
         {
-            if (TargetPosition.Equals(allTowers[i].Position)) //Checks for a target(tower)
+            if (TargetPosition.Equals(allTowers[i].Position)) //If the tower is the target
             {
-                turnOrder[attackData.AttackingUnitId].Attack(allTowers[i]); //If the tower is the target
+                turnOrder[attackData.AttackingUnitId].Attack(allTowers[i]);
                 return;
             }
         }
