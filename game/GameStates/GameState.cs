@@ -279,21 +279,23 @@ public class GameState : GameObjectList
             }
             if (mouseGridPos.Equals(turnOrder[i].Position))
             {
-                SocketClient.Instance.SendDataPacket(new AttackPacket()
+                if (turnOrder[_selectedUnit].CheckIfAttackTargetIsValid(turnOrder[i]))
                 {
-                    GameData = new GameData()
+                    SocketClient.Instance.SendDataPacket(new AttackPacket()
                     {
-                        RoomId = SocketClient.Instance.RoomId,
-                        IsBeginningPlayer = _isBeginningPlayer
-                    },
-                    AttackingUnitId = _selectedUnit,
-                    X = mouseGridPos.X,
-                    Y = mouseGridPos.Y
-                });
+                        GameData = new GameData()
+                        {
+                            RoomId = SocketClient.Instance.RoomId,
+                            IsBeginningPlayer = _isBeginningPlayer
+                        },
+                        AttackingUnitId = _selectedUnit,
+                        X = mouseGridPos.X,
+                        Y = mouseGridPos.Y
+                    });
 
                     Console.Write("Enemy hit");
                     return true;
-
+                }
             }
         }
         turnState = TurnStates.MyTurn;
@@ -306,20 +308,23 @@ public class GameState : GameObjectList
         {
             if (mouseGridPos.Equals(allTowers[i].Position))
             {
-                SocketClient.Instance.SendDataPacket(new AttackPacket()
+                if (turnOrder[_selectedUnit].CheckIfAttackTargetIsValid(allTowers[i]))
                 {
-                    GameData = new GameData()
+                    SocketClient.Instance.SendDataPacket(new AttackPacket()
                     {
-                        RoomId = SocketClient.Instance.RoomId,
-                        IsBeginningPlayer = _isBeginningPlayer
-                    },
-                    AttackingUnitId = _selectedUnit,
-                    X = mouseGridPos.X,
-                    Y = mouseGridPos.Y
-                });
+                        GameData = new GameData()
+                        {
+                            RoomId = SocketClient.Instance.RoomId,
+                            IsBeginningPlayer = _isBeginningPlayer
+                        },
+                        AttackingUnitId = _selectedUnit,
+                        X = mouseGridPos.X,
+                        Y = mouseGridPos.Y
+                    });
 
                 Console.Write("Tower hit" + allTowers[i].TowerCurrentHP);
                 return true;
+                }
             }
         }
         turnState = TurnStates.MyTurn;
