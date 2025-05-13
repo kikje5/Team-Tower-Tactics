@@ -11,14 +11,15 @@ public class Unit : SpriteGameObject
 {
     public UnitType UnitType;
     public Vector2Int Position;
+    private bool _isAlive = true;
     public bool IsAlive
     {
-        get {return IsAlive;}
+        get {return _isAlive;}
 
         set
         {
-            IsAlive = value;
-                if(!IsAlive)
+            _isAlive = value;
+            if(!_isAlive)
             {
                 SpriteChanger(DeadSprite);
                 return; //Ends the function
