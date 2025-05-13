@@ -11,7 +11,21 @@ public class Unit : SpriteGameObject
 {
     public UnitType UnitType;
     public Vector2Int Position;
-    public bool IsAlive = true;
+    public bool IsAlive
+    {
+        get {return IsAlive;}
+
+        set
+        {
+            IsAlive = value;
+                if(!IsAlive)
+            {
+                SpriteChanger(DeadSprite);
+                return; //Ends the function
+            }
+            SpriteChanger(AliveSprite);
+        }
+    }
     private int _specialActionUsesLeft;
     public int CurrentHealth;
     public TeamColor TeamColor;
