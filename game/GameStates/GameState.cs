@@ -265,7 +265,7 @@ public class GameState : GameObjectList
 
     //* Attack functions
 
-    public bool AttackUnit() //TODO: add if statement for checkattack (for overload aswell)
+    public bool AttackUnit()
     {
         for (var i = 0; i < currentUnitAmount; i++)
         {
