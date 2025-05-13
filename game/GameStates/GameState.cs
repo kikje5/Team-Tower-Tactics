@@ -61,6 +61,8 @@ public class GameState : GameObjectList
     public GameState() : base()
     {
         SocketClient.Instance.SubscribeToDataPacket<MovementData>(HandleMovementData);
+        SocketClient.Instance.SubscribeToDataPacket<AttackPacket>(HandleAttackData);
+
         MoveButton = new Button(new Vector2(GameEnvironment.Screen.X / 4 - 50, GameEnvironment.Screen.Y / 2 - 100), 1f, "MenuButton");
         MoveButton.Text = "Move_Selected_Unit";
         MoveButton.Clicked += (sender) =>
@@ -238,6 +240,7 @@ public class GameState : GameObjectList
                 return false;
             }
         }
+        //TODO: Add an if statement to check CheckIfMovementTargetIsValid (to see if the target space is in movement reach)
         SocketClient.Instance.SendDataPacket(new MovementData()
         {
             GameData = new GameData()
@@ -277,9 +280,20 @@ public class GameState : GameObjectList
             }
             if (mouseGridPos.Equals(turnOrder[i].Position))
             {
-                if (turnOrder[_selectedUnit].Attack(turnOrder[i]))
+                if (turnOrder[_selectedUnit].CheckIfAttackTargetIsValid(turnOrder[i]))
                 {
-                    EndAttackAction();
+                    SocketClient.Instance.SendDataPacket(new AttackPacket()
+                    {
+                        GameData = new GameData()
+                        {
+                            RoomId = SocketClient.Instance.RoomId,
+                            IsBeginningPlayer = _isBeginningPlayer
+                        },
+                        AttackingUnitId = _selectedUnit,
+                        X = mouseGridPos.X,
+                        Y = mouseGridPos.Y
+                    });
+
                     Console.Write("Enemy hit");
                     return true;
                 }
@@ -295,11 +309,22 @@ public class GameState : GameObjectList
         {
             if (mouseGridPos.Equals(allTowers[i].Position))
             {
-                if (turnOrder[_selectedUnit].Attack(allTowers[i]))
+                if (turnOrder[_selectedUnit].CheckIfAttackTargetIsValid(allTowers[i]))
                 {
-                    EndAttackAction();
-                    Console.Write("Tower hit" + allTowers[i].TowerCurrentHP);
-                    return true;
+                    SocketClient.Instance.SendDataPacket(new AttackPacket()
+                    {
+                        GameData = new GameData()
+                        {
+                            RoomId = SocketClient.Instance.RoomId,
+                            IsBeginningPlayer = _isBeginningPlayer
+                        },
+                        AttackingUnitId = _selectedUnit,
+                        X = mouseGridPos.X,
+                        Y = mouseGridPos.Y
+                    });
+
+                Console.Write("Tower hit" + allTowers[i].TowerCurrentHP);
+                return true;
                 }
             }
         }
@@ -472,5 +497,32 @@ public class GameState : GameObjectList
             }
         }
         return false;
+    }
+
+    public void HandleAttackData(AttackPacket attackData)
+    {
+        Vector2Int TargetPosition = new Vector2Int(attackData.X, attackData.Y);
+        PreformAttack(TargetPosition, attackData);
+        EndAttackAction();
+    }
+    public void PreformAttack(Vector2Int TargetPosition, AttackPacket attackData)
+    {
+        for (var i = 0; i < currentUnitAmount; i++) //Checks for a target(unit)
+        {
+            if (TargetPosition.Equals(turnOrder[i].Position)) //If the unit is the target
+            {
+                turnOrder[attackData.AttackingUnitId].Attack(turnOrder[i]);
+                return;
+            }
+        }
+
+        for (var i = 0; i < 2; i++) //Checks for a target(Tower)
+        {
+            if (TargetPosition.Equals(allTowers[i].Position)) //If the tower is the target
+            {
+                turnOrder[attackData.AttackingUnitId].Attack(allTowers[i]);
+                return;
+            }
+        }
     }
 }
