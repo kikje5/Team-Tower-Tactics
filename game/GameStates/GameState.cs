@@ -240,7 +240,7 @@ public class GameState : GameObjectList
                 return false;
             }
         }
-        //TODO: Add an if statement to check CheckIfMovementTargetIsValid (to see if the target space is in movement reachbb)
+        //TODO: Add an if statement to check CheckIfMovementTargetIsValid (to see if the target space is in movement reach)
         SocketClient.Instance.SendDataPacket(new MovementData()
         {
             GameData = new GameData()
