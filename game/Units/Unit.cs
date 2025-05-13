@@ -14,12 +14,16 @@ public class Unit : SpriteGameObject
     private bool _isAlive = true;
     public bool IsAlive
     {
-        get {return _isAlive;}
-
-        set
+        get
         {
-            _isAlive = value;
-            if(!_isAlive)
+            return _isAlive;
+        }
+
+        set //Sets bool true/false and sets the sprite since the alive/dead sprite is always dependant on IsAlive
+        {
+            _isAlive = value; //Sets the value to true/false
+
+            if(!_isAlive) //Checks the enemy alive status and changes the sprite based on it.
             {
                 SpriteChanger(DeadSprite);
                 return; //Ends the function
