@@ -61,6 +61,8 @@ public class GameState : GameObjectList
     public GameState() : base()
     {
         SocketClient.Instance.SubscribeToDataPacket<MovementData>(HandleMovementData);
+        SocketClient.Instance.SubscribeToDataPacket<AttackPacket>(OnAttackDataReceived);
+
         MoveButton = new Button(new Vector2(GameEnvironment.Screen.X / 4 - 50, GameEnvironment.Screen.Y / 2 - 100), 1f, "MenuButton");
         MoveButton.Text = "Move_Selected_Unit";
         MoveButton.Clicked += (sender) =>
@@ -279,6 +281,16 @@ public class GameState : GameObjectList
             {
                 if (turnOrder[_selectedUnit].Attack(turnOrder[i]))
                 {
+                    AttackPacket AttackPacket = new AttackPacket()//creates a new packet with data that lowers attacked target's hp and sets their alive status
+                    {
+                        TeamColor = turnOrder[_selectedUnit].TeamColor,
+                        AttackedUnit = turnOrder[i],
+                        HealthAfterAttack = turnOrder[i].CurrentHealth,
+                        AttackedUnitIsAlive = turnOrder[i].IsAlive,
+                        AttackedTower = null,
+                        AttackedTowerIsAlive = true //can not be null, so will be true (will not be applied when data is recieved)
+                    };
+                    SocketClient.Instance.SendDataPacket(AttackPacket);
                     EndAttackAction();
                     Console.Write("Enemy hit");
                     return true;
@@ -297,6 +309,16 @@ public class GameState : GameObjectList
             {
                 if (turnOrder[_selectedUnit].Attack(allTowers[i]))
                 {
+                    AttackPacket AttackPacket = new AttackPacket() //creates a new packet with data that lowers attacked target's hp and sets their alive status
+                    {
+                        TeamColor = turnOrder[_selectedUnit].TeamColor,
+                        AttackedTower = allTowers[i],
+                        HealthAfterAttack = allTowers[i].TowerCurrentHP,
+                        AttackedTowerIsAlive = allTowers[i].IsAlive,
+                        AttackedUnit = null,
+                        AttackedUnitIsAlive = true //Can not be null, so will be true(will not be applied when data is recieved)
+                    };
+                    SocketClient.Instance.SendDataPacket(AttackPacket);
                     EndAttackAction();
                     Console.Write("Tower hit" + allTowers[i].TowerCurrentHP);
                     return true;
@@ -472,5 +494,29 @@ public class GameState : GameObjectList
             }
         }
         return false;
+    }
+
+    public void OnAttackDataReceived(AttackPacket data) //This functions activates when the AttackPacket gets recieved
+    {
+        // This if statement make's the player only recieve the opponent's packets
+        if (data.TeamColor != TeamColor.Blue) //I think the player will always be blue on their client, so it checks that color.
+
+        //TODO: If needed, add an if statement condition to see if the datapacket has already been recieved
+        //(I dont know if we need one or if the datapacket only sends one time, and im not sure how to test with only 1 device).
+        {
+            ApplyDamageData(data); //This function applies the recieved data to lower the attacked target's hp
+        }
+    }
+
+    public void ApplyDamageData(AttackPacket data) //This function applies the recieved data to lower the attacked target's hp
+    {
+        if(data.AttackedTower == null) //Meaning a Unit was attacked
+        {
+            data.AttackedUnit.CurrentHealth = data.HealthAfterAttack;
+            data.AttackedUnit.IsAlive = data.AttackedUnitIsAlive;
+            return; //Ends the function if the target is an unit
+        }
+        data.AttackedTower.TowerCurrentHP = data.HealthAfterAttack;
+        data.AttackedTower.IsAlive = data.AttackedTowerIsAlive;
     }
 }
