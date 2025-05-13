@@ -240,6 +240,7 @@ public class GameState : GameObjectList
                 return false;
             }
         }
+        //TODO: Add an if statement to check CheckIfMovementTargetIsValid (to see if the target space is in movement reachbb)
         SocketClient.Instance.SendDataPacket(new MovementData()
         {
             GameData = new GameData()
@@ -498,18 +499,17 @@ public class GameState : GameObjectList
         return false;
     }
 
-
     public void HandleAttackData(AttackPacket attackData)
     {
         Vector2Int TargetPosition = new Vector2Int(attackData.X, attackData.Y);
-        CheckTargetForDataUnit(TargetPosition, attackData);
+        PreformAttack(TargetPosition, attackData);
         EndAttackAction();
     }
-    public void CheckTargetForDataUnit(Vector2Int TargetPosition, AttackPacket attackData)
+    public void PreformAttack(Vector2Int TargetPosition, AttackPacket attackData)
     {
         for (var i = 0; i < currentUnitAmount; i++) //Checks for a target(unit)
         {
-            if (TargetPosition.Equals(turnOrder[i].Position))
+            if (TargetPosition.Equals(turnOrder[i].Position)) //If the unit is the target
             {
                 turnOrder[attackData.AttackingUnitId].Attack(turnOrder[i]);
                 return;
@@ -518,9 +518,9 @@ public class GameState : GameObjectList
 
         for (var i = 0; i < 2; i++) //Checks for a target(Tower)
         {
-            if (TargetPosition.Equals(allTowers[i].Position))
+            if (TargetPosition.Equals(allTowers[i].Position)) //Checks for a target(tower)
             {
-                turnOrder[attackData.AttackingUnitId].Attack(allTowers[i]);
+                turnOrder[attackData.AttackingUnitId].Attack(allTowers[i]); //If the tower is the target
                 return;
             }
         }
