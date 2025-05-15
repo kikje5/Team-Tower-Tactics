@@ -461,4 +461,24 @@ public class GameState : GameObjectList
     {
         //EndTurn();
     }
+
+    public bool Update(Unit unit, Tower tower)
+        {
+                // Red losses.
+            if (_towerHP <= 0 && tower.TeamColor == TeamColor.Red)
+            {
+                GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GAMEOVER_SCREEN);
+                return true;
+            }
+                // Blue losses.
+            else if (_towerHP <= 0 && tower.TeamColor == TeamColor.Blue)
+            {
+                GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GAMEOVER_SCREEN);
+                return true;
+            }
+
+            // if ()
+
+                return false;
+        }
 }

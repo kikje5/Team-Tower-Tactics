@@ -7,9 +7,8 @@ using Blok3Game.Units;
 
 namespace Blok3Game.GameStates
 {
-    public class GameOverScreen : GameObjectList
+    public class GameOverScreen : GameState
     {
-        public List<UnitType> UnitsList = new List<UnitType>();
         private Button _rematchButton;
         private Button _goToTitleScreen;
         private SpriteGameObject _customBackground;
