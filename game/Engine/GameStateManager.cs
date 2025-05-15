@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using Blok3Game.Engine.GameObjects;
 using Blok3Game.Engine.Helpers;
 using Blok3Game.GameStates;
@@ -18,7 +18,11 @@ public class GameStateManager : IGameLoopObject
     public const string TITLE_SCREEN = "Title Screen";
     public const string SIGNUP = "Signup Screen";
     public const string LOGIN = "Login Screen";
+
     public const string WIN_SCREEN = "Wins Screen";
+
+    public const string GAMEOVER_SCREEN = "GameOver Screen";
+
 
     private readonly Stack<string> previousGameStates = new Stack<string>();
     private string currentStateName = string.Empty;

@@ -4,15 +4,38 @@ using Blok3Game.Engine.GameObjects;
 using Blok3Game.Engine;
 using Microsoft.Xna.Framework.Graphics;
 using Blok3Game.GameStates;
+using Blok3Game.Board;
+using Microsoft.Xna.Framework;
 namespace Blok3Game.Units;
 public class Unit : SpriteGameObject
 {
     public UnitType UnitType;
     public Vector2Int Position;
-    public bool IsAlive = true;
+    private bool _isAlive = true;
+    public bool IsAlive
+    {
+        get
+        {
+            return _isAlive;
+        }
+
+        set //Sets bool true/false and sets the sprite since the alive/dead sprite is always dependant on IsAlive
+        {
+            _isAlive = value; //Sets the value to true/false
+
+            if(!_isAlive) //Checks the enemy alive status and changes the sprite based on it.
+            {
+                SpriteChanger(DeadSprite);
+                return; //Ends the function
+            }
+            SpriteChanger(AliveSprite);
+        }
+    }
     private int _specialActionUsesLeft;
     public int CurrentHealth;
     public TeamColor TeamColor;
+    public SpriteSheet AliveSprite;
+    public SpriteSheet DeadSprite;
     //TODO: add array status effects
     public Unit(UnitType unitType, Vector2Int position) : base(unitType.Sprite, 0, "", 0, false)
     {
@@ -20,6 +43,8 @@ public class Unit : SpriteGameObject
         CurrentHealth = unitType.MaxHealth;
         _specialActionUsesLeft = unitType.SpecialActionUses;
         Position = position;
+        AliveSprite = sprite;
+        DeadSprite = new SpriteSheet("Images/Units/placeholder", 0); //TODO: Replace placeholder with gravestone sprite
     }
 
     public bool Attack(Unit targetUnit) //This functions lowers the hp of the target unit, checking if a unit can be targeted will be done somewhere else
@@ -46,7 +71,6 @@ public class Unit : SpriteGameObject
     }
 
     public bool Attack(Tower targetTower) //overload for tower
-    //TODO: Uncomment the code after a tower class has been added
     {
         if (CheckIfAttackTargetIsValid(targetTower))
         {
@@ -103,5 +127,19 @@ public class Unit : SpriteGameObject
     public bool CheckIfMovementTargetIsValid(Vector2Int targetSpace)
     {
         return Vector2Int.Distance(Position, targetSpace) <= UnitType.Movement; //TODO: add a check to see if the space is empty
+    }
+
+    public void SpriteChanger(SpriteSheet newSprite)
+    {
+        sprite = newSprite;
+    }
+
+    public void SetCorrectSprite(){
+        if(!IsAlive)
+        {
+            SpriteChanger(DeadSprite);
+            return; //Ends the function
+        }
+        SpriteChanger(AliveSprite);
     }
 }

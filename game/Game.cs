@@ -12,6 +12,8 @@ namespace BaseProject
     {
 
         public int _towerHP;
+
+
         protected override void LoadContent()
         {
             base.LoadContent();
@@ -32,7 +34,11 @@ namespace BaseProject
             GameStateManager.AddGameState(GameStateManager.TITLE_SCREEN, new TitleScreen());
             GameStateManager.AddGameState(GameStateManager.LOGIN, new LoginScreen());
             GameStateManager.AddGameState(GameStateManager.SIGNUP, new SignUpScreen());
+
             GameStateManager.AddGameState(GameStateManager.WIN_SCREEN, new WinScreen());
+
+            GameStateManager.AddGameState(GameStateManager.GAMEOVER_SCREEN, new GameOverScreen());
+
 
             GameStateManager.SwitchTo(GameStateManager.TITLE_SCREEN);
 
@@ -46,6 +52,7 @@ namespace BaseProject
 
             SocketClient.Instance.SendDataPacket(new LeaveRoomData());
         }
+
 
         public bool Update(Unit unit, Tower tower)
         {
@@ -64,5 +71,6 @@ namespace BaseProject
             
                 return false;
         }
+
     }
 }

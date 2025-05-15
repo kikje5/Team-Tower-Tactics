@@ -83,10 +83,11 @@ public class GameBoard : GameObject
 
 	private void DrawUnit(Unit unit, SpriteBatch spriteBatch)
 	{
-		if (unit == null || !unit.IsAlive)
+		if (unit == null)
 		{
 			return;
 		}
+
 		Texture2D sprite = unit.Sprite.Sprite;
 		Vector2Int gridPosition = unit.Position;
 		Vector2Int screenPosition = GridPositionToScreenPosition(gridPosition) + _unitTileOffset;
