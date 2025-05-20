@@ -11,9 +11,6 @@ namespace BaseProject
     public class Game : GameEnvironment
     {
 
-        public int _towerHP;
-
-
         protected override void LoadContent()
         {
             base.LoadContent();
@@ -52,25 +49,5 @@ namespace BaseProject
 
             SocketClient.Instance.SendDataPacket(new LeaveRoomData());
         }
-
-
-        public bool Update(Unit unit, Tower tower)
-        {
-                // blue wins.
-              if (_towerHP <= 0 && tower.TeamColor == TeamColor.Red)
-            {
-                GameEnvironment.GameStateManager.SwitchTo(GameStateManager.WIN_SCREEN);
-                return true;
-            }
-                // Red wins.
-            else if (_towerHP <= 0 && tower.TeamColor == TeamColor.Blue)
-            {
-                GameEnvironment.GameStateManager.SwitchTo(GameStateManager.WIN_SCREEN);
-                return true;
-            }
-            
-                return false;
-        }
-
     }
 }

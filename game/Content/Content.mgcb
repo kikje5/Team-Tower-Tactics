@@ -261,7 +261,7 @@
 /processorParam:TextureFormat=Color
 /build:Images/UI/TitleScreen.png
 
-#begin Images/UI/WinScreenTitle.jpg
+#begin Images/UI/WinScreen.png
 /importer:TextureImporter
 /processor:TextureProcessor
 /processorParam:ColorKeyColor=255,0,255,255
@@ -271,7 +271,7 @@
 /processorParam:ResizeToPowerOfTwo=False
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
-/build:Images/UI/WinScreenTitle.jpg
+/build:Images/UI/WinScreen.png
 
 #begin Images/Units/BlueKamikaze.png
 /importer:TextureImporter
