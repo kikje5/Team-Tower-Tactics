@@ -31,17 +31,26 @@ public class DatabaseAPI
 		onUserLoggedInActions = new Dictionary<string, Action<LoginToUser>>();
 		onUserDeletedActions = new Dictionary<string, Action<DeleteUser>>();
 		onUserSaltReceivedActions = new Dictionary<string, Action<GetUserSalt>>();
+		onAddUserLoss = new Dictionary<string, Action<AddLoss>>();
+		onAddUserWin = new Dictionary<string, Action<AddWin>>();
+		onAddUserMatchesPlayed = new Dictionary<string, Action<AddMatchesPlayed>>();
 
 		socketClient.SubscribeToDataPacket<CreateUser>(OnCreateUserReceived);
 		socketClient.SubscribeToDataPacket<LoginToUser>(OnLoginToUserReceived);
 		socketClient.SubscribeToDataPacket<DeleteUser>(OnDeleteUserReceived);
 		socketClient.SubscribeToDataPacket<GetUserSalt>(OnGetUserSaltReceived);
+		socketClient.SubscribeToDataPacket<AddLoss>(OnAddUserLoss);
+		socketClient.SubscribeToDataPacket<AddWin>(OnAddUserWin);
+		socketClient.SubscribeToDataPacket<AddMatchesPlayed>(OnAddUserMatchesPlayed);
 	}
 
 	private Dictionary<string, Action<CreateUser>> onUserCreatedActions;
 	private Dictionary<string, Action<LoginToUser>> onUserLoggedInActions;
 	private Dictionary<string, Action<DeleteUser>> onUserDeletedActions;
 	private Dictionary<string, Action<GetUserSalt>> onUserSaltReceivedActions;
+	private Dictionary<string, Action<AddLoss>> onAddUserLoss;
+	private Dictionary<string, Action<AddWin>> onAddUserWin;
+	private Dictionary<string, Action<AddMatchesPlayed>> onAddUserMatchesPlayed;
 
 	private void OnCreateUserReceived(CreateUser createUser)
 	{
@@ -198,4 +207,10 @@ public class DatabaseAPI
 		onUserSaltReceivedActions.Add(name, onUserSaltReceived);
 		socketClient.SendDataPacket(getUserSalt);
 	}
+
+	private void OnAddUserWin(AddWin addWin) { }
+
+	private void OnAddUserLoss(AddLoss addLoss) { }
+
+	private void OnAddUserMatchesPlayed(AddMatchesPlayed addMatchesPlayed){}
 }
