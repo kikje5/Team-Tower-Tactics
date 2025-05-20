@@ -208,9 +208,45 @@ public class DatabaseAPI
 		socketClient.SendDataPacket(getUserSalt);
 	}
 
-	private void OnAddUserWin(AddWin addWin) { }
+	private void OnAddUserWin(AddWin addWin)
+	{
+		if (onAddUserWin.ContainsKey(addWin.Name))
+		{
+			onAddUserWin[addWin.Name].Invoke(addWin);
+			onAddUserWin.Remove(addWin.Name);
+		}
+		else
+		{
+			Console.WriteLine("No action found for user winAdd with name: " + addWin.Name);
+		}
+		Console.WriteLine("Get user Win response received: " + addWin.WinCount);
+	}
 
-	private void OnAddUserLoss(AddLoss addLoss) { }
+	private void OnAddUserLoss(AddLoss addLoss)
+	{
+		if (onAddUserLoss.ContainsKey(addLoss.Name))
+		{
+			onAddUserLoss[addLoss.Name].Invoke(addLoss);
+			onAddUserLoss.Remove(addLoss.Name);
+		}
+		else
+		{
+			Console.WriteLine("No action found for user lossAdd with name: " + addLoss.Name);
+		}
+		Console.WriteLine("Get user Loss response received: " + addLoss.LossCount);
+	}
 
-	private void OnAddUserMatchesPlayed(AddMatchesPlayed addMatchesPlayed){}
+	private void OnAddUserMatchesPlayed(AddMatchesPlayed addMatchesPlayed)
+	{
+		if (onAddUserMatchesPlayed.ContainsKey(addMatchesPlayed.Name))
+		{
+			onAddUserMatchesPlayed[addMatchesPlayed.Name].Invoke(addMatchesPlayed);
+			onAddUserMatchesPlayed.Remove(addMatchesPlayed.Name);
+		}
+		else
+		{
+			Console.WriteLine("No action found for user matchAdd with name: " + addMatchesPlayed.Name);
+		}
+		Console.WriteLine("Get user matchcount response received: " + addMatchesPlayed.MatchesPlayedCount);
+	}
 }
