@@ -92,6 +92,13 @@ public class GameState : GameObjectList
             if (turnState == TurnStates.MyTurn)
             {
                 EndTurn();
+
+                var packet = new EndTurnPacket
+                {
+                    TeamColor = _myColor
+                };
+
+                SocketClient.Instance.SendDataPacket(packet);
             }
         };
         Add(EndTurnButton);
@@ -323,8 +330,8 @@ public class GameState : GameObjectList
                         Y = mouseGridPos.Y
                     });
 
-                Console.Write("Tower hit" + allTowers[i].TowerCurrentHP);
-                return true;
+                    Console.Write("Tower hit" + allTowers[i].TowerCurrentHP);
+                    return true;
                 }
             }
         }
