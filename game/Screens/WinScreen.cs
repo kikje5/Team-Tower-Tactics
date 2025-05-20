@@ -7,7 +7,7 @@ using Blok3Game.Units;
 
 namespace Blok3Game.GameStates
 {
-    public class WinScreen : GameObjectList
+    public class WinScreen : GameState
     {
         public List<UnitType> UnitsList = new List<UnitType>();
         private Button _rematchButton;
@@ -16,18 +16,20 @@ namespace Blok3Game.GameStates
 
         public WinScreen() : base()
         {
+
             // Add background images
-            _customBackground = new SpriteGameObject("Images/UI/WinScreenTitle", 0, "Background");
+            _customBackground = new SpriteGameObject("Images/UI/WinScreen", 0, "Background");
+            _customBackground.Scale = 0.4f;
             Add(_customBackground);
 
             // Add rematch button, when clicked -> join room
-            _rematchButton = new Button(new Vector2(400 , 600), 0.4f, "MenuButton");
+            _rematchButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 60, GameEnvironment.Screen.Y / 2 + 50), 0.6f, "MenuButton");
             _rematchButton.Text = "Rematch";
-            _rematchButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.LOBBY_JOIN_OR_CREATE_STATE);
+            _rematchButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GAME_STATE);
             Add(_rematchButton);
 
             // Add gototitlescreen Button, when clicked --> goes to titlescreen
-            _goToTitleScreen = new Button(new Vector2(400 , 700), 0.4f, "MenuButton");
+            _goToTitleScreen = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 60, GameEnvironment.Screen.Y / 2 + 100), 0.6f, "MenuButton");
             _goToTitleScreen.Text = "Menu";
             _goToTitleScreen.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.TITLE_SCREEN);
             Add(_goToTitleScreen);

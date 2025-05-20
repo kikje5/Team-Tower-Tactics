@@ -114,12 +114,20 @@ public class GameState : GameObjectList
         int UnitAmount = 3;
         Unit[] myUnits = new Unit[UnitAmount];
         myUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(4, 4)); //testing for knight guy :D
-        //myUnits[1] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
-        //myUnits[2] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
+        myUnits[1] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
+        myUnits[2] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
 
-        _gameBoard = new GameBoard(startingBoardState);
+        Unit[] opponentUnits = new Unit[UnitAmount];
+        opponentUnits[0] = new Unit(unitManager.KnightGuy, new Vector2Int(5, 5));
+        opponentUnits[1] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
+        opponentUnits[2] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
 
-        SetStartingBoard();
+        allUnits[0] = myUnits[0];
+        allUnits[1] = myUnits[1];
+        allUnits[2] = myUnits[2];
+        allUnits[3] = opponentUnits[0];
+        allUnits[4] = opponentUnits[1];
+        allUnits[5] = opponentUnits[2];
 
         Vector2Int ScreenMinusBoard = new Vector2Int(GameEnvironment.Screen) - _gameBoard.BoardSize * _gameBoard.TileSize;
         Vector2Int newBoardPosition = ScreenMinusBoard - new Vector2Int(ScreenMinusBoard.Y / 2, ScreenMinusBoard.Y / 4);
@@ -160,9 +168,10 @@ public class GameState : GameObjectList
     private void SetStartingBoard()
     {
         base.Update(gameTime);
-        if(turnTimeElapsed.ElapsedMilliseconds >= 12000) //12000 milliseconds = 2 minutes
+        if (turnTimeElapsed.ElapsedMilliseconds >= 12000) //12000 milliseconds = 2 minutes
         {
             EndTurn();
+            CheckWinConditions(allUnits, allTowers[1], allTowers[0], allUnits[_selectedUnit].TeamColor);
         }
     }
 
@@ -200,7 +209,99 @@ public class GameState : GameObjectList
     {
         base.Draw(gameTime, spriteBatch);
 
-        DrawUI(spriteBatch);
+    public bool SelectUnit()
+    {
+        for (var i = 0; i < currentUnitAmount; i++)
+        {
+            if (!allUnits[i].IsAlive)
+            {
+                continue;
+            }
+            if (mouseGridPos.Equals(allUnits[i].Position))
+            {
+                setSelectedUnit(i);
+                return true;
+            }
+        }
+        turnState = TurnStates.MyTurn;
+        return false;
+    }
+
+    public bool AttackUnit()
+    {
+        for (var i = 0; i < currentUnitAmount; i++)
+        {
+            if (i == _selectedUnit)
+            {
+                continue;
+            }
+            if (!allUnits[i].IsAlive)
+            {
+                continue;
+            }
+            if (mouseGridPos.Equals(allUnits[i].Position))
+            {
+                if (allUnits[_selectedUnit].Attack(allUnits[i]))
+                {
+                    EndAttackAction();
+                    Console.Write("Enemy hit");
+                    CheckWinConditions(allUnits, allTowers[1], allTowers[0], allUnits[_selectedUnit].TeamColor);
+                    return true;
+                }
+            }
+        }
+        turnState = TurnStates.SelectedUnit;
+        return false;
+    }
+
+    public bool AttackTower()
+    {
+        for (var i = 0; i < 2; i++)
+        {
+            if (mouseGridPos.Equals(allTowers[i].Position))
+            {
+                if (allUnits[_selectedUnit].Attack(allTowers[i]))
+                {
+                    EndAttackAction();
+                    Console.Write("Tower hit" + allTowers[i].TowerCurrentHP);
+                    CheckWinConditions(allUnits, allTowers[1], allTowers[0], allUnits[_selectedUnit].TeamColor);
+                    return true;
+                }
+            }
+        }
+        turnState = TurnStates.SelectedUnit;
+        setSelectedUnit(currentTurnInCycle);
+        return false;
+    }
+
+    public bool MoveUnit()
+    {
+        for (var i = 0; i < currentUnitAmount; i++)
+        {
+            if (allUnits[i].Position.Equals(mouseGridPos))
+            {
+                MoveUnitFail();
+                return false;
+            }
+        }
+
+        for (var i = 0; i < 2; i++)
+        {
+            if (allTowers[i].Position.Equals(mouseGridPos))
+            {
+                MoveUnitFail();
+                return false;
+            }
+        }
+        turnState = TurnStates.MyTurn;
+        if(allUnits[_selectedUnit].Move(mouseGridPos))
+        {
+            moveUsedThisTurn = true;
+            setSelectedUnit(currentTurnInCycle);
+            return true;
+        }
+        MoveUnitFail();
+        return false;
     }
 
     void DrawUI(SpriteBatch spriteBatch)
@@ -479,6 +580,7 @@ public class GameState : GameObjectList
         actionUsedThisTurn = false;
         moveUsedThisTurn = false;
         turnTimeElapsed.Restart();
+        CheckWinConditions(allUnits, allTowers[1], allTowers[0], allUnits[_selectedUnit].TeamColor);
         NextTurn();
     }
 
@@ -517,23 +619,83 @@ public class GameState : GameObjectList
         //EndTurn();
     }
 
-    public bool Update(Unit unit, Tower tower)
+    public bool CheckWinConditions(Unit[] allUnits, Tower opponentTower, Tower myTower, TeamColor playerTeam)
         {
-                // Red losses.
-            if (_towerHP <= 0 && tower.TeamColor == TeamColor.Red)
+        // Red losses.
+        if (opponentTower.TowerCurrentHP <= 0)
+        {
+            if (playerTeam == TeamColor.Red)
             {
+
                 GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GAMEOVER_SCREEN);
-                return true;
             }
-                // Blue losses.
-            else if (_towerHP <= 0 && tower.TeamColor == TeamColor.Blue)
+            else
             {
-                GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GAMEOVER_SCREEN);
-                return true;
+                GameEnvironment.GameStateManager.SwitchTo(GameStateManager.WIN_SCREEN);
             }
-
-            // if ()
-
-                return false;
+            return true;
         }
+
+        if (myTower.TowerCurrentHP <= 0)
+        {
+            if (playerTeam == TeamColor.Blue)
+            {
+                GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GAMEOVER_SCREEN);
+            }
+
+            else
+            {
+                GameEnvironment.GameStateManager.SwitchTo(GameStateManager.WIN_SCREEN);
+            }
+            return true;
+    }
+
+        bool redHasUnits = false;
+        bool blueHasUnits = false;
+
+
+        foreach (var unit in allUnits)
+        {
+            if (unit == null)
+                continue;
+
+            if (unit.TeamColor == TeamColor.Red && unit.IsAlive)
+            {
+                redHasUnits = true;
+            }
+
+            else if (unit.TeamColor == TeamColor.Blue && unit.IsAlive)
+            {
+                blueHasUnits = true;
+            }
+        }
+
+        if (!redHasUnits)
+        {
+            if (playerTeam == TeamColor.Red)
+            {
+                GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GAMEOVER_SCREEN);
+            }
+            else
+            {
+                GameEnvironment.GameStateManager.SwitchTo(GameStateManager.WIN_SCREEN);
+            }
+                return true;
+        }
+
+        if (!blueHasUnits)
+        {
+            if (playerTeam == TeamColor.Blue)
+            {
+                GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GAMEOVER_SCREEN);
+            }
+            else
+            {
+                GameEnvironment.GameStateManager.SwitchTo(GameStateManager.WIN_SCREEN);
+
+            }
+                return true;
+        }
+        return false;
+    }
 }

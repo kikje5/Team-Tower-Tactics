@@ -17,16 +17,17 @@ namespace Blok3Game.GameStates
         {
             // Add background images
             _customBackground = new SpriteGameObject("Images/UI/GameOverScreenTitle", 0, "Background");
+            _customBackground.Scale = 0.4f;
             Add(_customBackground);
 
             // Add rematch button, when clicked -> join room
-            _rematchButton = new Button(new Vector2(400 , 600), 0.4f, "MenuButton");
+            _rematchButton = new Button(new Vector2(420 , 320), 0.6f, "MenuButton");
             _rematchButton.Text = "Rematch";
             _rematchButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.LOBBY_JOIN_OR_CREATE_STATE);
             Add(_rematchButton);
 
             // Add gototitlescreen Button, when clicked --> goes to titlescreen
-            _goToTitleScreen = new Button(new Vector2(400 , 700), 0.4f, "MenuButton");
+            _goToTitleScreen = new Button(new Vector2(420 , 370), 0.6f, "MenuButton");
             _goToTitleScreen.Text = "Menu";
             _goToTitleScreen.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.TITLE_SCREEN);
             Add(_goToTitleScreen);

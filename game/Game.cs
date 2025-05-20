@@ -11,7 +11,6 @@ namespace BaseProject
     public class Game : GameEnvironment
     {
 
-
         protected override void LoadContent()
         {
             base.LoadContent();
@@ -46,6 +45,5 @@ namespace BaseProject
 
             SocketClient.Instance.SendDataPacket(new LeaveRoomData());
         }
-
     }
 }
