@@ -88,6 +88,16 @@ public class GameState : GameObjectList
         EndTurnButton = new Button(new Vector2(GameEnvironment.Screen.X / 4 - 50, GameEnvironment.Screen.Y / 2), 1f, "MenuButton");
         EndTurnButton.Text = "End turn";
         EndTurnButton.Clicked += (sender) =>
+        {
+            if (turnState == TurnStates.MyTurn)
+            {
+                EndTurn();
+
+                var packet = new EndTurnPacket { TeamColor = _myColor };
+
+                SocketClient.Instance.SendDataPacket(packet);
+            }
+        };
 
         Add(EndTurnButton);
 
@@ -318,8 +328,8 @@ public class GameState : GameObjectList
                         Y = mouseGridPos.Y
                     });
 
-                Console.Write("Tower hit" + allTowers[i].TowerCurrentHP);
-                return true;
+                    Console.Write("Tower hit" + allTowers[i].TowerCurrentHP);
+                    return true;
                 }
             }
         }
