@@ -92,8 +92,12 @@ public class GameState : GameObjectList
         {
             if (turnState == TurnStates.MyTurn)
             {
-                //EndTurn();
-                var packet = new EndTurnPacket { TeamColor = _myColor };
+                EndTurn();
+
+                var packet = new EndTurnPacket
+                {
+                    TeamColor = _myColor
+                };
 
                 SocketClient.Instance.SendDataPacket(packet);
             }
