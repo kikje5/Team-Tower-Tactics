@@ -88,12 +88,7 @@ public class GameState : GameObjectList
         EndTurnButton = new Button(new Vector2(GameEnvironment.Screen.X / 4 - 50, GameEnvironment.Screen.Y / 2), 1f, "MenuButton");
         EndTurnButton.Text = "End turn";
         EndTurnButton.Clicked += (sender) =>
-        {
-            if (turnState == TurnStates.MyTurn)
-            {
-                EndTurn();
-            }
-        };
+
         Add(EndTurnButton);
 
         BoardState startingBoardState = new BoardState();
