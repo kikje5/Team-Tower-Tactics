@@ -31,9 +31,9 @@ public class DatabaseAPI
 		onUserLoggedInActions = new Dictionary<string, Action<LoginToUser>>();
 		onUserDeletedActions = new Dictionary<string, Action<DeleteUser>>();
 		onUserSaltReceivedActions = new Dictionary<string, Action<GetUserSalt>>();
-		onAddUserLoss = new Dictionary<string, Action<AddLoss>>();
-		onAddUserWin = new Dictionary<string, Action<AddWin>>();
-		onAddUserMatchesPlayed = new Dictionary<string, Action<AddMatchesPlayed>>();
+		onAddUserLossActions = new Dictionary<string, Action<AddLoss>>();
+		onAddUserWinActions = new Dictionary<string, Action<AddWin>>();
+		onAddUserMatchesPlayedActions = new Dictionary<string, Action<AddMatchesPlayed>>();
 
 		socketClient.SubscribeToDataPacket<CreateUser>(OnCreateUserReceived);
 		socketClient.SubscribeToDataPacket<LoginToUser>(OnLoginToUserReceived);
@@ -48,9 +48,9 @@ public class DatabaseAPI
 	private Dictionary<string, Action<LoginToUser>> onUserLoggedInActions;
 	private Dictionary<string, Action<DeleteUser>> onUserDeletedActions;
 	private Dictionary<string, Action<GetUserSalt>> onUserSaltReceivedActions;
-	private Dictionary<string, Action<AddLoss>> onAddUserLoss;
-	private Dictionary<string, Action<AddWin>> onAddUserWin;
-	private Dictionary<string, Action<AddMatchesPlayed>> onAddUserMatchesPlayed;
+	private Dictionary<string, Action<AddLoss>> onAddUserLossActions;
+	private Dictionary<string, Action<AddWin>> onAddUserWinActions;
+	private Dictionary<string, Action<AddMatchesPlayed>> onAddUserMatchesPlayedActions;
 
 	private void OnCreateUserReceived(CreateUser createUser)
 	{
@@ -210,10 +210,10 @@ public class DatabaseAPI
 
 	private void OnAddUserWin(AddWin addWin)
 	{
-		if (onAddUserWin.ContainsKey(addWin.Name))
+		if (onAddUserWinActions.ContainsKey(addWin.Name))
 		{
-			onAddUserWin[addWin.Name].Invoke(addWin);
-			onAddUserWin.Remove(addWin.Name);
+			onAddUserWinActions[addWin.Name].Invoke(addWin);
+			onAddUserWinActions.Remove(addWin.Name);
 		}
 		else
 		{
@@ -224,10 +224,10 @@ public class DatabaseAPI
 
 	private void OnAddUserLoss(AddLoss addLoss)
 	{
-		if (onAddUserLoss.ContainsKey(addLoss.Name))
+		if (onAddUserLossActions.ContainsKey(addLoss.Name))
 		{
-			onAddUserLoss[addLoss.Name].Invoke(addLoss);
-			onAddUserLoss.Remove(addLoss.Name);
+			onAddUserLossActions[addLoss.Name].Invoke(addLoss);
+			onAddUserLossActions.Remove(addLoss.Name);
 		}
 		else
 		{
@@ -238,15 +238,63 @@ public class DatabaseAPI
 
 	private void OnAddUserMatchesPlayed(AddMatchesPlayed addMatchesPlayed)
 	{
-		if (onAddUserMatchesPlayed.ContainsKey(addMatchesPlayed.Name))
+		if (onAddUserMatchesPlayedActions.ContainsKey(addMatchesPlayed.Name))
 		{
-			onAddUserMatchesPlayed[addMatchesPlayed.Name].Invoke(addMatchesPlayed);
-			onAddUserMatchesPlayed.Remove(addMatchesPlayed.Name);
+			onAddUserMatchesPlayedActions[addMatchesPlayed.Name].Invoke(addMatchesPlayed);
+			onAddUserMatchesPlayedActions.Remove(addMatchesPlayed.Name);
 		}
 		else
 		{
 			Console.WriteLine("No action found for user matchAdd with name: " + addMatchesPlayed.Name);
 		}
 		Console.WriteLine("Get user matchcount response received: " + addMatchesPlayed.MatchesPlayedCount);
+	}
+
+	public void AddWin(string name, int winAmount, Action<AddWin> onAddUserWin)
+	{
+		Console.WriteLine("Adding a win to user with the name: " + name);
+		GetUserSalt(name, (GetUserSalt getUserSalt) =>
+		{
+			//vars
+			AddWin addWin = new AddWin
+			{
+				Name = name,
+				WinCount = winAmount
+			};
+			onAddUserWinActions.Add(name, onAddUserWin);
+			socketClient.SendDataPacket(addWin);
+		});
+	}
+
+	public void AddLoss(string name, int lossAmount, Action<AddLoss> onAddUserLoss)
+	{
+		Console.WriteLine("Adding a loss to user with the name: " + name);
+		GetUserSalt(name, (GetUserSalt getUserSalt) =>
+		{
+			//vars
+			AddLoss addLoss = new AddLoss
+			{
+				Name = name,
+				LossCount = lossAmount
+			};
+			onAddUserLossActions.Add(name, onAddUserLoss);
+			socketClient.SendDataPacket(addLoss);
+		});
+	}
+
+	public void AddMatchesPlayed(string name, int matchesPlayedAmount, Action<AddMatchesPlayed> onAddMatchesPlayed)
+	{
+		Console.WriteLine("Adding a match to user with the name: " + name);
+		GetUserSalt(name, (GetUserSalt getUserSalt) =>
+		{
+			//vars
+			AddMatchesPlayed addMatchesPlayed = new AddMatchesPlayed
+			{
+				Name = name,
+				MatchesPlayedCount = matchesPlayedAmount
+			};
+			onAddUserMatchesPlayedActions.Add(name, onAddMatchesPlayed);
+			socketClient.SendDataPacket(addMatchesPlayed);
+		});
 	}
 }
