@@ -216,7 +216,7 @@ class DatabaseMessageHandler extends MessageHandler {
 	}
 
 	#handleIncomingAddUserMatchesPlayedMessages(socket) {
-		"Add Matches Played";
+		"Add Matches Played"; //I want to get the current matches played, add a number to it and insert into database
 	}
 
 	#handleIncomingGetUserMatchesPlayedMessages(socket, username) {
