@@ -98,20 +98,20 @@ public class GameState : GameObjectList
         int UnitAmount = 3;
         Unit[] myUnits = new Unit[UnitAmount];
         myUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(4, 4)); //testing for knight guy :D
-        myUnits[1] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
-        myUnits[2] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
+        //myUnits[1] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
+        //myUnits[2] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
 
         Unit[] opponentUnits = new Unit[UnitAmount];
         opponentUnits[0] = new Unit(unitManager.KnightGuy, new Vector2Int(5, 5));
-        opponentUnits[1] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
-        opponentUnits[2] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
+        //opponentUnits[1] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
+        //opponentUnits[2] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
 
         allUnits[0] = myUnits[0];
-        allUnits[1] = myUnits[1];
-        allUnits[2] = myUnits[2];
-        allUnits[3] = opponentUnits[0];
-        allUnits[4] = opponentUnits[1];
-        allUnits[5] = opponentUnits[2];
+        //allUnits[1] = myUnits[1];
+        //allUnits[2] = myUnits[2];
+        allUnits[1] = opponentUnits[0];
+        //allUnits[4] = opponentUnits[1];
+        //allUnits[5] = opponentUnits[2];
 
         Tower myTower = new Tower(new Vector2Int(1, 1), 15, 0, "Images/Towers/BlueTower");
         Tower opponentTower = new Tower(new Vector2Int(2, 2), 15, 0, "Images/Towers/RedTower");
@@ -468,6 +468,10 @@ public class GameState : GameObjectList
 
     public bool CheckWinConditions(Unit[] allUnits, Tower opponentTower, Tower myTower, TeamColor playerTeam)
         {
+              if (allUnits == null) throw new ArgumentNullException(nameof(allUnits));
+    if (opponentTower == null) throw new ArgumentNullException(nameof(opponentTower));
+    if (myTower == null) throw new ArgumentNullException(nameof(myTower));
+
         // Red losses.
         if (opponentTower.TowerCurrentHP <= 0)
         {
@@ -507,14 +511,14 @@ public class GameState : GameObjectList
                 continue;
 
             if (unit.TeamColor == TeamColor.Red && unit.IsAlive)
-            {
-                redHasUnits = true;
-            }
+                {
+                    redHasUnits = true;
+                }
 
-            else if (unit.TeamColor == TeamColor.Blue && unit.IsAlive)
-            {
-                blueHasUnits = true;
-            }
+                else if (unit.TeamColor == TeamColor.Blue && unit.IsAlive)
+                {
+                    blueHasUnits = true;
+                }
         }
 
         if (!redHasUnits)
