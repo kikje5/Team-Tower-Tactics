@@ -697,10 +697,12 @@ public class GameState : GameObjectList
             return true;
         }
 
-        if (!redHasUnits && !blueHasUnits)
-        {
-            GameEnvironment.GameStateManager.SwitchTo(GameStateManager.DRAW_SCREEN);
-        }
+        // bool lastActionWasKamikaze = false;
+
+        // if (lastActionWasKamikaze && !redHasUnits && !blueHasUnits)
+        // {
+        //     GameEnvironment.GameStateManager.SwitchTo(GameStateManager.DRAW_SCREEN);
+        // }
         return false;
     }
 }
