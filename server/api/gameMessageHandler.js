@@ -87,7 +87,6 @@ class GameMessageHandler extends MessageHandler {
   }
 
 
-
 }
 
 module.exports = GameMessageHandler;
