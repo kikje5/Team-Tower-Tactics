@@ -4,9 +4,9 @@ using Blok3Game.Units;
 public class EndTurnPacket : DataPacket
 {
     public TeamColor TeamColor;
-
-    public EndTurnPacket() : base()
+    public EndTurnPacket()
     {
         EventName = "EndTurn";
     }
 }
+

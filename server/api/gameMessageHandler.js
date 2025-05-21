@@ -78,17 +78,14 @@ class GameMessageHandler extends MessageHandler {
     });
   }
   #handleIncomingEndTurnMessages(socket) {
-    socket.on('EndTurn', async (data) => {
-      const roomDbId = this._rooms[socket.roomId].dbid;
+    socket.on('EndTurn', (data) => {
+      console.log('EndTurn received from:', data.TeamColor);
 
-      await this._databaseConnector.executePreparedQuery(
-        `INSERT INTO EndTurn (game, color) VALUES (?, ?)`,
-        [roomDbId, data.TeamColor]
-      );
 
       this._io.to(socket.roomId).emit('EndTurn', data);
     });
   }
+
 
 
 }
