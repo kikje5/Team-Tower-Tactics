@@ -521,7 +521,7 @@ public class GameState : GameObjectList
         turnState = TurnStates.MyTurn;
         EndTurn();
 
-        Console.WriteLine($"Opponent ended their turn. It's now {endTurnData.TeamColor}'s turn.");
+        //Console.WriteLine($"Opponent ended their turn. It's now {endTurnData.TeamColor}'s turn.");
     }
     public void PreformAttack(Vector2Int TargetPosition, AttackPacket attackData)
     {
