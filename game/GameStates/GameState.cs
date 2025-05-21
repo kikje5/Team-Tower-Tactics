@@ -619,8 +619,12 @@ public class GameState : GameObjectList
         //EndTurn();
     }
 
+    private bool checkWin(Unit[] allUnits, Tower opponentTower, Tower myTower, TeamColor playerTeam)
+    {
+        
+    }
     public bool CheckWinConditions(Unit[] allUnits, Tower opponentTower, Tower myTower, TeamColor playerTeam)
-        {
+    {
 
         // Red losses.
         if (opponentTower.TowerCurrentHP <= 0)
@@ -649,7 +653,7 @@ public class GameState : GameObjectList
                 GameEnvironment.GameStateManager.SwitchTo(GameStateManager.WIN_SCREEN);
             }
             return true;
-    }
+        }
 
         bool redHasUnits = false;
         bool blueHasUnits = false;
@@ -661,16 +665,16 @@ public class GameState : GameObjectList
                 continue;
 
             if (unit.TeamColor == TeamColor.Red && unit.IsAlive)
-                {
-                    redHasUnits = true;
-                }
+            {
+                redHasUnits = true;
+            }
 
-                else if (unit.TeamColor == TeamColor.Blue && unit.IsAlive)
-                {
-                    blueHasUnits = true;
-                }
+            else if (unit.TeamColor == TeamColor.Blue && unit.IsAlive)
+            {
+                blueHasUnits = true;
+            }
         }
-            // when red has no units left, show gameover.
+        // when red has no units left, show gameover.
         if (!redHasUnits)
         {
             if (playerTeam == TeamColor.Red)
@@ -681,9 +685,9 @@ public class GameState : GameObjectList
             {
                 GameEnvironment.GameStateManager.SwitchTo(GameStateManager.WIN_SCREEN);
             }
-                return true;
+            return true;
         }
-            // when blue has no units left, show gameover.
+        // when blue has no units left, show gameover.
         if (!blueHasUnits)
         {
             if (playerTeam == TeamColor.Blue)
@@ -695,7 +699,7 @@ public class GameState : GameObjectList
                 GameEnvironment.GameStateManager.SwitchTo(GameStateManager.WIN_SCREEN);
 
             }
-                return true;
+            return true;
         }
         return false;
     }
