@@ -618,11 +618,6 @@ public class GameState : GameObjectList
     {
         //EndTurn();
     }
-
-    private bool checkWin(Unit[] allUnits, Tower opponentTower, Tower myTower, TeamColor playerTeam)
-    {
-        
-    }
     public bool CheckWinConditions(Unit[] allUnits, Tower opponentTower, Tower myTower, TeamColor playerTeam)
     {
 
@@ -700,6 +695,11 @@ public class GameState : GameObjectList
 
             }
             return true;
+        }
+
+        if (!redHasUnits && !blueHasUnits)
+        {
+            GameEnvironment.GameStateManager.SwitchTo(GameStateManager.DRAW_SCREEN);
         }
         return false;
     }
