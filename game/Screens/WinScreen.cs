@@ -9,14 +9,12 @@ namespace Blok3Game.GameStates
 {
     public class WinScreen : GameState
     {
-        public List<UnitType> UnitsList = new List<UnitType>();
         private Button _rematchButton;
         private Button _goToTitleScreen;
         private SpriteGameObject _customBackground;
 
         public WinScreen() : base()
         {
-
             // Add background images
             _customBackground = new SpriteGameObject("Images/UI/WinScreen", 0, "Background");
             _customBackground.Scale = 0.4f;

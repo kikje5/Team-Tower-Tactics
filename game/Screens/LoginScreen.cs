@@ -29,7 +29,6 @@ namespace Blok3Game.GameStates
         {
             // constructor
 
-
             _background = new SpriteGameObject("Images/UI/LoginScreenTitle");
             _background.Scale = _scale;
             _background.Position = new Vector2(100, 0);
