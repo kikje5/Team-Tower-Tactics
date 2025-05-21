@@ -62,6 +62,7 @@ public class GameState : GameObjectList
     {
         SocketClient.Instance.SubscribeToDataPacket<MovementData>(HandleMovementData);
         SocketClient.Instance.SubscribeToDataPacket<AttackPacket>(HandleAttackData);
+        SocketClient.Instance.SubscribeToDataPacket<EndTurnPacket>(HandleEndTurnData);
 
         MoveButton = new Button(new Vector2(GameEnvironment.Screen.X / 4 - 50, GameEnvironment.Screen.Y / 2 - 100), 1f, "MenuButton");
         MoveButton.Text = "Move_Selected_Unit";
@@ -91,16 +92,13 @@ public class GameState : GameObjectList
         {
             if (turnState == TurnStates.MyTurn)
             {
-                EndTurn();
-
-                var packet = new EndTurnPacket
-                {
-                    TeamColor = _myColor
-                };
+                //EndTurn();
+                var packet = new EndTurnPacket { TeamColor = _myColor };
 
                 SocketClient.Instance.SendDataPacket(packet);
             }
         };
+
         Add(EndTurnButton);
 
         BoardState startingBoardState = new BoardState();
@@ -477,6 +475,7 @@ public class GameState : GameObjectList
         NextTurn();
     }
 
+
     public void NextTurn()
     //If the currentTurnInCycle equals 6, it means all units(0 to 5) took their turn
     //This functions sets the currentTurnInCycle back to 0 when this happens to start a new cycle
@@ -511,6 +510,14 @@ public class GameState : GameObjectList
         Vector2Int TargetPosition = new Vector2Int(attackData.X, attackData.Y);
         PreformAttack(TargetPosition, attackData);
         EndAttackAction();
+    }
+
+    public void HandleEndTurnData(EndTurnPacket endTurnData)
+    {
+        turnState = TurnStates.MyTurn;
+        EndTurn();
+
+        //Console.WriteLine($"Opponent ended their turn. It's now {endTurnData.TeamColor}'s turn.");
     }
     public void PreformAttack(Vector2Int TargetPosition, AttackPacket attackData)
     {
