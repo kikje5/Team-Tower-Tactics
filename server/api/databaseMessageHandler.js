@@ -9,6 +9,12 @@ class DatabaseMessageHandler extends MessageHandler {
 		this.#handleIncomingDeleteUserMessages(socket);
 		this.#handleIncomingLoginToUserMessages(socket);
 		this.#handleIncomingGetUserSaltMessages(socket);
+		this.#handleIncomingAddUserLoseMessages(socket);
+		this.#handleIncomingGetUserLoseMessages(socket);
+		this.#handleIncomingAddUserWinMessages(socket);
+		this.#handleIncomingGetUserWinMessages(socket);
+		this.#handleIncomingAddUserMatchesPlayedMessages(socket);
+		this.#handleIncomingGetUserMatchesPlayedMessages(socket);
 	}
 
 	#handleIncomingCreateUserMessages(socket) {
@@ -173,6 +179,57 @@ class DatabaseMessageHandler extends MessageHandler {
 			console.log("got salt for user: " + username + ": " + salt);
 			socket.emit("get user salt", {name: username, salt: salt});
 		});
+	}
+
+	#handleIncomingAddUserLoseMessages(socket) {
+		"Add Loss";
+	}
+
+	#handleIncomingGetUserLoseMessages(socket, username) {
+		socket.on("get user losses", async (data) => { //placeholder eventname
+			console.log("getting Loses for user: " + username)
+
+			var result = await this._databaseConnector.executePreparedQuery(
+			"SELECT * FROM `users` WHERE `name` = ? AND `loses` = ?", //loses is placeholder, idk the name in table
+			[username, loses]
+		);
+		socket.emit("get user losses", {name: username, loses: loses}); //loses is placeholder idk if we need the emit
+		return loses;
+	})
+	}
+
+	#handleIncomingAddUserWinMessages(socket) {
+		"Add win";
+	}
+
+	#handleIncomingGetUserWinMessages(socket, username) {
+		socket.on("get user wins", async (data) => { //placeholder eventname
+			console.log("getting Wins for user: " + username)
+
+			var result = await this._databaseConnector.executePreparedQuery(
+			"SELECT * FROM `users` WHERE `name` = ? AND `wins` = ?", //wins is placeholder, idk the name in table
+			[username, wins]
+		);
+		socket.emit("get user wins", {name: username, wins: wins}); //wins is placeholder idk if we need the emit
+		return wins;
+	})
+	}
+
+	#handleIncomingAddUserMatchesPlayedMessages(socket) {
+		"Add Matches Played";
+	}
+
+	#handleIncomingGetUserMatchesPlayedMessages(socket, username) {
+		socket.on("get user matches played", async (data) => { //placeholder eventname
+			console.log("getting matches played for user: " + username)
+
+			var result = await this._databaseConnector.executePreparedQuery(
+			"SELECT * FROM `users` WHERE `name` = ? AND `matches played` = ?", //matches played is placeholder, idk the name in table
+			[username, matchesPlayed]
+		);
+		socket.emit("get user matches played", {name: username, matchesPlayed: matchesPlayed}); //matchesPlayed is placeholder idk if we need the emit
+		return matchesPlayed;
+	})
 	}
 }
 
