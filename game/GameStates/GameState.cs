@@ -636,7 +636,7 @@ public class GameState : GameObjectList
             }
             return true;
         }
-
+        // blue losses.
         if (myTower.TowerCurrentHP <= 0)
         {
             if (playerTeam == TeamColor.Blue)
@@ -657,7 +657,7 @@ public class GameState : GameObjectList
 
         foreach (var unit in allUnits)
         {
-            if (unit == null)
+            if (unit == null) // if index for unit is null than continue.
                 continue;
 
             if (unit.TeamColor == TeamColor.Red && unit.IsAlive)
@@ -670,7 +670,7 @@ public class GameState : GameObjectList
                     blueHasUnits = true;
                 }
         }
-
+            // when red has no units left, show gameover.
         if (!redHasUnits)
         {
             if (playerTeam == TeamColor.Red)
@@ -683,7 +683,7 @@ public class GameState : GameObjectList
             }
                 return true;
         }
-
+            // when blue has no units left, show gameover.
         if (!blueHasUnits)
         {
             if (playerTeam == TeamColor.Blue)

@@ -23,7 +23,7 @@ namespace Blok3Game.GameStates
             // Add rematch button, when clicked -> join room
             _rematchButton = new Button(new Vector2(420 , 320), 0.6f, "MenuButton");
             _rematchButton.Text = "Rematch";
-            _rematchButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.LOBBY_JOIN_OR_CREATE_STATE);
+            _rematchButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GAME_STATE); // Or should this switch to unitselectionScreen, so both players can switch their strategy + teamcombination?
             Add(_rematchButton);
 
             // Add gototitlescreen Button, when clicked --> goes to titlescreen
