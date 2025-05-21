@@ -468,9 +468,6 @@ public class GameState : GameObjectList
 
     public bool CheckWinConditions(Unit[] allUnits, Tower opponentTower, Tower myTower, TeamColor playerTeam)
         {
-              if (allUnits == null) throw new ArgumentNullException(nameof(allUnits));
-    if (opponentTower == null) throw new ArgumentNullException(nameof(opponentTower));
-    if (myTower == null) throw new ArgumentNullException(nameof(myTower));
 
         // Red losses.
         if (opponentTower.TowerCurrentHP <= 0)
