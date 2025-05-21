@@ -182,7 +182,16 @@ class DatabaseMessageHandler extends MessageHandler {
 	}
 
 	#handleIncomingAddUserLoseMessages(socket) {
-		"Add Loss";
+		socket.on("Add Loss", async (data) => {
+			var username = data.name;
+			var loses = data.LossCount;
+			console.log("Adding Loss number to: " + username);
+
+			var result = await this._databaseConnector.executePreparedQuery(
+				"INSERT INTO `users`(`loses`) VALUES(?) FROM `users` WHERE `name` = ?", //loses is placeholder idk the table name or if i did sql right
+				[loses, username]
+			);
+		})
 	}
 
 	#handleIncomingGetUserLoseMessages(socket, username) {
