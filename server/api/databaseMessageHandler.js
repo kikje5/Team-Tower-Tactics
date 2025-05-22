@@ -203,6 +203,7 @@ class DatabaseMessageHandler extends MessageHandler {
 			"SELECT `loses` FROM `users` WHERE `name` = ?", //loses is placeholder, idk the name in table
 			[username]
 		);
+		var loses = result.rows[0].loses;
 		socket.emit("Get Loss", {name: username, loses: loses}); //loses is placeholder idk if we need the emit
 		return loses;
 	})
@@ -230,6 +231,7 @@ class DatabaseMessageHandler extends MessageHandler {
 			"SELECT `wins` FROM `users` WHERE `name` = ?", //wins is placeholder, idk the name in table
 			[username]
 		);
+		var wins = result.rows[0].wins;
 		socket.emit("Get Win", {name: username, wins: wins}); //wins is placeholder idk if we need the emit
 		return wins;
 	})
@@ -257,7 +259,8 @@ class DatabaseMessageHandler extends MessageHandler {
 			"SELECT `matchesPlayed` FROM `users` WHERE `name` = ?", //matchesPlayed is placeholder, idk the name in table
 			[username]
 		);
-		socket.emit("Get matchesPlayed", {name: username, matchesPlayed: matchesPlayed}); //matchesPlayed is placeholder idk if we need the emit
+		var matchesPlayed = result.rows[0].matchesPlayed;
+		socket.emit("Get Matches Played", {name: username, matchesPlayed: matchesPlayed}); //matchesPlayed is placeholder idk if we need the emit
 		return matchesPlayed;
 	})
 	}
