@@ -256,7 +256,7 @@ public class DatabaseAPI
 		GetUserSalt(name, (GetUserSalt getUserSalt) =>
 		{
 			//vars
-			AddWin addWin = new AddWin
+			AddWin addWin = new AddWin //
 			{
 				Name = name,
 				WinCount = winAmount
@@ -266,10 +266,10 @@ public class DatabaseAPI
 		});
 	}
 
-	public void AddLoss(string name, int lossAmount, Action<AddLoss> onAddUserLoss)
-	{
+	public void AddLoss(string name, int lossAmount, Action<AddLoss> onAddUserLoss) //instead of int in constructor, have the function itself collect the win number, add 1 to it and put that in the datapacket
+	{ //Or just have a getloss function take place before it and put the return value + 1 in constructor
 		Console.WriteLine("Adding a loss to user with the name: " + name);
-		GetUserSalt(name, (GetUserSalt getUserSalt) =>
+		GetUserSalt(name, (GetUserSalt getUserSalt) => //this but with the getloss?
 		{
 			//vars
 			AddLoss addLoss = new AddLoss
