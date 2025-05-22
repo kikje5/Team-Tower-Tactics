@@ -51,6 +51,7 @@ public class DatabaseAPI
 	private Dictionary<string, Action<AddLoss>> onAddUserLossActions;
 	private Dictionary<string, Action<AddWin>> onAddUserWinActions;
 	private Dictionary<string, Action<AddMatchesPlayed>> onAddUserMatchesPlayedActions;
+	private Dictionary<string, Action<AddLoss>> onAddUserGetLossesActions;
 
 	private void OnCreateUserReceived(CreateUser createUser)
 	{
@@ -266,16 +267,16 @@ public class DatabaseAPI
 		});
 	}
 
-	public void AddLoss(string name, int lossAmount, Action<AddLoss> onAddUserLoss) //instead of int in constructor, have the function itself collect the win number, add 1 to it and put that in the datapacket
+	public void AddLoss(string name, Action<AddLoss> onAddUserLoss) //instead of int in constructor, have the function itself collect the win number, add 1 to it and put that in the datapacket
 	{ //Or just have a getloss function take place before it and put the return value + 1 in constructor
 		Console.WriteLine("Adding a loss to user with the name: " + name);
-		GetUserSalt(name, (GetUserSalt getUserSalt) => //this but with the getloss?
+		GetUserLosses(name, (AddLoss lossPacket) => //this but with the getloss?
 		{
 			//vars
 			AddLoss addLoss = new AddLoss
 			{
 				Name = name,
-				LossCount = lossAmount
+				LossCount = lossPacket.LossCount + 1
 			};
 			onAddUserLossActions.Add(name, onAddUserLoss);
 			socketClient.SendDataPacket(addLoss);
@@ -296,5 +297,29 @@ public class DatabaseAPI
 			onAddUserMatchesPlayedActions.Add(name, onAddMatchesPlayed);
 			socketClient.SendDataPacket(addMatchesPlayed);
 		});
+	}
+
+	public void GetUserLosses(string name, Action<AddLoss> onAddUserLoss)
+	{
+		AddLoss getLossCount = new AddLoss
+		{
+			Name = name,
+		};
+		onAddUserGetLossesActions.Add(name, onAddUserLoss);
+		socketClient.SendDataPacket(getLossCount);
+	}
+
+	private void OnGetUserLoss(AddLoss addLoss)
+	{
+		if (onAddUserLossActions.ContainsKey(addLoss.Name))
+		{
+			onAddUserLossActions[addLoss.Name].Invoke(addLoss);
+			onAddUserLossActions.Remove(addLoss.Name);
+		}
+		else
+		{
+			Console.WriteLine("No action found for user lossAdd with name: " + addLoss.Name);
+		}
+		Console.WriteLine("Get user Loss response received: " + addLoss.LossCount);
 	}
 }
