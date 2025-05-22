@@ -32,6 +32,7 @@ public class DatabaseAPI
 		onUserDeletedActions = new Dictionary<string, Action<DeleteUser>>();
 		onUserSaltReceivedActions = new Dictionary<string, Action<GetUserSalt>>();
 		onAddUserLossActions = new Dictionary<string, Action<AddLoss>>();
+		onAddUserGetLossesActions = new Dictionary<string, Action<AddLoss>>();
 		onAddUserWinActions = new Dictionary<string, Action<AddWin>>();
 		onAddUserMatchesPlayedActions = new Dictionary<string, Action<AddMatchesPlayed>>();
 
@@ -40,6 +41,7 @@ public class DatabaseAPI
 		socketClient.SubscribeToDataPacket<DeleteUser>(OnDeleteUserReceived);
 		socketClient.SubscribeToDataPacket<GetUserSalt>(OnGetUserSaltReceived);
 		socketClient.SubscribeToDataPacket<AddLoss>(OnAddUserLoss);
+		socketClient.SubscribeToDataPacket<AddLoss>(OnGetUserLoss);
 		socketClient.SubscribeToDataPacket<AddWin>(OnAddUserWin);
 		socketClient.SubscribeToDataPacket<AddMatchesPlayed>(OnAddUserMatchesPlayed);
 	}
