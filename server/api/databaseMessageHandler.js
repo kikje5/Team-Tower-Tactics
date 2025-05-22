@@ -230,14 +230,14 @@ class DatabaseMessageHandler extends MessageHandler {
 	}
 
 	#handleIncomingGetUserMatchesPlayedMessages(socket, username) {
-		socket.on("get user matches played", async (data) => { //placeholder eventname
+		socket.on("Get Matches Played", async (data) => {
 			console.log("getting matches played for user: " + username)
 
 			var result = await this._databaseConnector.executePreparedQuery(
 			"SELECT * FROM `users` WHERE `name` = ? AND `matches played` = ?", //matches played is placeholder, idk the name in table
 			[username, matchesPlayed]
 		);
-		socket.emit("get user matches played", {name: username, matchesPlayed: matchesPlayed}); //matchesPlayed is placeholder idk if we need the emit
+		socket.emit("Get Matches Played", {name: username, matchesPlayed: matchesPlayed});
 		return matchesPlayed;
 	})
 	}
