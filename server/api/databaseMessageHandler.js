@@ -194,8 +194,9 @@ class DatabaseMessageHandler extends MessageHandler {
 		})
 	}
 
-	#handleIncomingGetUserLoseMessages(socket, username) {
+	#handleIncomingGetUserLoseMessages(socket) {
 		socket.on("get user losses", async (data) => { //placeholder eventname
+			var username = data.name;
 			console.log("getting Loses for user: " + username)
 
 			var result = await this._databaseConnector.executePreparedQuery(
