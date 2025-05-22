@@ -6,7 +6,7 @@ namespace Blok3Game.Engine.JSON
 
 		public int WinCount { get; set; }
 
-        public bool AddedWin { get; set; }
+        public bool GotWin { get; set; }
 
 		public GetWin() : base()
         {
