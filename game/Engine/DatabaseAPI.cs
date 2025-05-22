@@ -44,7 +44,7 @@ public class DatabaseAPI
 		socketClient.SubscribeToDataPacket<AddLoss>(OnAddUserLoss);
 		socketClient.SubscribeToDataPacket<GetLoss>(OnGetUserLoss);
 		socketClient.SubscribeToDataPacket<AddWin>(OnAddUserWin);
-		socketClient.SubscribeToDataPacket<GetWin>(onGetUserWin);
+		socketClient.SubscribeToDataPacket<GetWin>(OnGetUserWin);
 		socketClient.SubscribeToDataPacket<AddMatchesPlayed>(OnAddUserMatchesPlayed);
 	}
 
@@ -338,7 +338,7 @@ public class DatabaseAPI
 		socketClient.SendDataPacket(getWinCount);
 	}
 
-	private void onGetUserWin(GetWin getWin)
+	private void OnGetUserWin(GetWin getWin)
 	{
 		if (onAddUserGetWinsActions.ContainsKey(getWin.Name))
 		{
