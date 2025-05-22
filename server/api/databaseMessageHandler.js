@@ -149,7 +149,7 @@ class DatabaseMessageHandler extends MessageHandler {
 
 	async #tryLoginToUser(username, passwordDigest) {
 		//this is not in a try catch block because when the query goes wrong it will just return 0 rows, it is a SELECT query
-		var result = await this._databaseConnector.executePreparedQuery(
+		var result = await this._databaseConnector.executePreparedQuery( //
 			"SELECT * FROM `users` WHERE `name` = ? AND `password` = ?",
 			[username, passwordDigest]
 		);
@@ -188,7 +188,7 @@ class DatabaseMessageHandler extends MessageHandler {
 			console.log("Adding Loss number to: " + username);
 
 			var result = await this._databaseConnector.executePreparedQuery(
-				"INSERT INTO `users`(`loses`) VALUES(?) FROM `users` WHERE `name` = ?", //loses is placeholder idk the table name or if i did sql right
+				"UPDATE `users` SET `loses` = ? WHERE `name` = ?", //loses is placeholder idk the table name or if i did sql right
 				[loses, username]
 			);
 		})
