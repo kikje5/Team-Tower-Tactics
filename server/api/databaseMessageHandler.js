@@ -195,7 +195,7 @@ class DatabaseMessageHandler extends MessageHandler {
 	}
 
 	#handleIncomingGetUserLoseMessages(socket) {
-		socket.on("get loss", async (data) => { //placeholder eventname
+		socket.on("Get Loss", async (data) => {
 			var username = data.name;
 			console.log("getting Loses for user: " + username)
 
@@ -203,7 +203,7 @@ class DatabaseMessageHandler extends MessageHandler {
 			"SELECT * FROM `users` WHERE `name` = ? AND `loses` = ?", //loses is placeholder, idk the name in table
 			[username, loses]
 		);
-		socket.emit("get loss", {name: username, loses: loses}); //loses is placeholder idk if we need the emit
+		socket.emit("Get Loss", {name: username, loses: loses}); //loses is placeholder idk if we need the emit
 		return loses;
 	})
 	}
