@@ -10,7 +10,7 @@ namespace Blok3Game.Engine.JSON
 
 		public AddWin() : base()
         {
-            EventName = "Add win";
+            EventName = "Add Win";
         }
 	}
 }

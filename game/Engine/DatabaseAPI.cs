@@ -34,6 +34,7 @@ public class DatabaseAPI
 		onAddUserLossActions = new Dictionary<string, Action<AddLoss>>();
 		onAddUserGetLossesActions = new Dictionary<string, Action<GetLoss>>();
 		onAddUserWinActions = new Dictionary<string, Action<AddWin>>();
+		onAddUserGetWinsActions = new Dictionary<string, Action<GetWin>>();
 		onAddUserMatchesPlayedActions = new Dictionary<string, Action<AddMatchesPlayed>>();
 
 		socketClient.SubscribeToDataPacket<CreateUser>(OnCreateUserReceived);
@@ -43,6 +44,7 @@ public class DatabaseAPI
 		socketClient.SubscribeToDataPacket<AddLoss>(OnAddUserLoss);
 		socketClient.SubscribeToDataPacket<GetLoss>(OnGetUserLoss);
 		socketClient.SubscribeToDataPacket<AddWin>(OnAddUserWin);
+		socketClient.SubscribeToDataPacket<GetWin>(onGetUserWin);
 		socketClient.SubscribeToDataPacket<AddMatchesPlayed>(OnAddUserMatchesPlayed);
 	}
 
@@ -54,6 +56,7 @@ public class DatabaseAPI
 	private Dictionary<string, Action<AddWin>> onAddUserWinActions;
 	private Dictionary<string, Action<AddMatchesPlayed>> onAddUserMatchesPlayedActions;
 	private Dictionary<string, Action<GetLoss>> onAddUserGetLossesActions;
+	private Dictionary<string, Action<GetWin>> onAddUserGetWinsActions;
 
 	private void OnCreateUserReceived(CreateUser createUser)
 	{
@@ -253,16 +256,16 @@ public class DatabaseAPI
 		Console.WriteLine("Get user matchcount response received: " + addMatchesPlayed.MatchesPlayedCount);
 	}
 
-	public void AddWin(string name, int winAmount, Action<AddWin> onAddUserWin)
+	public void AddWin(string name, Action<AddWin> onAddUserWin)
 	{
 		Console.WriteLine("Adding a win to user with the name: " + name);
-		GetUserSalt(name, (GetUserSalt getUserSalt) =>
+		GetUserWins(name, (GetWin winPacket) => //this but with the getloss?
 		{
 			//vars
 			AddWin addWin = new AddWin //
 			{
 				Name = name,
-				WinCount = winAmount
+				WinCount = winPacket.WinCount + 1
 			};
 			onAddUserWinActions.Add(name, onAddUserWin);
 			socketClient.SendDataPacket(addWin);
@@ -323,5 +326,29 @@ public class DatabaseAPI
 			Console.WriteLine("No action found for user lossAdd with name: " + getLoss.Name);
 		}
 		Console.WriteLine("Get user Loss response received: " + getLoss.LossCount);
+	}
+
+	public void GetUserWins(string name, Action<GetWin> onGetUserWin)
+	{
+		GetWin getWinCount = new GetWin
+		{
+			Name = name,
+		};
+		onAddUserGetWinsActions.Add(name, onGetUserWin);
+		socketClient.SendDataPacket(getWinCount);
+	}
+
+	private void onGetUserWin(GetWin getWin)
+	{
+		if (onAddUserGetWinsActions.ContainsKey(getWin.Name))
+		{
+			onAddUserGetWinsActions[getWin.Name].Invoke(getWin);
+			onAddUserGetWinsActions.Remove(getWin.Name);
+		}
+		else
+		{
+			Console.WriteLine("No action found for user lossAdd with name: " + getWin.Name);
+		}
+		Console.WriteLine("Get user Loss response received: " + getWin.WinCount);
 	}
 }
