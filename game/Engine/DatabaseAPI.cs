@@ -32,7 +32,7 @@ public class DatabaseAPI
 		onUserDeletedActions = new Dictionary<string, Action<DeleteUser>>();
 		onUserSaltReceivedActions = new Dictionary<string, Action<GetUserSalt>>();
 		onAddUserLossActions = new Dictionary<string, Action<AddLoss>>();
-		onAddUserGetLossesActions = new Dictionary<string, Action<AddLoss>>();
+		onAddUserGetLossesActions = new Dictionary<string, Action<GetLoss>>();
 		onAddUserWinActions = new Dictionary<string, Action<AddWin>>();
 		onAddUserMatchesPlayedActions = new Dictionary<string, Action<AddMatchesPlayed>>();
 
@@ -41,7 +41,7 @@ public class DatabaseAPI
 		socketClient.SubscribeToDataPacket<DeleteUser>(OnDeleteUserReceived);
 		socketClient.SubscribeToDataPacket<GetUserSalt>(OnGetUserSaltReceived);
 		socketClient.SubscribeToDataPacket<AddLoss>(OnAddUserLoss);
-		socketClient.SubscribeToDataPacket<AddLoss>(OnGetUserLoss);
+		socketClient.SubscribeToDataPacket<GetLoss>(OnGetUserLoss);
 		socketClient.SubscribeToDataPacket<AddWin>(OnAddUserWin);
 		socketClient.SubscribeToDataPacket<AddMatchesPlayed>(OnAddUserMatchesPlayed);
 	}
@@ -53,7 +53,7 @@ public class DatabaseAPI
 	private Dictionary<string, Action<AddLoss>> onAddUserLossActions;
 	private Dictionary<string, Action<AddWin>> onAddUserWinActions;
 	private Dictionary<string, Action<AddMatchesPlayed>> onAddUserMatchesPlayedActions;
-	private Dictionary<string, Action<AddLoss>> onAddUserGetLossesActions;
+	private Dictionary<string, Action<GetLoss>> onAddUserGetLossesActions;
 
 	private void OnCreateUserReceived(CreateUser createUser)
 	{
@@ -272,7 +272,7 @@ public class DatabaseAPI
 	public void AddLoss(string name, Action<AddLoss> onAddUserLoss) //instead of int in constructor, have the function itself collect the win number, add 1 to it and put that in the datapacket
 	{ //Or just have a getloss function take place before it and put the return value + 1 in constructor
 		Console.WriteLine("Adding a loss to user with the name: " + name);
-		GetUserLosses(name, (AddLoss lossPacket) => //this but with the getloss?
+		GetUserLosses(name, (GetLoss lossPacket) => //this but with the getloss?
 		{
 			//vars
 			AddLoss addLoss = new AddLoss
@@ -301,27 +301,27 @@ public class DatabaseAPI
 		});
 	}
 
-	public void GetUserLosses(string name, Action<AddLoss> onAddUserLoss)
+	public void GetUserLosses(string name, Action<GetLoss> onGetUserLoss)
 	{
-		AddLoss getLossCount = new AddLoss
+		GetLoss getLossCount = new GetLoss
 		{
 			Name = name,
 		};
-		onAddUserGetLossesActions.Add(name, onAddUserLoss);
+		onAddUserGetLossesActions.Add(name, onGetUserLoss);
 		socketClient.SendDataPacket(getLossCount);
 	}
 
-	private void OnGetUserLoss(AddLoss addLoss)
+	private void OnGetUserLoss(GetLoss getLoss)
 	{
-		if (onAddUserLossActions.ContainsKey(addLoss.Name))
+		if (onAddUserGetLossesActions.ContainsKey(getLoss.Name))
 		{
-			onAddUserLossActions[addLoss.Name].Invoke(addLoss);
-			onAddUserLossActions.Remove(addLoss.Name);
+			onAddUserGetLossesActions[getLoss.Name].Invoke(getLoss);
+			onAddUserGetLossesActions.Remove(getLoss.Name);
 		}
 		else
 		{
-			Console.WriteLine("No action found for user lossAdd with name: " + addLoss.Name);
+			Console.WriteLine("No action found for user lossAdd with name: " + getLoss.Name);
 		}
-		Console.WriteLine("Get user Loss response received: " + addLoss.LossCount);
+		Console.WriteLine("Get user Loss response received: " + getLoss.LossCount);
 	}
 }
