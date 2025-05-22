@@ -696,13 +696,14 @@ public class GameState : GameObjectList
             }
             return true;
         }
+        // checks for both teams if kamikaze is lastunit -->
+        // if true and last unit of both teams kills eachother, than show draw
+        bool lastActionWasKamikaze = false;
 
-        // bool lastActionWasKamikaze = false;
-
-        // if (lastActionWasKamikaze && !redHasUnits && !blueHasUnits)
-        // {
-        //     GameEnvironment.GameStateManager.SwitchTo(GameStateManager.DRAW_SCREEN);
-        // }
+        if (lastActionWasKamikaze && !redHasUnits && !blueHasUnits)
+        {
+            GameEnvironment.GameStateManager.SwitchTo(GameStateManager.DRAW_SCREEN);
+        }
         return false;
     }
 }
