@@ -70,7 +70,7 @@ public class UnitManager
         return false;
     }
 
-    private bool KnighteAbility(Unit self, Unit target)
+    private bool KnightAbility(Unit self, Unit target)
     {
         if (SpecialAbilityCheck(self, target))
         {
@@ -89,6 +89,20 @@ public class UnitManager
             if (Vector2Int.Distance(self.Position, teamUnits[i].Position) <= self.UnitType.SpecialMoveRange && teamUnits[i].IsAlive) //not 3x3 but nearbye
             {
                 teamUnits[i].CurrentHealth += 10;
+                teamUnits[i].StatusEffectsAmount++;
+                teamUnits[i].CurrentStatusEffects[teamUnits[i].StatusEffectsAmount] = new StatusEffect(3, 2);
+                teamUnits[i].CurrentStatusEffects[teamUnits[i].StatusEffectsAmount].ApplyEffect(teamUnits[i]);
+            }
+        }
+    }
+
+    private void YetiAbility(Unit self, Unit[] enemyUnits)
+    {
+        for (var i = 0; i < enemyUnits.Length; i++)
+        {
+            if (Vector2Int.Distance(self.Position, enemyUnits[i].Position) <= self.UnitType.SpecialMoveRange && enemyUnits[i].IsAlive) //not 3x3 but nearbye
+            {
+                enemyUnits[i].CurrentHealth += 10;
             }
         }
     }

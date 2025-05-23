@@ -24,6 +24,9 @@ public class StatusEffect
             case 2: // Can not take damage
                 self.UnitType.Defense += 99999;
                 break;
+            case 3: // Moves slower
+                self.UnitType.Movement -= 1;
+                break;
         }
     }
 
@@ -38,6 +41,9 @@ public class StatusEffect
                 break;
             case 2: // Can not take damage
                 self.UnitType.Defense -= 99999;
+                break;
+            case 3: // Moves slower
+                self.UnitType.Movement += 1;
                 break;
         }
         EffectIndex = 0; //0 means inactive
