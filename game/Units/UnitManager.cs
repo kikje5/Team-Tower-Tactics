@@ -28,7 +28,7 @@ public class UnitManager
     {
         //name, sprite, core, damage, health, defence, initiative, movement, attackrange, specialrange, special
         Kamikaze = new UnitType("kamikaze", "Images/Units/BlueKamikaze", UnitCoreClass.Attack, 15, 5, 0, 20, 3, 1, 1, SpecialKamikaze);
-        FireFoot = new UnitType("FireFoot", null, UnitCoreClass.Attack, 15, 8, 0, 17, 3, 1, 1, null);
+        FireFoot = new UnitType("FireFoot", null, UnitCoreClass.Attack, 15, 8, 0, 17, 3, 1, 3, null);
         Assasin = new UnitType("Assasin", null, UnitCoreClass.Attack, 15, 6, 0, 18, 3, 1, 3, null);
         Teleporter = new UnitType("Teleporter", null, UnitCoreClass.Attack, 10, 8, 0, 19, 4, 1, 1, null);
 
@@ -59,7 +59,7 @@ public class UnitManager
 
     private bool KamikazeAbility(Unit self, Unit target)
     {
-        if (CheckIfTargetIsValidEnemy(self, target))
+        if (CheckIfTargetIsValidEnemy(self, target)) //can be removed, will be preformed somewhere else
         {
             HandleAbilityDamage(self, 99999);
             HandleAbilityDamage(target, 99999);
@@ -70,7 +70,7 @@ public class UnitManager
 
     private bool KnightAbility(Unit self, Unit target)
     {
-        if (CheckIfTargetIsValidEnemy(self, target))
+        if (CheckIfTargetIsValidEnemy(self, target)) //can be removed, will be preformed somewhere else
         {
             target.StatusEffectsAmount++;
             target.CurrentStatusEffects[target.StatusEffectsAmount] = new StatusEffect(1, 2);
@@ -152,7 +152,32 @@ public class UnitManager
         return (Vector2Int.Distance(self.Position, mousePos) <= self.UnitType.SpecialMoveRange);
     }
 
-    private Vector2Int[] CheckIfTargetIsValidFlameFoot(Unit self, Vector2Int mousePos) //I could use for loops equal to distance to shorten it maybe?
+    private bool CheckIfTargetIsValidFlameFoot(Unit self, Unit[] allUnits, Tower[] allTowers, Vector2Int mousePos)
+    {
+        if (self.Position.Distance(mousePos) > self.UnitType.SpecialMoveRange)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < allUnits.Length; i++)
+            {
+                if (allUnits[i].IsAlive && allUnits[i].Position.Equals(mousePos))
+                {
+                    return false;
+                }
+            }
+
+        for (var i = 0; i < 2; i++)
+        {
+            if (allTowers[i].IsAlive && allTowers[i].Position.Equals(mousePos))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private Vector2Int[] GetTilesForFlameFoot(Unit self, Vector2Int mousePos) //I could use for loops equal to distance to shorten it maybe?
     { //returns array of tiles, each tile will gain an effect except the last one in array which is where the unit will move to
         if (self.Position.X + 2 == mousePos.X && self.Position.Y == mousePos.Y)
         {
@@ -224,7 +249,7 @@ public class UnitManager
         return null;
     }
 
-    private Vector2Int[] GetTilesForFlameFoot(Unit self, Vector2Int mousePos)
+    private Vector2Int[] GetTilesForAssasin(Unit self, Vector2Int mousePos)
     {
         var xDistance = Math.Abs(self.Position.X - mousePos.X);
         var yDistance = Math.Abs(self.Position.Y - mousePos.Y);
@@ -270,12 +295,12 @@ public class UnitManager
 
     private bool CheckIfTargetIsValidGAssasin(Unit target, Unit self, Vector2Int mousePos)
     {
-        var TileArray = GetTilesForFlameFoot(self, mousePos);
+        var TileArray = GetTilesForAssasin(self, mousePos);
         if (TileArray != null)
         {
             for (int i = 0; i < TileArray.Length; i++)
             {
-                if (TileArray[i] == target.Position)
+                if (TileArray[i] == target.Position && target.IsAlive && target.TeamColor != self.TeamColor)
                 {
                     return true;
                 }
@@ -284,15 +309,15 @@ public class UnitManager
         return false;
     }
 
-    public void AssasinAbility(Unit[] targets, Vector2Int[] tiles)
+    public void AssasinAbility(Unit self, Unit[] enemyUnits, Vector2Int[] tiles)
     {
-        for (int i = 0; i < targets.Length; i++)
+        for (int i = 0; i < enemyUnits.Length; i++)
         {
             for (int j = 0; j < tiles.Length; j++)
             {
-                if (tiles[j].Equals(targets[i].Position))
+                if (tiles[j].Equals(enemyUnits[i].Position) && enemyUnits[i].IsAlive && enemyUnits[i].TeamColor != self.TeamColor)
                 {
-                    HandleAbilityDamage(targets[i], 10);
+                    HandleAbilityDamage(enemyUnits[i], 10);
                 }
             }
         }
