@@ -1,4 +1,7 @@
+using System;
 using System.Collections.Generic;
+using Blok3Game.Engine.GameObjects;
+using Blok3Game.Engine.JSON;
 
 namespace Blok3Game.Units;
 
@@ -15,6 +18,7 @@ public class UnitManager
     public UnitType TileInterupter;
     public UnitType Wizard;
     public UnitType GreekGod;
+    public Dictionary<string, Action<GameObject>> SpecialKamikaze;
 
     public UnitManager()
     {
@@ -47,5 +51,6 @@ public class UnitManager
         UnitsList.Add(TileInterupter);
         UnitsList.Add(Wizard);
         UnitsList.Add(GreekGod);
+        SpecialKamikaze = new Dictionary<string, Action<GameObject>>();
     }
 }
