@@ -9,6 +9,12 @@ class DatabaseMessageHandler extends MessageHandler {
 		this.#handleIncomingDeleteUserMessages(socket);
 		this.#handleIncomingLoginToUserMessages(socket);
 		this.#handleIncomingGetUserSaltMessages(socket);
+		this.#handleIncomingAddUserLoseMessages(socket);
+		this.#handleIncomingGetUserLoseMessages(socket);
+		this.#handleIncomingAddUserWinMessages(socket);
+		this.#handleIncomingGetUserWinMessages(socket);
+		this.#handleIncomingAddUserMatchesPlayedMessages(socket);
+		this.#handleIncomingGetUserMatchesPlayedMessages(socket);
 	}
 
 	#handleIncomingCreateUserMessages(socket) {
@@ -143,7 +149,7 @@ class DatabaseMessageHandler extends MessageHandler {
 
 	async #tryLoginToUser(username, passwordDigest) {
 		//this is not in a try catch block because when the query goes wrong it will just return 0 rows, it is a SELECT query
-		var result = await this._databaseConnector.executePreparedQuery(
+		var result = await this._databaseConnector.executePreparedQuery( //
 			"SELECT * FROM `users` WHERE `name` = ? AND `password` = ?",
 			[username, passwordDigest]
 		);
@@ -173,6 +179,90 @@ class DatabaseMessageHandler extends MessageHandler {
 			console.log("got salt for user: " + username + ": " + salt);
 			socket.emit("get user salt", {name: username, salt: salt});
 		});
+	}
+
+	#handleIncomingAddUserLoseMessages(socket) {
+		socket.on("Add Loss", async (data) => {
+			var username = data.name;
+			var loses = data.LossCount;
+			console.log("Adding Loss number to: " + username);
+
+			var result = await this._databaseConnector.executePreparedQuery(
+				"UPDATE `users` SET `loses` = ? WHERE `name` = ?", //loses is placeholder idk the table name or if i did sql right
+				[loses, username]
+			);
+		})
+	}
+
+	#handleIncomingGetUserLoseMessages(socket) {
+		socket.on("Get Loss", async (data) => {
+			var username = data.name;
+			console.log("getting Loses for user: " + username)
+
+			var result = await this._databaseConnector.executePreparedQuery(
+			"SELECT `loses` FROM `users` WHERE `name` = ?", //loses is placeholder, idk the name in table
+			[username]
+		);
+		var loses = result.rows[0].loses;
+		socket.emit("Get Loss", {name: username, loses: loses}); //loses is placeholder idk if we need the emit
+		return loses;
+	})
+	}
+
+	#handleIncomingAddUserWinMessages(socket) {
+		socket.on("Add Win", async (data) => {
+			var username = data.name;
+			var wins = data.WinCount;
+			console.log("Adding win number to: " + username);
+
+			var result = await this._databaseConnector.executePreparedQuery(
+				"UPDATE `users` SET `wins` = ? WHERE `name` = ?", //wins is placeholder idk the table name or if i did sql right
+				[wins, username]
+			);
+		})
+	}
+
+	#handleIncomingGetUserWinMessages(socket) {
+		socket.on("Get Win", async (data) => {
+			var username = data.name;
+			console.log("getting Wins for user: " + username)
+
+			var result = await this._databaseConnector.executePreparedQuery(
+			"SELECT `wins` FROM `users` WHERE `name` = ?", //wins is placeholder, idk the name in table
+			[username]
+		);
+		var wins = result.rows[0].wins;
+		socket.emit("Get Win", {name: username, wins: wins}); //wins is placeholder idk if we need the emit
+		return wins;
+	})
+	}
+
+	#handleIncomingAddUserMatchesPlayedMessages(socket) {
+		socket.on("Add Matches Played", async (data) => {
+			var username = data.name;
+			var matchesPlayed = data.MatchesPlayedCount;
+			console.log("Adding matchesPlayed number to: " + username);
+
+			var result = await this._databaseConnector.executePreparedQuery(
+				"UPDATE `users` SET `matchesPlayed` = ? WHERE `name` = ?", //matchesPlayed is placeholder idk the table name or if i did sql right
+				[matchesPlayed, username]
+			);
+		})
+	}
+
+	#handleIncomingGetUserMatchesPlayedMessages(socket) {
+		socket.on("Get Matches Played", async (data) => {
+			var username = data.name;
+			console.log("getting Matches played for user: " + username)
+
+			var result = await this._databaseConnector.executePreparedQuery(
+			"SELECT `matchesPlayed` FROM `users` WHERE `name` = ?", //matchesPlayed is placeholder, idk the name in table
+			[username]
+		);
+		var matchesPlayed = result.rows[0].matchesPlayed;
+		socket.emit("Get Matches Played", {name: username, matchesPlayed: matchesPlayed}); //matchesPlayed is placeholder idk if we need the emit
+		return matchesPlayed;
+	})
 	}
 }
 
