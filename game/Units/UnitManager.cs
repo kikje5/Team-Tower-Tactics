@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Blok3Game.Engine;
 using Blok3Game.Engine.GameObjects;
 using Blok3Game.Engine.JSON;
+using Microsoft.Xna.Framework.Input;
 
 namespace Blok3Game.Units;
 
@@ -57,7 +58,7 @@ public class UnitManager
 
     private bool KamikazeAbility(Unit self, Unit target)
     {
-        if (SpecialAbilityCheck(self, target))
+        if (CheckIfTargetIsValidEnemy(self, target))
         {
             self.CurrentHealth = 0;
             self.IsAlive = false;
@@ -72,7 +73,7 @@ public class UnitManager
 
     private bool KnightAbility(Unit self, Unit target)
     {
-        if (SpecialAbilityCheck(self, target))
+        if (CheckIfTargetIsValidEnemy(self, target))
         {
             target.StatusEffectsAmount++;
             target.CurrentStatusEffects[target.StatusEffectsAmount] = new StatusEffect(1, 2);
@@ -113,9 +114,116 @@ public class UnitManager
         self.CurrentStatusEffects[self.StatusEffectsAmount].ApplyEffect(self);
     }
 
+    //5 target types for confirming action
+    //there will be a mouseGridPos = turnOrder[i] check before these functions are called
 
-    private bool SpecialAbilityCheck(Unit self, Unit target)
+    //1 self/area around self. it will check if the clicked unit was the unit using the ability, then the ability function itself will effect the units in the area
+    //2 single unit target teammate. it will check if the clicked unit was an ally unit within range
+    //3 single unit target enemy. it will check if the clicked unit was an enemy unit within range
+
+    //4, 5 and 6 are unique and wont have the mouseGridPos check before being called.
+    //all these check for a grid
+
+    private Unit CheckMouseCollision(Vector2Int mousePos, Unit[] unitArray)
     {
-        return Vector2Int.Distance(self.Position, target.Position) <= self.UnitType.SpecialMoveRange && !(self.TeamColor == target.TeamColor);
+        for (int i = 0; i < unitArray.Length; i++)
+        {
+            if (mousePos.Equals(unitArray[i].Position))
+            {
+                return unitArray[i];
+            }
+        }
+        return null;
+    }
+    private bool CheckIfTargetIsValidSelf(Unit self, Unit target)
+    {
+        return (Vector2Int.Distance(self.Position, target.Position) <= 0);
+    }
+
+    private bool CheckIfTargetIsValidTeammate(Unit self, Unit target)
+    {
+        return (Vector2Int.Distance(self.Position, target.Position) <= self.UnitType.SpecialMoveRange && self.TeamColor == target.TeamColor);
+    }
+
+    private bool CheckIfTargetIsValidEnemy(Unit self, Unit target)
+    {
+        return (Vector2Int.Distance(self.Position, target.Position) <= self.UnitType.SpecialMoveRange && !(self.TeamColor == target.TeamColor));
+    }
+
+    private bool CheckIfTargetIsValidGrid(Unit self, Vector2Int mousePos)
+    {
+        return (Vector2Int.Distance(self.Position, mousePos) <= self.UnitType.SpecialMoveRange);
+    }
+
+    private Vector2Int[] CheckIfTargetIsValidFlameFoot(Unit self, Vector2Int mousePos) //I could use for loops equal to distance to shorten it maybe?
+    { //returns array of tiles, each tile will gain an effect except the last one in array which is where the unit will move to
+        if (self.Position.X + 2 == mousePos.X && self.Position.Y == mousePos.Y)
+        {
+            var TileArray = new Vector2Int[3];
+            TileArray[0] = self.Position;
+            TileArray[1] = new Vector2Int(self.Position.X + 1, self.Position.Y);
+            TileArray[2] = new Vector2Int(self.Position.X + 2, self.Position.Y);
+            return TileArray;
+        }
+
+        if (self.Position.X - 2 == mousePos.X && self.Position.Y == mousePos.Y)
+        {
+            var TileArray = new Vector2Int[3];
+            TileArray[0] = self.Position;
+            TileArray[1] = new Vector2Int(self.Position.X - 1, self.Position.Y);
+            TileArray[2] = new Vector2Int(self.Position.X - 2, self.Position.Y);
+            return TileArray;
+        }
+
+        if (self.Position.X + 1 == mousePos.X && self.Position.Y == mousePos.Y)
+        {
+            var TileArray = new Vector2Int[2];
+            TileArray[0] = self.Position;
+            TileArray[1] = new Vector2Int(self.Position.X + 1, self.Position.Y);
+            return TileArray;
+        }
+
+        if (self.Position.X - 1 == mousePos.X && self.Position.Y == mousePos.Y)
+        {
+            var TileArray = new Vector2Int[2];
+            TileArray[0] = self.Position;
+            TileArray[1] = new Vector2Int(self.Position.X - 1, self.Position.Y);
+            return TileArray;
+        }
+
+        if (self.Position.X == mousePos.X && self.Position.Y + 2 == mousePos.Y)
+        {
+            var TileArray = new Vector2Int[3];
+            TileArray[0] = self.Position;
+            TileArray[1] = new Vector2Int(self.Position.X, self.Position.Y + 1);
+            TileArray[2] = new Vector2Int(self.Position.X, self.Position.Y + 2);
+            return TileArray;
+        }
+
+        if (self.Position.X == mousePos.X && self.Position.Y - 2 == mousePos.Y)
+        {
+            var TileArray = new Vector2Int[3];
+            TileArray[0] = self.Position;
+            TileArray[1] = new Vector2Int(self.Position.X, self.Position.Y - 1);
+            TileArray[2] = new Vector2Int(self.Position.X, self.Position.Y - 2);
+            return TileArray;
+        }
+
+        if (self.Position.X == mousePos.X && self.Position.Y + 1 == mousePos.Y)
+        {
+            var TileArray = new Vector2Int[2];
+            TileArray[0] = self.Position;
+            TileArray[1] = new Vector2Int(self.Position.X, self.Position.Y + 1);
+            return TileArray;
+        }
+
+        if (self.Position.X == mousePos.X && self.Position.Y - 1 == mousePos.Y)
+        {
+            var TileArray = new Vector2Int[2];
+            TileArray[0] = self.Position;
+            TileArray[1] = new Vector2Int(self.Position.X, self.Position.Y - 1);
+            return TileArray;
+        }
+        return null;
     }
 }
