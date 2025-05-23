@@ -147,20 +147,16 @@ public class Unit : SpriteGameObject
         SpriteChanger(AliveSprite);
     }
 
-    public void ApplyStatus()
+    public void StatusDurationManaging() //function triggers once at end of turn
     {
         for (int i = 0; i < CurrentStatusEffects.Length; i++)
         {
-            CurrentStatusEffects[i].ApplyEffect(this);
-        }
-    }
-
-    public void RemoveStatus()
-    {
-        for (int i = 0; i < CurrentStatusEffects.Length; i++)
-        {
-            CurrentStatusEffects[i].RemoveEffect(this);
-            CurrentStatusEffects[i].EffectIndex = 0; //0 means inactive
+            CurrentStatusEffects[i].Duration--;
+            if (CurrentStatusEffects[i].Duration <= 0)
+            {
+                CurrentStatusEffects[i].RemoveEffect(this);
+                CurrentStatusEffects[i].EffectIndex = 0; //0 means inactive
+            }
         }
     }
 }

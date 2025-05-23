@@ -75,8 +75,8 @@ public class UnitManager
         if (SpecialAbilityCheck(self, target))
         {
             target.StatusEffectsAmount++;
-            target.CurrentStatusEffects[target.StatusEffectsAmount] = new StatusEffect(1, 1);
-
+            target.CurrentStatusEffects[target.StatusEffectsAmount] = new StatusEffect(1, 2);
+            target.CurrentStatusEffects[target.StatusEffectsAmount].ApplyEffect(target);
             return true;
         }
         return false;
@@ -97,6 +97,7 @@ public class UnitManager
     {
         self.StatusEffectsAmount++;
         self.CurrentStatusEffects[self.StatusEffectsAmount] = new StatusEffect(2, 1);
+        self.CurrentStatusEffects[self.StatusEffectsAmount].ApplyEffect(self);
     }
 
 
