@@ -18,7 +18,8 @@ public class UnitManager
     public UnitType TileInterupter;
     public UnitType Wizard;
     public UnitType GreekGod;
-    public Dictionary<string, Action<GameObject>> SpecialKamikaze;
+    //public Dictionary<string, Action<GameObjectList>> SpecialKamikaze;
+    public Action<GameObjectList> SpecialKamikaze;
 
     public UnitManager()
     {
@@ -51,6 +52,5 @@ public class UnitManager
         UnitsList.Add(TileInterupter);
         UnitsList.Add(Wizard);
         UnitsList.Add(GreekGod);
-        SpecialKamikaze = new Dictionary<string, Action<GameObject>>();
     }
 }
