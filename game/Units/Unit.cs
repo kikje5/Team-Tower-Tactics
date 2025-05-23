@@ -37,6 +37,7 @@ public class Unit : SpriteGameObject
     public SpriteSheet AliveSprite;
     public SpriteSheet DeadSprite;
     //TODO: add array status effects
+    public StatusEffect[] CurrentStatusEffects;
     public Unit(UnitType unitType, Vector2Int position) : base(unitType.Sprite, 0, "", 0, false)
     {
         UnitType = unitType;
