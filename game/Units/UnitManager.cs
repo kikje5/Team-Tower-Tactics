@@ -93,6 +93,12 @@ public class UnitManager
         }
     }
 
+    private void GolemAbility(Unit self)
+    {
+        self.StatusEffectsAmount++;
+        self.CurrentStatusEffects[self.StatusEffectsAmount] = new StatusEffect(2, 1);
+    }
+
 
     private bool SpecialAbilityCheck(Unit self, Unit target)
     {
