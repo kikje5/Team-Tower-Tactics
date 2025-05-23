@@ -10,6 +10,8 @@ using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
 using Blok3Game.Engine.JSON;
 using Blok3Game.Engine.SocketIOClient;
+using System.Timers;
+using System.Diagnostics;
 
 namespace Blok3Game.GameStates;
 
@@ -38,6 +40,11 @@ public class GameState : GameObjectList
     private Rectangle _selectedUnitRectangle;
     int currentTurnInCycle = 0; //goes from 0 to 5 for array
     bool moveUsedThisTurn = false;
+    Stopwatch turnTimeElapsed = new Stopwatch();
+    /*I used a stopwatch instead of a timer because it allows me to access the elapsed time (which a Timer does'nt do)
+    This is important because we can use it to warn a player about their turn time and show them the time left
+    the Timer only lets us activate a function when it reaches 0, the Stopwatch lets us use an if statement to activate functions at seperate moments
+    And we can use the timeElapsed as to show the remaining turnTime (timeLeft = maxTurnTime - turnTimeElapsed.ElapsedMilliseconds*/
     bool actionUsedThisTurn = false;
     int currentUnitAmount = 2;
     Unit[] turnOrder = new Unit[2];
@@ -103,6 +110,12 @@ public class GameState : GameObjectList
 
         BoardState startingBoardState = new BoardState();
 
+        int UnitAmount = 3;
+        Unit[] myUnits = new Unit[UnitAmount];
+        myUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(4, 4)); //testing for knight guy :D
+        //myUnits[1] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
+        //myUnits[2] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
+
         _gameBoard = new GameBoard(startingBoardState);
 
         SetStartingBoard();
@@ -112,6 +125,13 @@ public class GameState : GameObjectList
         _gameBoard.SetPosition(newBoardPosition);
 
         Add(_gameBoard);
+
+        int unitArraySize = currentUnitAmount;
+
+        SortTurnOrder(allUnits, unitArraySize);
+        setSelectedUnit(currentTurnInCycle);
+
+        turnTimeElapsed.Start();
     }
 
     //* Starting functions
@@ -162,6 +182,15 @@ public class GameState : GameObjectList
 
     //* IGameLoopObject functions
 
+    public override void Update(GameTime gametime){
+        base.Update(gameTime);
+        if (turnTimeElapsed.ElapsedMilliseconds >= 12000) //12000 milliseconds = 2 minutes
+        {
+            EndTurn();
+            CheckWinConditions(allUnits, allTowers[1], allTowers[0], allUnits[_selectedUnit].TeamColor);
+        }
+    }
+
     public override void HandleInput(InputHelper inputHelper)
     {
         base.HandleInput(inputHelper);
@@ -193,8 +222,103 @@ public class GameState : GameObjectList
     public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)
     {
         base.Draw(gameTime, spriteBatch);
-
         DrawUI(spriteBatch);
+    }
+
+    public bool SelectUnit()
+    {
+        for (var i = 0; i < currentUnitAmount; i++)
+        {
+            if (!allUnits[i].IsAlive)
+            {
+                continue;
+            }
+            if (mouseGridPos.Equals(allUnits[i].Position))
+            {
+                setSelectedUnit(i);
+                return true;
+            }
+        }
+        turnState = TurnStates.MyTurn;
+        return false;
+    }
+
+    public bool AttackUnit()
+    {
+        for (var i = 0; i < currentUnitAmount; i++)
+        {
+            if (i == _selectedUnit)
+            {
+                continue;
+            }
+            if (!allUnits[i].IsAlive)
+            {
+                continue;
+            }
+            if (mouseGridPos.Equals(allUnits[i].Position))
+            {
+                if (allUnits[_selectedUnit].Attack(allUnits[i]))
+                {
+                    EndAttackAction();
+                    Console.Write("Enemy hit");
+                    CheckWinConditions(allUnits, allTowers[1], allTowers[0], allUnits[_selectedUnit].TeamColor);
+                    return true;
+                }
+            }
+        }
+        turnState = TurnStates.SelectedUnit;
+        return false;
+    }
+
+    public bool AttackTower()
+    {
+        for (var i = 0; i < 2; i++)
+        {
+            if (mouseGridPos.Equals(allTowers[i].Position))
+            {
+                if (allUnits[_selectedUnit].Attack(allTowers[i]))
+                {
+                    EndAttackAction();
+                    Console.Write("Tower hit" + allTowers[i].TowerCurrentHP);
+                    CheckWinConditions(allUnits, allTowers[1], allTowers[0], allUnits[_selectedUnit].TeamColor);
+                    return true;
+                }
+            }
+        }
+        turnState = TurnStates.SelectedUnit;
+        setSelectedUnit(currentTurnInCycle);
+        return false;
+    }
+
+    public bool MoveUnit()
+    {
+        for (var i = 0; i < currentUnitAmount; i++)
+        {
+            if (allUnits[i].Position.Equals(mouseGridPos))
+            {
+                MoveUnitFail();
+                return false;
+            }
+        }
+
+        for (var i = 0; i < 2; i++)
+        {
+            if (allTowers[i].Position.Equals(mouseGridPos))
+            {
+                MoveUnitFail();
+                return false;
+            }
+        }
+        turnState = TurnStates.MyTurn;
+        if(allUnits[_selectedUnit].Move(mouseGridPos))
+        {
+            moveUsedThisTurn = true;
+            setSelectedUnit(currentTurnInCycle);
+            return true;
+        }
+        MoveUnitFail();
+        return false;
+>>>>>>> game/GameStates/GameState.cs
     }
 
     void DrawUI(SpriteBatch spriteBatch)
@@ -472,6 +596,8 @@ public class GameState : GameObjectList
     {
         actionUsedThisTurn = false;
         moveUsedThisTurn = false;
+        turnTimeElapsed.Restart();
+        CheckWinConditions(allUnits, allTowers[1], allTowers[0], allUnits[_selectedUnit].TeamColor);
         NextTurn();
     }
 
@@ -538,5 +664,97 @@ public class GameState : GameObjectList
                 return;
             }
         }
+
+    public void OnTimedEvent(Object source, ElapsedEventArgs e)
+    {
+        //EndTurn();
+    }
+    public bool CheckWinConditions(Unit[] allUnits, Tower opponentTower, Tower myTower, TeamColor playerTeam)
+    {
+
+        // Red losses.
+        if (opponentTower.TowerCurrentHP <= 0)
+        {
+            if (playerTeam == TeamColor.Red)
+            {
+
+                GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GAMEOVER_SCREEN);
+            }
+            else
+            {
+                GameEnvironment.GameStateManager.SwitchTo(GameStateManager.WIN_SCREEN);
+            }
+            return true;
+        }
+        // blue losses.
+        if (myTower.TowerCurrentHP <= 0)
+        {
+            if (playerTeam == TeamColor.Blue)
+            {
+                GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GAMEOVER_SCREEN);
+            }
+
+            else
+            {
+                GameEnvironment.GameStateManager.SwitchTo(GameStateManager.WIN_SCREEN);
+            }
+            return true;
+        }
+
+        bool redHasUnits = false;
+        bool blueHasUnits = false;
+
+
+        foreach (var unit in allUnits)
+        {
+            if (unit == null) // if index for unit is null than continue.
+                continue;
+
+            if (unit.TeamColor == TeamColor.Red && unit.IsAlive)
+            {
+                redHasUnits = true;
+            }
+
+            else if (unit.TeamColor == TeamColor.Blue && unit.IsAlive)
+            {
+                blueHasUnits = true;
+            }
+        }
+        // when red has no units left, show gameover.
+        if (!redHasUnits)
+        {
+            if (playerTeam == TeamColor.Red)
+            {
+                GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GAMEOVER_SCREEN);
+            }
+            else
+            {
+                GameEnvironment.GameStateManager.SwitchTo(GameStateManager.WIN_SCREEN);
+            }
+            return true;
+        }
+        // when blue has no units left, show gameover.
+        if (!blueHasUnits)
+        {
+            if (playerTeam == TeamColor.Blue)
+            {
+                GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GAMEOVER_SCREEN);
+            }
+            else
+            {
+                GameEnvironment.GameStateManager.SwitchTo(GameStateManager.WIN_SCREEN);
+
+            }
+            return true;
+        }
+        // checks for both teams if kamikaze is lastunit -->
+        // if true and last unit of both teams kills eachother, than show draw
+        bool lastActionWasKamikaze = false;
+
+        if (lastActionWasKamikaze && !redHasUnits && !blueHasUnits)
+        {
+            GameEnvironment.GameStateManager.SwitchTo(GameStateManager.DRAW_SCREEN);
+        }
+        return false;
     }
 }
