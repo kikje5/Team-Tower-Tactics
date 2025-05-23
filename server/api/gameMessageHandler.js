@@ -9,6 +9,7 @@ class GameMessageHandler extends MessageHandler {
     this.#handleIncomingMoveMessages(socket);
     this.#handleIncomingAttackMessages(socket);
     this.#handleIncomingEndTurnMessages(socket);
+    this.#handleIncomingGameResultMessages(socket);
   }
 
   #handleIncomingStartGameMessages(socket) {
@@ -85,8 +86,22 @@ class GameMessageHandler extends MessageHandler {
       this._io.to(socket.roomId).emit('EndTurn', data);
     });
   }
+  #handleIncomingGameResultMessages(socket) {
+  socket.on('GameResult', async (data) =>
+    {
+      const roomDbId = this._rooms[socket.roomId].dbid;
+      const winner = data.win || null;
+      const draw = data.draw || false;
+      const gameOver = data.gameOver || false;
 
+       await this._databaseConnector.executePreparedQuery(
+        `INSERT INTO GameResults(roomDbId, winner, draw, gameOver) VALUES(?, ?, ?, ?)`,
+        [roomDbId, win, draw, gameOver]
+      );
 
-}
+        this._io.to(socket.roomId).emit('GameResult', data);
+      });
+    }
+  }
 
 module.exports = GameMessageHandler;
