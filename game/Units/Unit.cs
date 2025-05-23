@@ -7,6 +7,7 @@ using Blok3Game.GameStates;
 using Blok3Game.Board;
 using Microsoft.Xna.Framework;
 namespace Blok3Game.Units;
+
 public class Unit : SpriteGameObject
 {
     public UnitType UnitType;
@@ -23,7 +24,7 @@ public class Unit : SpriteGameObject
         {
             _isAlive = value; //Sets the value to true/false
 
-            if(!_isAlive) //Checks the enemy alive status and changes the sprite based on it.
+            if (!_isAlive) //Checks the enemy alive status and changes the sprite based on it.
             {
                 SpriteChanger(DeadSprite);
                 return; //Ends the function
@@ -135,12 +136,30 @@ public class Unit : SpriteGameObject
         sprite = newSprite;
     }
 
-    public void SetCorrectSprite(){
-        if(!IsAlive)
+    public void SetCorrectSprite()
+    {
+        if (!IsAlive)
         {
             SpriteChanger(DeadSprite);
             return; //Ends the function
         }
         SpriteChanger(AliveSprite);
+    }
+
+    public void ApplyStatus()
+    {
+        for (int i = 0; i < CurrentStatusEffects.Length; i++)
+        {
+            CurrentStatusEffects[i].ApplyEffect(this);
+        }
+    }
+
+    public void RemoveStatus()
+    {
+        for (int i = 0; i < CurrentStatusEffects.Length; i++)
+        {
+            CurrentStatusEffects[i].RemoveEffect(this);
+            CurrentStatusEffects[i].EffectIndex = 0; //0 means inactive
+        }
     }
 }
