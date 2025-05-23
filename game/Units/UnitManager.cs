@@ -31,7 +31,7 @@ public class UnitManager
         Teleporter = new UnitType("Teleporter", null, UnitCoreClass.Attack, 10, 8, 0, 19, 4, 1, 1, null);
 
         Golem = new UnitType("Golem", null, UnitCoreClass.Defence, 5, 20, 5, 8, 1, 1, 1, null);
-        Yeti = new UnitType("Yeti", null, UnitCoreClass.Defence, 5, 20, 5, 6, 1, 1, 1, null);
+        Yeti = new UnitType("Yeti", null, UnitCoreClass.Defence, 5, 20, 5, 6, 1, 1, 2, null);
         KnightGuy = new UnitType("KnightGuy", "Images/Units/RedKnight", UnitCoreClass.Defence, 10, 20, 5, 5, 2, 1, 1, null);
 
         TileInterupter = new UnitType("TileInterupter", null, UnitCoreClass.Support, 5, 13, 2, 13, 2, 1, 1, null);
@@ -89,9 +89,6 @@ public class UnitManager
             if (Vector2Int.Distance(self.Position, teamUnits[i].Position) <= self.UnitType.SpecialMoveRange && teamUnits[i].IsAlive) //not 3x3 but nearbye
             {
                 teamUnits[i].CurrentHealth += 10;
-                teamUnits[i].StatusEffectsAmount++;
-                teamUnits[i].CurrentStatusEffects[teamUnits[i].StatusEffectsAmount] = new StatusEffect(3, 2);
-                teamUnits[i].CurrentStatusEffects[teamUnits[i].StatusEffectsAmount].ApplyEffect(teamUnits[i]);
             }
         }
     }
@@ -102,7 +99,9 @@ public class UnitManager
         {
             if (Vector2Int.Distance(self.Position, enemyUnits[i].Position) <= self.UnitType.SpecialMoveRange && enemyUnits[i].IsAlive) //not 3x3 but nearbye
             {
-                enemyUnits[i].CurrentHealth += 10;
+                enemyUnits[i].StatusEffectsAmount++;
+                enemyUnits[i].CurrentStatusEffects[enemyUnits[i].StatusEffectsAmount] = new StatusEffect(3, 2);
+                enemyUnits[i].CurrentStatusEffects[enemyUnits[i].StatusEffectsAmount].ApplyEffect(enemyUnits[i]);
             }
         }
     }
