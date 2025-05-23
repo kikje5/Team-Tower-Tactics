@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 namespace Blok3Game.Board;
+
 public class GameBoard : GameObject
 {
 	public int TileSize = 52;
@@ -19,6 +20,12 @@ public class GameBoard : GameObject
 	private Vector2Int _position { get; set; }
 	private Rectangle _boardRectangle { get; set; }
 	private BoardState _boardState { get; set; }
+
+	public BoardState BoardState
+	{
+		get { return _boardState; }
+		set { _boardState = value; }
+	}
 
 	public GameBoard(BoardState startingBoardState)
 	{

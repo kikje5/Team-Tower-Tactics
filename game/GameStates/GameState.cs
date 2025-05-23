@@ -49,6 +49,7 @@ public class GameState : GameObjectList
     Unit[] BeginningPlayerUnits = new Unit[1];
     Unit[] SecondPlayerUnits = new Unit[1];
     Tower[] allTowers = new Tower[2];
+
     UnitManager unitManager = new UnitManager();
     TurnStates turnState = TurnStates.MyTurn;
     Vector2Int mouseGridPos;
@@ -111,16 +112,7 @@ public class GameState : GameObjectList
         Add(EndTurnButton);
 
 
-        int UnitAmount = 3;
-        Unit[] myUnits = new Unit[UnitAmount];
-        myUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(4, 4)); //testing for knight guy :D
-        //myUnits[1] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
-        //myUnits[2] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
-
-        Unit[] opponentUnits = new Unit[UnitAmount];
-        opponentUnits[0] = new Unit(unitManager.KnightGuy, new Vector2Int(5, 5));
-        //opponentUnits[1] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
-        //opponentUnits[2] = new Unit(unitManager.Kamikaze, new Vector2Int(10, 10));
+        _gameBoard = new GameBoard(startingBoardState);
 
         allUnits[0] = myUnits[0];
         //allUnits[1] = myUnits[1];
@@ -137,7 +129,6 @@ public class GameState : GameObjectList
 
         int unitArraySize = currentUnitAmount;
 
-        SortTurnOrder(allUnits, unitArraySize);
         setSelectedUnit(currentTurnInCycle);
 
         turnTimeElapsed.Start();
@@ -167,10 +158,39 @@ public class GameState : GameObjectList
 
     private void SetStartingBoard()
     {
+        Tower beginningPlayerTower = new Tower(new Vector2Int(1, 1), 15, 0, "Images/Towers/BlueTower");
+        Tower secondPlayerTower = new Tower(new Vector2Int(6, 6), 15, 0, "Images/Towers/RedTower");
+
+        BeginningPlayerUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(4, 1)); //testing for knight guy :D
+        SecondPlayerUnits[0] = new Unit(unitManager.KnightGuy, new Vector2Int(5, 6));
+
+        turnOrder[0] = BeginningPlayerUnits[0];
+        turnOrder[1] = SecondPlayerUnits[0];
+
+        allTowers[0] = beginningPlayerTower;
+        allTowers[1] = secondPlayerTower;
+
+        ColorAssignment(BeginningPlayerUnits, TeamColor.Blue);
+        ColorAssignment(SecondPlayerUnits, TeamColor.Red);
+        ColorAssignment(beginningPlayerTower, TeamColor.Blue);
+        ColorAssignment(secondPlayerTower, TeamColor.Red);
+
+        BoardState startingBoardState = new BoardState(BeginningPlayerUnits, SecondPlayerUnits, beginningPlayerTower, secondPlayerTower);
+
+        _gameBoard.SetStartingBoardState(startingBoardState);
+    }
+
+    //* IGameLoopObject functions
+
+    public override void Update(GameTime gameTime)
+    {
         base.Update(gameTime);
         if (turnTimeElapsed.ElapsedMilliseconds >= 12000) //12000 milliseconds = 2 minutes
         {
             EndTurn();
+            Unit[] allUnits = new Unit[2];
+            allUnits[0] = BeginningPlayerUnits[0];
+            allUnits[1] = SecondPlayerUnits[0];
             CheckWinConditions(allUnits, allTowers[1], allTowers[0], allUnits[_selectedUnit].TeamColor);
         }
     }
@@ -208,101 +228,6 @@ public class GameState : GameObjectList
     public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)
     {
         base.Draw(gameTime, spriteBatch);
-
-    public bool SelectUnit()
-    {
-        for (var i = 0; i < currentUnitAmount; i++)
-        {
-            if (!allUnits[i].IsAlive)
-            {
-                continue;
-            }
-            if (mouseGridPos.Equals(allUnits[i].Position))
-            {
-                setSelectedUnit(i);
-                return true;
-            }
-        }
-        turnState = TurnStates.MyTurn;
-        return false;
-    }
-
-    public bool AttackUnit()
-    {
-        for (var i = 0; i < currentUnitAmount; i++)
-        {
-            if (i == _selectedUnit)
-            {
-                continue;
-            }
-            if (!allUnits[i].IsAlive)
-            {
-                continue;
-            }
-            if (mouseGridPos.Equals(allUnits[i].Position))
-            {
-                if (allUnits[_selectedUnit].Attack(allUnits[i]))
-                {
-                    EndAttackAction();
-                    Console.Write("Enemy hit");
-                    CheckWinConditions(allUnits, allTowers[1], allTowers[0], allUnits[_selectedUnit].TeamColor);
-                    return true;
-                }
-            }
-        }
-        turnState = TurnStates.SelectedUnit;
-        return false;
-    }
-
-    public bool AttackTower()
-    {
-        for (var i = 0; i < 2; i++)
-        {
-            if (mouseGridPos.Equals(allTowers[i].Position))
-            {
-                if (allUnits[_selectedUnit].Attack(allTowers[i]))
-                {
-                    EndAttackAction();
-                    Console.Write("Tower hit" + allTowers[i].TowerCurrentHP);
-                    CheckWinConditions(allUnits, allTowers[1], allTowers[0], allUnits[_selectedUnit].TeamColor);
-                    return true;
-                }
-            }
-        }
-        turnState = TurnStates.SelectedUnit;
-        setSelectedUnit(currentTurnInCycle);
-        return false;
-    }
-
-    public bool MoveUnit()
-    {
-        for (var i = 0; i < currentUnitAmount; i++)
-        {
-            if (allUnits[i].Position.Equals(mouseGridPos))
-            {
-                MoveUnitFail();
-                return false;
-            }
-        }
-
-        for (var i = 0; i < 2; i++)
-        {
-            if (allTowers[i].Position.Equals(mouseGridPos))
-            {
-                MoveUnitFail();
-                return false;
-            }
-        }
-        turnState = TurnStates.MyTurn;
-        if(allUnits[_selectedUnit].Move(mouseGridPos))
-        {
-            moveUsedThisTurn = true;
-            setSelectedUnit(currentTurnInCycle);
-            return true;
-        }
-        MoveUnitFail();
-        return false;
-    }
 
     void DrawUI(SpriteBatch spriteBatch)
     {
@@ -580,6 +505,10 @@ public class GameState : GameObjectList
         actionUsedThisTurn = false;
         moveUsedThisTurn = false;
         turnTimeElapsed.Restart();
+
+        Unit[] allUnits = new Unit[2];
+        allUnits[0] = BeginningPlayerUnits[0];
+        allUnits[1] = SecondPlayerUnits[0];
         CheckWinConditions(allUnits, allTowers[1], allTowers[0], allUnits[_selectedUnit].TeamColor);
         NextTurn();
     }
@@ -612,6 +541,41 @@ public class GameState : GameObjectList
             }
         }
         return false;
+    }
+
+    public void HandleAttackData(AttackPacket attackData)
+    {
+        Vector2Int TargetPosition = new Vector2Int(attackData.X, attackData.Y);
+        PreformAttack(TargetPosition, attackData);
+        EndAttackAction();
+    }
+
+    public void HandleEndTurnData(EndTurnPacket endTurnData)
+    {
+        turnState = TurnStates.MyTurn;
+        EndTurn();
+
+        //Console.WriteLine($"Opponent ended their turn. It's now {endTurnData.TeamColor}'s turn.");
+    }
+    public void PreformAttack(Vector2Int TargetPosition, AttackPacket attackData)
+    {
+        for (var i = 0; i < currentUnitAmount; i++) //Checks for a target(unit)
+        {
+            if (TargetPosition.Equals(turnOrder[i].Position)) //If the unit is the target
+            {
+                turnOrder[attackData.AttackingUnitId].Attack(turnOrder[i]);
+                return;
+            }
+        }
+
+        for (var i = 0; i < 2; i++) //Checks for a target(Tower)
+        {
+            if (TargetPosition.Equals(allTowers[i].Position)) //If the tower is the target
+            {
+                turnOrder[attackData.AttackingUnitId].Attack(allTowers[i]);
+                return;
+            }
+        }
     }
 
     public void OnTimedEvent(Object source, ElapsedEventArgs e)
