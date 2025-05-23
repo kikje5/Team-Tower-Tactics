@@ -27,6 +27,10 @@ public class Unit : SpriteGameObject
             if (!_isAlive) //Checks the enemy alive status and changes the sprite based on it.
             {
                 SpriteChanger(DeadSprite);
+                for (int i = 0; i < CurrentStatusEffects.Length; i++)
+                {
+                    StatusRemover(CurrentStatusEffects[i]);
+                }
                 return; //Ends the function
             }
             SpriteChanger(AliveSprite);
@@ -154,9 +158,14 @@ public class Unit : SpriteGameObject
             CurrentStatusEffects[i].Duration--;
             if (CurrentStatusEffects[i].Duration <= 0)
             {
-                CurrentStatusEffects[i].RemoveEffect(this);
-                CurrentStatusEffects[i].EffectIndex = 0; //0 means inactive
+                StatusRemover(CurrentStatusEffects[i]);
             }
         }
+    }
+
+    public void StatusRemover(StatusEffect CurrentStatusEffects)
+    {
+        CurrentStatusEffects.RemoveEffect(this);
+        CurrentStatusEffects.EffectIndex = 0; //0 means inactive
     }
 }
