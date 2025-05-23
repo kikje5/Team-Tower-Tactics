@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Blok3Game.Engine;
 using Blok3Game.Engine.GameObjects;
 using Blok3Game.Engine.JSON;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 
 namespace Blok3Game.Units;
@@ -60,12 +61,8 @@ public class UnitManager
     {
         if (CheckIfTargetIsValidEnemy(self, target))
         {
-            self.CurrentHealth = 0;
-            self.IsAlive = false;
-
-            target.CurrentHealth = 0;
-            target.IsAlive = false;
-
+            HandleAbilityDamage(self, 99999);
+            HandleAbilityDamage(target, 99999);
             return true;
         }
         return false;
@@ -114,14 +111,14 @@ public class UnitManager
         self.CurrentStatusEffects[self.StatusEffectsAmount].ApplyEffect(self);
     }
 
-    //5 target types for confirming action
+    //6 target types for confirming action
     //there will be a mouseGridPos = turnOrder[i] check before these functions are called
 
     //1 self/area around self. it will check if the clicked unit was the unit using the ability, then the ability function itself will effect the units in the area
     //2 single unit target teammate. it will check if the clicked unit was an ally unit within range
     //3 single unit target enemy. it will check if the clicked unit was an enemy unit within range
 
-    //4, 5 and 6 are unique and wont have the mouseGridPos check before being called.
+    //4, 5 and 6 are unique, 4 and 5 wont have the mouseGridPos check before being called.
     //all these check for a grid
 
     private Unit CheckMouseCollision(Vector2Int mousePos, Unit[] unitArray)
@@ -225,5 +222,92 @@ public class UnitManager
             return TileArray;
         }
         return null;
+    }
+
+    private Vector2Int[] GetTilesForFlameFoot(Unit self, Vector2Int mousePos)
+    {
+        var xDistance = Math.Abs(self.Position.X - mousePos.X);
+        var yDistance = Math.Abs(self.Position.Y - mousePos.Y);
+        if (xDistance == yDistance && xDistance <= self.UnitType.SpecialMoveRange && xDistance >= 0)
+        {
+            if (self.Position.X < mousePos.X && self.Position.Y < mousePos.Y) //tiles are rightBelow
+            {
+                var TileArray = new Vector2Int[3];
+                TileArray[0] = new Vector2Int(self.Position.X + 1, self.Position.Y + 1);
+                TileArray[1] = new Vector2Int(self.Position.X + 2, self.Position.Y + 2);
+                TileArray[2] = new Vector2Int(self.Position.X + 3, self.Position.Y + 3);
+                return TileArray;
+            }
+
+            if (self.Position.X < mousePos.X && self.Position.Y > mousePos.Y) //tiles are rightTop
+            {
+                var TileArray = new Vector2Int[3];
+                TileArray[0] = new Vector2Int(self.Position.X + 1, self.Position.Y - 1);
+                TileArray[1] = new Vector2Int(self.Position.X + 2, self.Position.Y - 2);
+                TileArray[2] = new Vector2Int(self.Position.X + 3, self.Position.Y - 3);
+                return TileArray;
+            }
+
+            if (self.Position.X > mousePos.X && self.Position.Y < mousePos.Y) //tiles are LeftBelow
+            {
+                var TileArray = new Vector2Int[3];
+                TileArray[0] = new Vector2Int(self.Position.X - 1, self.Position.Y + 1);
+                TileArray[1] = new Vector2Int(self.Position.X - 2, self.Position.Y + 2);
+                TileArray[2] = new Vector2Int(self.Position.X - 3, self.Position.Y + 3);
+                return TileArray;
+            }
+            if (self.Position.X > mousePos.X && self.Position.Y > mousePos.Y) //tiles are LeftTop
+            {
+                var TileArray = new Vector2Int[3];
+                TileArray[0] = new Vector2Int(self.Position.X - 1, self.Position.Y - 1);
+                TileArray[1] = new Vector2Int(self.Position.X - 2, self.Position.Y - 2);
+                TileArray[2] = new Vector2Int(self.Position.X - 3, self.Position.Y - 3);
+                return TileArray;
+            }
+        }
+        return null;
+    }
+
+    private bool CheckIfTargetIsValidGAssasin(Unit target, Unit self, Vector2Int mousePos)
+    {
+        var TileArray = GetTilesForFlameFoot(self, mousePos);
+        if (TileArray != null)
+        {
+            for (int i = 0; i < TileArray.Length; i++)
+            {
+                if (TileArray[i] == target.Position)
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public void AssasinAbility(Unit[] targets, Vector2Int[] tiles)
+    {
+        for (int i = 0; i < targets.Length; i++)
+        {
+            for (int j = 0; j < tiles.Length; j++)
+            {
+                if (tiles[j].Equals(targets[i].Position))
+                {
+                    HandleAbilityDamage(targets[i], 10);
+                }
+            }
+        }
+    }
+
+    public void HandleAbilityDamage(Unit target, int damage)
+    {
+        int damageDealt = damage - target.UnitType.Defense;
+        if (damageDealt > 0) //to prevent negative damage from healing target unit
+        {
+            target.CurrentHealth -= damageDealt;
+        }
+        if (target.CurrentHealth <= 0)
+        {
+            target.IsAlive = false;
+        }
     }
 }
