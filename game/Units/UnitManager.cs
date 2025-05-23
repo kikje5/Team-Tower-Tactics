@@ -74,7 +74,8 @@ public class UnitManager
     {
         if (SpecialAbilityCheck(self, target))
         {
-            //TODO: add status effect cant move
+            target.StatusEffectsAmount++;
+            target.CurrentStatusEffects[target.StatusEffectsAmount] = new StatusEffect(1, 1);
 
             return true;
         }
