@@ -86,7 +86,7 @@ public class UnitManager
     {
         for (var i = 0; i < teamUnits.Length; i++)
         {
-            if (Vector2Int.Distance(self.Position, teamUnits[i].Position) <= self.UnitType.SpecialMoveRange) //not 3x3 but nearbye
+            if (Vector2Int.Distance(self.Position, teamUnits[i].Position) <= self.UnitType.SpecialMoveRange && teamUnits[i].IsAlive) //not 3x3 but nearbye
             {
                 teamUnits[i].CurrentHealth += 10;
             }
