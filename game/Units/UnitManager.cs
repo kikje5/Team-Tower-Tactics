@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Blok3Game.Engine;
 using Blok3Game.Engine.GameObjects;
 using Blok3Game.Engine.JSON;
 
@@ -19,12 +20,12 @@ public class UnitManager
     public UnitType Wizard;
     public UnitType GreekGod;
     //public Dictionary<string, Action<GameObjectList>> SpecialKamikaze;
-    public Action<GameObjectList> SpecialKamikaze;
+    public event Action<GameObjectList> SpecialKamikaze;
 
     public UnitManager()
     {
         //name, sprite, core, damage, health, defence, initiative, movement, attackrange, specialrange, special
-        Kamikaze = new UnitType("kamikaze", "Images/Units/BlueKamikaze", UnitCoreClass.Attack, 15, 5, 0, 20, 3, 1, 1, null);
+        Kamikaze = new UnitType("kamikaze", "Images/Units/BlueKamikaze", UnitCoreClass.Attack, 15, 5, 0, 20, 3, 1, 1, SpecialKamikaze);
         FireFoot = new UnitType("FireFoot", null, UnitCoreClass.Attack, 15, 8, 0, 17, 3, 1, 1, null);
         Assasin = new UnitType("Assasin", null, UnitCoreClass.Attack, 15, 6, 0, 18, 3, 1, 3, null);
         Teleporter = new UnitType("Teleporter", null, UnitCoreClass.Attack, 10, 8, 0, 19, 4, 1, 1, null);
@@ -35,7 +36,7 @@ public class UnitManager
 
         TileInterupter = new UnitType("TileInterupter", null, UnitCoreClass.Support, 5, 13, 2, 13, 2, 1, 1, null);
         Wizard = new UnitType("Wizard", null, UnitCoreClass.Support, 5, 12, 2, 12, 1, 1, 1, null);
-        GreekGod = new UnitType("GreekGod", null, UnitCoreClass.Support, 5, 12, 2, 11, 2, 1, 1, null);
+        GreekGod = new UnitType("GreekGod", null, UnitCoreClass.Support, 5, 12, 2, 11, 2, 1, 2, null);
         //All units currently only have an attack range of 1
         //Sprites are null for now
         //special ability range is 1 and the ability is null for now
@@ -52,5 +53,48 @@ public class UnitManager
         UnitsList.Add(TileInterupter);
         UnitsList.Add(Wizard);
         UnitsList.Add(GreekGod);
+    }
+
+    private bool KamikazeAbility(Unit self, Unit target)
+    {
+        if (SpecialAbilityCheck(self, target))
+        {
+            self.CurrentHealth = 0;
+            self.IsAlive = false;
+
+            target.CurrentHealth = 0;
+            target.IsAlive = false;
+
+            return true;
+        }
+        return false;
+    }
+
+    private bool KnighteAbility(Unit self, Unit target)
+    {
+        if (SpecialAbilityCheck(self, target))
+        {
+            //TODO: add status effect cant move
+
+            return true;
+        }
+        return false;
+    }
+
+    private void GreekGodAbility(Unit self, Unit[] teamUnits)
+    {
+        for (var i = 0; i < teamUnits.Length; i++)
+        {
+            if (Vector2Int.Distance(self.Position, teamUnits[i].Position) <= self.UnitType.SpecialMoveRange) //not 3x3 but nearbye
+            {
+                teamUnits[i].CurrentHealth += 10;
+            }
+        }
+    }
+
+
+    private bool SpecialAbilityCheck(Unit self, Unit target)
+    {
+        return Vector2Int.Distance(self.Position, target.Position) <= self.UnitType.SpecialMoveRange && !(self.TeamColor == target.TeamColor);
     }
 }
