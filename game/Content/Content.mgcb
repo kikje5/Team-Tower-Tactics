@@ -297,6 +297,18 @@
 /processorParam:TextureFormat=Color
 /build:Images/UI/UnitButtons/Knight_Button@1x4.png
 
+#begin Images/UI/UnitButtons/UnitFrame.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Images/UI/UnitButtons/UnitFrame.png
+
 #begin Images/UI/UnitButtons/Wizard_Button@1x4.png
 /importer:TextureImporter
 /processor:TextureProcessor
