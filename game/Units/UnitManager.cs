@@ -29,7 +29,7 @@ public class UnitManager
         KnightGuy = new UnitType("KnightGuy", "Images/Units/RedKnight", UnitCoreClass.Defence, 10, 20, 5, 5, 2, 1, 1, null);
 
         TileInterupter = new UnitType("TileInterupter", null, UnitCoreClass.Support, 5, 13, 2, 13, 2, 1, 1, null);
-        Wizard = new UnitType("Wizard", null, UnitCoreClass.Support, 5, 12, 2, 12, 1, 1, 1, null);
+        Wizard = new UnitType("Wizard", "Images/Units/BlueWizard", UnitCoreClass.Support, 5, 12, 2, 12, 1, 1, 1, null);
         GreekGod = new UnitType("GreekGod", null, UnitCoreClass.Support, 5, 12, 2, 11, 2, 1, 1, null);
         //All units currently only have an attack range of 1
         //Sprites are null for now

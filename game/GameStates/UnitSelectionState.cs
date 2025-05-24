@@ -12,10 +12,9 @@ namespace Blok3Game.GameStates
 	{
 		// frames for selected units
 		public SpriteGameObject teamFrame;
-		private SpriteGameObject KamikazeFrame;
 		private bool KamikazeSelected = false;
-		private SpriteGameObject KnightFrame;
 		private bool KnightSelected = false;
+		private bool WizardSelected = false;
 
 		List<SpriteGameObject> teamFrames = new List<SpriteGameObject>();
 		private List<UnitType> SelectedList = new List<UnitType>();
@@ -55,7 +54,7 @@ namespace Blok3Game.GameStates
 					}
 
 					if (openIndex == -1)
-						return; 
+						return;
 
 					UnitManager unitManager = new UnitManager();
 					UnitType kamikaze = unitManager.Kamikaze;
@@ -64,10 +63,10 @@ namespace Blok3Game.GameStates
 					var KamikazeFrame = new SpriteGameObject("Images/Units/BlueKamikaze", 0, "KamikazeFrame");
 					KamikazeFrame.Origin = new Vector2(KamikazeFrame.Width / 2, KamikazeFrame.Height / 2);
 					KamikazeFrame.Scale = 2f;
-					KamikazeFrame.Position = teamFrames[openIndex].Position; 
+					KamikazeFrame.Position = teamFrames[openIndex].Position;
 					Add(KamikazeFrame);
 
-					frameUsed[openIndex] = true; 
+					frameUsed[openIndex] = true;
 				}
 			};
 
@@ -90,7 +89,7 @@ namespace Blok3Game.GameStates
 					}
 
 					if (openIndex == -1)
-						return; 
+						return;
 
 					UnitManager unitManager = new UnitManager();
 					UnitType knightGuy = unitManager.KnightGuy;
@@ -99,10 +98,10 @@ namespace Blok3Game.GameStates
 					var KnightFrame = new SpriteGameObject("Images/Units/BlueKnight", 0, "KnightFrame");
 					KnightFrame.Origin = new Vector2(KnightFrame.Width / 2, KnightFrame.Height / 2);
 					KnightFrame.Scale = 2f;
-					KnightFrame.Position = teamFrames[openIndex].Position; 
+					KnightFrame.Position = teamFrames[openIndex].Position;
 					Add(KnightFrame);
 
-					frameUsed[openIndex] = true; 
+					frameUsed[openIndex] = true;
 				}
 			};
 
@@ -110,12 +109,57 @@ namespace Blok3Game.GameStates
 
 			Button WizardButton = new Button(new Vector2(GameEnvironment.Screen.X / 6 * 4, GameEnvironment.Screen.Y / 3 * 2), 1f, "UnitButtons/Wizard_Button@1x4");
 			WizardButton.Text = " ";
+			WizardButton.Clicked += (sender) =>
+			{
+				{
+					if (SelectedList.Count < 3 && !WizardSelected)
+					{
+						WizardSelected = true;
+						int openIndex = -1;
+						for (int i = 0; i < frameUsed.Count; i++)
+						{
+							if (!frameUsed[i])
+							{
+								openIndex = i;
+								break;
+							}
+						}
+
+						if (openIndex == -1)
+							return;
+
+						UnitManager unitManager = new UnitManager();
+						UnitType Wizard = unitManager.Wizard;
+						SelectedList.Add(Wizard);
+
+						var WizardFrame = new SpriteGameObject("Images/Units/BlueWizard", 0, "WizardFrame");
+						WizardFrame.Origin = new Vector2(WizardFrame.Width / 2, WizardFrame.Height / 2);
+						WizardFrame.Scale = 2f;
+						WizardFrame.Position = teamFrames[openIndex].Position;
+						Add(WizardFrame);
+
+						frameUsed[openIndex] = true;
+					}
+				}
+			}
+				;
 
 			Add(KamikazeButton);
 			Add(KnightButton);
 			Add(WizardButton);
 
 			//TODO: add if statement for continue if 3 units selected
+			if (SelectedList.Count > 2)
+			{
+				Button continueButton = new Button(new Vector2(GameEnvironment.Screen.X - 500, GameEnvironment.Screen.Y / 2), 1f, "MenuButton");
+				continueButton.Text = "Continue";
+				continueButton.Clicked += (sender) =>
+				{
+					//GameStateManager.SwitchTo(GameStateManager.UNIT_PLACE_STATE);
+				};
+				Add(continueButton);
+			}
+
 		}
 	}
 }
