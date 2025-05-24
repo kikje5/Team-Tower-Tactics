@@ -5,14 +5,12 @@ using Microsoft.Xna.Framework;
 using Blok3Game.Units;
 using Microsoft.Xna.Framework.Graphics;
 
-
+//TODO add server logic to handle unit selection for placement
 namespace Blok3Game.GameStates
 {
 	public class UnitSelectionState : GameObjectList
 	{
 		// frames for selected units
-		//TODO; make frames object in forloop
-
 		public SpriteGameObject teamFrame;
 		private SpriteGameObject KamikazeFrame;
 		private bool KamikazeSelected = false;
@@ -33,7 +31,6 @@ namespace Blok3Game.GameStates
 				teamFrame.Origin = new Vector2(teamFrame.Width / 2, teamFrame.Height / 2);
 				teamFrame.Scale = 1.5f;
 				teamFrame.Position = new Vector2(GameEnvironment.Screen.X / 6 * (i + 1), GameEnvironment.Screen.Y / 3 * 1);
-
 				teamFrames.Add(teamFrame);
 				Add(teamFrame);
 			}
@@ -58,18 +55,19 @@ namespace Blok3Game.GameStates
 					}
 
 					if (openIndex == -1)
-						return; // All frames used, do nothing
+						return; 
 
 					UnitManager unitManager = new UnitManager();
 					UnitType kamikaze = unitManager.Kamikaze;
 					SelectedList.Add(kamikaze);
 
 					var KamikazeFrame = new SpriteGameObject("Images/Units/BlueKamikaze", 0, "KamikazeFrame");
+					KamikazeFrame.Origin = new Vector2(KamikazeFrame.Width / 2, KamikazeFrame.Height / 2);
 					KamikazeFrame.Scale = 2f;
-					KamikazeFrame.Position = teamFrames[openIndex].Position - new Vector2(45, 45); // Adjust position to be above the frame
+					KamikazeFrame.Position = teamFrames[openIndex].Position; 
 					Add(KamikazeFrame);
 
-					frameUsed[openIndex] = true; // Mark the frame as used
+					frameUsed[openIndex] = true; 
 				}
 			};
 
@@ -92,18 +90,19 @@ namespace Blok3Game.GameStates
 					}
 
 					if (openIndex == -1)
-						return; // All frames used, do nothing
+						return; 
 
 					UnitManager unitManager = new UnitManager();
 					UnitType knightGuy = unitManager.KnightGuy;
 					SelectedList.Add(knightGuy);
 
 					var KnightFrame = new SpriteGameObject("Images/Units/BlueKnight", 0, "KnightFrame");
+					KnightFrame.Origin = new Vector2(KnightFrame.Width / 2, KnightFrame.Height / 2);
 					KnightFrame.Scale = 2f;
-					KnightFrame.Position = teamFrames[openIndex].Position - new Vector2(45, 45); // Adjust position to be above the frame
+					KnightFrame.Position = teamFrames[openIndex].Position; 
 					Add(KnightFrame);
 
-					frameUsed[openIndex] = true; // Mark the frame as used
+					frameUsed[openIndex] = true; 
 				}
 			};
 
@@ -115,6 +114,8 @@ namespace Blok3Game.GameStates
 			Add(KamikazeButton);
 			Add(KnightButton);
 			Add(WizardButton);
+
+			//TODO: add if statement for continue if 3 units selected
 		}
 	}
 }
