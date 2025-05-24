@@ -12,14 +12,14 @@ namespace Blok3Game.GameStates
 	{
 		// frames for selected units
 		//TODO; make frames object in forloop
-		private SpriteGameObject Frame1;
-		private SpriteGameObject Frame2;
-		private SpriteGameObject Frame3;
 
 		public SpriteGameObject teamFrame;
-		List<SpriteGameObject> teamFrames = new List<SpriteGameObject>();
 		private SpriteGameObject KamikazeFrame;
+		private bool KamikazeSelected = false;
 		private SpriteGameObject KnightFrame;
+		private bool KnightSelected = false;
+
+		List<SpriteGameObject> teamFrames = new List<SpriteGameObject>();
 		private List<UnitType> SelectedList = new List<UnitType>();
 		List<bool> frameUsed = new List<bool> { false, false, false };
 
@@ -44,8 +44,9 @@ namespace Blok3Game.GameStates
 			KamikazeButton.Text = " ";
 			KamikazeButton.Clicked += (sender) =>
 			{
-				if (SelectedList.Count < 3)
+				if (SelectedList.Count < 3 && !KamikazeSelected)
 				{
+					KamikazeSelected = true;
 					int openIndex = -1;
 					for (int i = 0; i < frameUsed.Count; i++)
 					{
@@ -64,8 +65,8 @@ namespace Blok3Game.GameStates
 					SelectedList.Add(kamikaze);
 
 					var KamikazeFrame = new SpriteGameObject("Images/Units/BlueKamikaze", 0, "KamikazeFrame");
-					KamikazeFrame.Scale = 1.5f;
-					KamikazeFrame.Position = teamFrames[openIndex].Position;
+					KamikazeFrame.Scale = 2f;
+					KamikazeFrame.Position = teamFrames[openIndex].Position - new Vector2(45, 45); // Adjust position to be above the frame
 					Add(KamikazeFrame);
 
 					frameUsed[openIndex] = true; // Mark the frame as used
@@ -75,6 +76,36 @@ namespace Blok3Game.GameStates
 
 			Button KnightButton = new Button(new Vector2(GameEnvironment.Screen.X / 6 * 2, GameEnvironment.Screen.Y / 3 * 2), 1f, "UnitButtons/Knight_Button@1x4");
 			KnightButton.Text = " ";
+			KnightButton.Clicked += (sender) =>
+			{
+				if (SelectedList.Count < 3 && !KnightSelected)
+				{
+					KnightSelected = true;
+					int openIndex = -1;
+					for (int i = 0; i < frameUsed.Count; i++)
+					{
+						if (!frameUsed[i])
+						{
+							openIndex = i;
+							break;
+						}
+					}
+
+					if (openIndex == -1)
+						return; // All frames used, do nothing
+
+					UnitManager unitManager = new UnitManager();
+					UnitType knightGuy = unitManager.KnightGuy;
+					SelectedList.Add(knightGuy);
+
+					var KnightFrame = new SpriteGameObject("Images/Units/BlueKnight", 0, "KnightFrame");
+					KnightFrame.Scale = 2f;
+					KnightFrame.Position = teamFrames[openIndex].Position - new Vector2(45, 45); // Adjust position to be above the frame
+					Add(KnightFrame);
+
+					frameUsed[openIndex] = true; // Mark the frame as used
+				}
+			};
 
 
 
