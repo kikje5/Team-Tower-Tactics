@@ -141,8 +141,7 @@ namespace Blok3Game.GameStates
 						frameUsed[openIndex] = true;
 					}
 				}
-			}
-				;
+			};
 
 			Add(KamikazeButton);
 			Add(KnightButton);
@@ -161,5 +160,7 @@ namespace Blok3Game.GameStates
 			}
 
 		}
+		
 	}
 }
+
