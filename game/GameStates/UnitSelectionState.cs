@@ -1,7 +1,8 @@
+using System.Collections.Generic;
 using Blok3Game.Engine.GameObjects;
-
 using Blok3Game.Engine.UI;
 using Microsoft.Xna.Framework;
+using Blok3Game.Units;
 using Microsoft.Xna.Framework.Graphics;
 
 
@@ -9,12 +10,16 @@ namespace Blok3Game.GameStates
 {
 	public class UnitSelectionState : GameObjectList
 	{
+		// frames for selected units
 		private SpriteGameObject Frame1;
 		private SpriteGameObject Frame2;
 		private SpriteGameObject Frame3;
 
+		private List<UnitType> SelectedList = new List<UnitType>();
+
 		public UnitSelectionState() : base()
 		{
+
 			// team frames
 			Frame1 = new SpriteGameObject("Images/UI/UnitButtons/UnitFrame", 0, "Frame1");
 			Frame1.Scale = 1.5f;
