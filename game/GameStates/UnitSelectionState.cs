@@ -11,10 +11,12 @@ namespace Blok3Game.GameStates
 	public class UnitSelectionState : GameObjectList
 	{
 		// frames for selected units
+		//TODO; make frames object in forloop
 		private SpriteGameObject Frame1;
 		private SpriteGameObject Frame2;
 		private SpriteGameObject Frame3;
-
+		private SpriteGameObject KamikazeFrame;
+		private SpriteGameObject KnightFrame;
 		private List<UnitType> SelectedList = new List<UnitType>();
 
 		public UnitSelectionState() : base()
@@ -46,17 +48,31 @@ namespace Blok3Game.GameStates
 			// unit buttons
 			Button KamikazeButton = new Button(new Vector2(GameEnvironment.Screen.X / 6 * 3, GameEnvironment.Screen.Y / 3 * 2), 1f, "UnitButtons/Kamikaze_Button@1x4");
 			KamikazeButton.Text = " ";
+			KamikazeButton.Clicked += (sender) =>
+			{
+				if (SelectedList.Count < 3)
+				{
+					{
+						UnitManager unitManager = new UnitManager();
+						UnitType kamikaze = unitManager.Kamikaze;
+						SelectedList.Add(kamikaze);
+						KamikazeFrame = new SpriteGameObject("Images/Units/BlueKamikaze", 0, "KamikazeFrame");
+						Add(KamikazeFrame);
+						KamikazeFrame.Position = Frame1.Position;
+						Frame1.Visible = true;
+					}
+				}
+
+			};
+
+
 			Button KnightButton = new Button(new Vector2(GameEnvironment.Screen.X / 6 * 2, GameEnvironment.Screen.Y / 3 * 2), 1f, "UnitButtons/Knight_Button@1x4");
 			KnightButton.Text = " ";
+
+
+
 			Button WizardButton = new Button(new Vector2(GameEnvironment.Screen.X / 6 * 4, GameEnvironment.Screen.Y / 3 * 2), 1f, "UnitButtons/Wizard_Button@1x4");
 			WizardButton.Text = " ";
-
-
-
-
-
-
-
 
 			Add(KamikazeButton);
 			Add(KnightButton);
