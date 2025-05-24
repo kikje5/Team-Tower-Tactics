@@ -15,35 +15,29 @@ namespace Blok3Game.GameStates
 		private SpriteGameObject Frame1;
 		private SpriteGameObject Frame2;
 		private SpriteGameObject Frame3;
+
+		public SpriteGameObject teamFrame;
+		List<SpriteGameObject> teamFrames = new List<SpriteGameObject>();
 		private SpriteGameObject KamikazeFrame;
 		private SpriteGameObject KnightFrame;
 		private List<UnitType> SelectedList = new List<UnitType>();
+		List<bool> frameUsed = new List<bool> { false, false, false };
 
 		public UnitSelectionState() : base()
 		{
 
 			// team frames
-			Frame1 = new SpriteGameObject("Images/UI/UnitButtons/UnitFrame", 0, "Frame1");
-			Frame1.Scale = 1.5f;
-			Frame1.Origin = new Vector2(Frame1.Width / 2, Frame1.Height / 2);
-			Frame1.Position = new Vector2(GameEnvironment.Screen.X / 2 - Frame1.Width, GameEnvironment.Screen.Y / 3 * 1);
-			Add(Frame1);
+			for (int i = 0; i < 3; i++)
+			{
+				var teamFrame = new SpriteGameObject("Images/UI/UnitButtons/UnitFrame", 0, "TeamFrame" + i);
+				teamFrame.Origin = new Vector2(teamFrame.Width / 2, teamFrame.Height / 2);
+				teamFrame.Scale = 1.5f;
+				teamFrame.Position = new Vector2(GameEnvironment.Screen.X / 6 * (i + 1), GameEnvironment.Screen.Y / 3 * 1);
 
-			Frame2 = new SpriteGameObject("Images/UI/UnitButtons/UnitFrame", 0, "Frame2");
-			Frame2.Scale = 1.5f;
+				teamFrames.Add(teamFrame);
+				Add(teamFrame);
+			}
 
-			Frame2.Origin = new Vector2(Frame2.Width / 2, Frame2.Height / 2);
-			Frame2.Position = new Vector2(GameEnvironment.Screen.X / 2, GameEnvironment.Screen.Y / 3 * 1);
-			Add(Frame2);
-
-			Frame3 = new SpriteGameObject("Images/UI/UnitButtons/UnitFrame", 0, "Frame3");
-			Frame3.Scale = 1.5f;
-
-			Frame3.Origin = new Vector2(Frame3.Width / 2, Frame3.Height / 2);
-			Frame3.Position = new Vector2(GameEnvironment.Screen.X / 2 + Frame3.Width, GameEnvironment.Screen.Y / 3 * 1);
-			Add(Frame3);
-
-			//	_texture = GameEnvironment.AssetManager.GetSprite("Images/UI/UnitButtons/UnitFrame");
 
 			// unit buttons
 			Button KamikazeButton = new Button(new Vector2(GameEnvironment.Screen.X / 6 * 3, GameEnvironment.Screen.Y / 3 * 2), 1f, "UnitButtons/Kamikaze_Button@1x4");
@@ -52,17 +46,30 @@ namespace Blok3Game.GameStates
 			{
 				if (SelectedList.Count < 3)
 				{
+					int openIndex = -1;
+					for (int i = 0; i < frameUsed.Count; i++)
 					{
-						UnitManager unitManager = new UnitManager();
-						UnitType kamikaze = unitManager.Kamikaze;
-						SelectedList.Add(kamikaze);
-						KamikazeFrame = new SpriteGameObject("Images/Units/BlueKamikaze", 0, "KamikazeFrame");
-						Add(KamikazeFrame);
-						KamikazeFrame.Position = Frame1.Position;
-						Frame1.Visible = true;
+						if (!frameUsed[i])
+						{
+							openIndex = i;
+							break;
+						}
 					}
-				}
 
+					if (openIndex == -1)
+						return; // All frames used, do nothing
+
+					UnitManager unitManager = new UnitManager();
+					UnitType kamikaze = unitManager.Kamikaze;
+					SelectedList.Add(kamikaze);
+
+					var KamikazeFrame = new SpriteGameObject("Images/Units/BlueKamikaze", 0, "KamikazeFrame");
+					KamikazeFrame.Scale = 1.5f;
+					KamikazeFrame.Position = teamFrames[openIndex].Position;
+					Add(KamikazeFrame);
+
+					frameUsed[openIndex] = true; // Mark the frame as used
+				}
 			};
 
 
