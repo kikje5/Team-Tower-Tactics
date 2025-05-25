@@ -285,6 +285,18 @@
 /processorParam:TextureFormat=Color
 /build:Images/UI/TitleScreen.png
 
+#begin Images/UI/UnitButtons/Banshee_Button1x4.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Images/UI/UnitButtons/Banshee_Button1x4.png;Images/UI/UnitButtons/Banshee_Button@1x4.png
+
 #begin Images/UI/UnitButtons/Kamikaze_Button@1x4.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -333,6 +345,18 @@
 /processorParam:TextureFormat=Color
 /build:Images/UI/UnitButtons/Wizard_Button@1x4.png
 
+#begin Images/UI/UnitButtons/Yeti_Button1x4.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Images/UI/UnitButtons/Yeti_Button1x4.png;Images/UI/UnitButtons/Yeti_Button@1x4.png
+
 #begin Images/UI/WinScreen.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -344,6 +368,18 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:Images/UI/WinScreen.png
+
+#begin Images/Units/Banshee.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Images/Units/Banshee.png
 
 #begin Images/Units/BlueKamikaze.png
 /importer:TextureImporter
@@ -416,4 +452,16 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:Images/Units/RedKnight.png
+
+#begin Images/Units/Yeti.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Images/Units/Yeti.png
 
