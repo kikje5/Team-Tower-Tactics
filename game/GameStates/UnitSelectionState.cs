@@ -13,6 +13,8 @@ namespace Blok3Game.GameStates
 	{
 		// frames for selected units
 		public SpriteGameObject teamFrame;
+
+		private SpriteGameObject _selectionTitle;
 		private bool KamikazeSelected = false;
 		private bool BansheeSelected = false;
 		private bool KnightSelected = false;
@@ -27,13 +29,19 @@ namespace Blok3Game.GameStates
 		public UnitSelectionState() : base()
 		{
 
+			_selectionTitle = new SpriteGameObject("Images/UI/Selection_Title", 0, "UnitSelectionTitle");
+			_selectionTitle.Scale = 0.3f;
+			_selectionTitle.Origin = new Vector2(_selectionTitle.Width / 2, _selectionTitle.Height / 2);
+			_selectionTitle.Position = new Vector2(GameEnvironment.Screen.X/4, 30);
+			Add(_selectionTitle);
+
 			// team frames
 			for (int i = 0; i < 3; i++)
 			{
 				var teamFrame = new SpriteGameObject("Images/UI/UnitButtons/UnitFrame", 0, "TeamFrame" + i);
 				teamFrame.Origin = new Vector2(teamFrame.Width / 2, teamFrame.Height / 2);
-				teamFrame.Scale = 1.5f;
-				teamFrame.Position = new Vector2(GameEnvironment.Screen.X / 6 * (i + 1), GameEnvironment.Screen.Y / 3 * 1);
+				teamFrame.Scale = 1.3f;
+				teamFrame.Position = new Vector2(GameEnvironment.Screen.X /8 * (i + 3), 250);
 				teamFrames.Add(teamFrame);
 				Add(teamFrame);
 			}
