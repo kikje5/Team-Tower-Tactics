@@ -4,6 +4,7 @@ using Blok3Game.Engine.UI;
 using Microsoft.Xna.Framework;
 using Blok3Game.Units;
 using Microsoft.Xna.Framework.Graphics;
+using System.Runtime.CompilerServices;
 
 //TODO add server logic to handle unit selection for placement
 namespace Blok3Game.GameStates
@@ -13,8 +14,11 @@ namespace Blok3Game.GameStates
 		// frames for selected units
 		public SpriteGameObject teamFrame;
 		private bool KamikazeSelected = false;
+		private bool BansheeSelected = false;
 		private bool KnightSelected = false;
 		private bool WizardSelected = false;
+		private bool YetiSelected = false;
+
 
 		List<SpriteGameObject> teamFrames = new List<SpriteGameObject>();
 		private List<UnitType> SelectedList = new List<UnitType>();
@@ -36,7 +40,80 @@ namespace Blok3Game.GameStates
 
 
 			// unit buttons
-			Button KamikazeButton = new Button(new Vector2(GameEnvironment.Screen.X / 6 * 3, GameEnvironment.Screen.Y / 3 * 2), 1f, "UnitButtons/Kamikaze_Button@1x4");
+
+			// defence units
+			Button KnightButton = new Button(new Vector2(GameEnvironment.Screen.X / 12 * 1, GameEnvironment.Screen.Y / 3 * 2), 1f, "UnitButtons/Knight_Button@1x4");
+			KnightButton.Text = " ";
+			KnightButton.Clicked += (sender) =>
+			{
+				if (SelectedList.Count < 3 && !KnightSelected)
+				{
+					KnightSelected = true;
+					int openIndex = -1;
+					for (int i = 0; i < frameUsed.Count; i++)
+					{
+						if (!frameUsed[i])
+						{
+							openIndex = i;
+							break;
+						}
+					}
+
+					if (openIndex == -1)
+						return;
+
+					UnitManager unitManager = new UnitManager();
+					UnitType knightGuy = unitManager.KnightGuy;
+					SelectedList.Add(knightGuy);
+
+					var KnightFrame = new SpriteGameObject("Images/Units/BlueKnight", 0, "KnightFrame");
+					KnightFrame.Origin = new Vector2(KnightFrame.Width / 2, KnightFrame.Height / 2);
+					KnightFrame.Scale = 2f;
+					KnightFrame.Position = teamFrames[openIndex].Position;
+					Add(KnightFrame);
+
+					frameUsed[openIndex] = true;
+				}
+			};
+
+			Button YetiButton = new Button(new Vector2(GameEnvironment.Screen.X / 12 * 2, GameEnvironment.Screen.Y / 3 * 2), 1f, "UnitButtons/Yeti_Button@1x4");
+			YetiButton.Text = " ";
+			YetiButton.Clicked += (sender) =>
+			{
+				{
+					if (SelectedList.Count < 3 && !YetiSelected)
+					{
+						YetiSelected = true;
+						int openIndex = -1;
+						for (int i = 0; i < frameUsed.Count; i++)
+						{
+							if (!frameUsed[i])
+							{
+								openIndex = i;
+								break;
+							}
+						}
+
+						if (openIndex == -1)
+							return;
+
+						UnitManager unitManager = new UnitManager();
+						UnitType Yeti = unitManager.Yeti;
+						SelectedList.Add(Yeti);
+
+						var YetiFrame = new SpriteGameObject("Images/Units/Yeti", 0, "YetiFrame");
+						YetiFrame.Origin = new Vector2(YetiFrame.Width / 2, YetiFrame.Height / 2);
+						YetiFrame.Scale = 2f;
+						YetiFrame.Position = teamFrames[openIndex].Position;
+						Add(YetiFrame);
+
+						frameUsed[openIndex] = true;
+					}
+				}
+			};
+
+			// attack units
+			Button KamikazeButton = new Button(new Vector2(GameEnvironment.Screen.X / 12 * 5, GameEnvironment.Screen.Y / 3 * 2), 1f, "UnitButtons/Kamikaze_Button@1x4");
 			KamikazeButton.Text = " ";
 			KamikazeButton.Clicked += (sender) =>
 			{
@@ -71,13 +148,14 @@ namespace Blok3Game.GameStates
 			};
 
 
-			Button KnightButton = new Button(new Vector2(GameEnvironment.Screen.X / 6 * 2, GameEnvironment.Screen.Y / 3 * 2), 1f, "UnitButtons/Knight_Button@1x4");
-			KnightButton.Text = " ";
-			KnightButton.Clicked += (sender) =>
+
+			Button BansheeButton = new Button(new Vector2(GameEnvironment.Screen.X / 12 * 6, GameEnvironment.Screen.Y / 3 * 2), 1f, "UnitButtons/Banshee_Button@1x4");
+			BansheeButton.Text = " ";
+			BansheeButton.Clicked += (sender) =>
 			{
-				if (SelectedList.Count < 3 && !KnightSelected)
+				if (SelectedList.Count < 3 && !BansheeSelected)
 				{
-					KnightSelected = true;
+					BansheeSelected = true;
 					int openIndex = -1;
 					for (int i = 0; i < frameUsed.Count; i++)
 					{
@@ -92,22 +170,23 @@ namespace Blok3Game.GameStates
 						return;
 
 					UnitManager unitManager = new UnitManager();
-					UnitType knightGuy = unitManager.KnightGuy;
-					SelectedList.Add(knightGuy);
+					UnitType Banshee = unitManager.Banshee;
+					SelectedList.Add(Banshee);
 
-					var KnightFrame = new SpriteGameObject("Images/Units/BlueKnight", 0, "KnightFrame");
-					KnightFrame.Origin = new Vector2(KnightFrame.Width / 2, KnightFrame.Height / 2);
-					KnightFrame.Scale = 2f;
-					KnightFrame.Position = teamFrames[openIndex].Position;
-					Add(KnightFrame);
+					var BansheeFrame = new SpriteGameObject("Images/Units/Banshee", 0, "BansheeFrame");
+					BansheeFrame.Origin = new Vector2(BansheeFrame.Width / 2, BansheeFrame.Height / 2);
+					BansheeFrame.Scale = 2f;
+					BansheeFrame.Position = teamFrames[openIndex].Position;
+					Add(BansheeFrame);
 
 					frameUsed[openIndex] = true;
 				}
 			};
+			// suport units
 
 
 
-			Button WizardButton = new Button(new Vector2(GameEnvironment.Screen.X / 6 * 4, GameEnvironment.Screen.Y / 3 * 2), 1f, "UnitButtons/Wizard_Button@1x4");
+			Button WizardButton = new Button(new Vector2(GameEnvironment.Screen.X / 12 * 9, GameEnvironment.Screen.Y / 3 * 2), 1f, "UnitButtons/Wizard_Button@1x4");
 			WizardButton.Text = " ";
 			WizardButton.Clicked += (sender) =>
 			{
@@ -142,10 +221,14 @@ namespace Blok3Game.GameStates
 					}
 				}
 			};
+			Add(KnightButton);
+			Add(YetiButton);
 
 			Add(KamikazeButton);
-			Add(KnightButton);
+			Add(BansheeButton);
+
 			Add(WizardButton);
+
 
 			//TODO: add if statement for continue if 3 units selected
 			if (SelectedList.Count > 2)
@@ -160,7 +243,7 @@ namespace Blok3Game.GameStates
 			}
 
 		}
-		
+
 	}
 }
 
