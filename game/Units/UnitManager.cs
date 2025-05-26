@@ -34,7 +34,7 @@ public class UnitManager
 
         Golem = new UnitType("Golem", null, UnitCoreClass.Defence, 5, 20, 5, 8, 1, 1, 1, null, 3);
         Yeti = new UnitType("Yeti", null, UnitCoreClass.Defence, 5, 20, 5, 6, 1, 1, 2, null, 3);
-        KnightGuy = new UnitType("KnightGuy", "Images/Units/RedKnight", UnitCoreClass.Defence, 10, 20, 5, 5, 2, 1, 1, null, 1);
+        KnightGuy = new UnitType("KnightGuy", "Images/Units/RedKnight", UnitCoreClass.Defence, 10, 20, 5, 5, 2, 1, 1, null, 0);
 
         TileInterupter = new UnitType("TileInterupter", null, UnitCoreClass.Support, 5, 13, 2, 13, 2, 1, 1, null, 0);
         Wizard = new UnitType("Wizard", null, UnitCoreClass.Support, 5, 12, 2, 12, 1, 1, 1, null, 0);
@@ -80,16 +80,22 @@ public class UnitManager
     private bool PreformAbilitySendPacket(Vector2Int mousePos, Unit[] allUnits, Unit self, Tower[] allTowers)
     {
         var target = CheckMouseCollision(mousePos, allUnits); //sets the target
-        var targetTower = CheckMouseCollision(mousePos, allTowers); //sets the target
-        if (target == null && targetTower == null && (self.UnitType.CheckCase != 4 || self.UnitType.CheckCase != 5)) //If the mouse did not click a unit except case 4 and 5
+        if (target == null && (self.UnitType.CheckCase != 4 || self.UnitType.CheckCase != 5)) //If the mouse did not click a unit except case 4 and 5
         {
             return false;
         }
         //TODO: add switch case to use the correct check and send the correct packet
         switch (self.UnitType.CheckCase)
         {
-            case 1: //Targets Enemy
-                if (CheckIfTargetIsValidEnemy(self, target) || CheckIfTargetIsValidEnemy(self, targetTower)) //Check if target is valid
+            case 0: //Targets Enemy unit
+                if (CheckIfTargetIsValidEnemy(self, target)) //Check if target is valid
+                {
+                    //TODO: send packet
+                    return true;
+                }
+                break;
+            case 1: //Targets Enemy unit or tower
+                if (CheckIfTargetIsValidEnemy(self, target)) //Check if target is valid
                 {
                     //TODO: send packet
                     return true;
@@ -124,7 +130,7 @@ public class UnitManager
                 }
                 break;
             case 6: //Targets occupied grid (assasin)
-                if (CheckIfTargetIsValidGAssasin(target, self, mousePos) || CheckIfTargetIsValidGAssasin(targetTower, self, mousePos)) //Check if target is valid
+                if (CheckIfTargetIsValidGAssasin(target, self, mousePos)) //Check if target is valid
                 {
                     //TODO: send packet
                     return true;
