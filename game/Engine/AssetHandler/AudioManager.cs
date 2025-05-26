@@ -4,6 +4,7 @@ using System.IO;
 using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Media;
+using Blok3Game.Engine.Settings;
 
 namespace Blok3Game.Engine.AssetHandler
 {
@@ -20,17 +21,14 @@ namespace Blok3Game.Engine.AssetHandler
         private readonly Dictionary<string, Song> songs = new Dictionary<string, Song>();
         private readonly Dictionary<string, SoundEffect> soundEffects = new Dictionary<string, SoundEffect>();
 
-        /// <summary>
-        /// Music volume property.
-        /// </summary>
-        /// <remarks> Use this to change the music volume. </remarks>
-        public float MusicVolume { get; set; } = 0.5f;
-
-        /// <summary>
-        ///     Sound effect volume property.
-        /// </summary>
-        /// <remarks> Use this to change the sound effects volume. </remarks>
-        public float EffectVolume { get; set; } = 0.5f;
+        public float MusicVolume
+        {
+            get => GlobalSettingsManager.Settings.MusicVolume * 0.01f * GlobalSettingsManager.Settings.MasterVolume * 0.01f;
+        }
+        public float EffectVolume
+        {
+            get => GlobalSettingsManager.Settings.SfxVolume * 0.01f * GlobalSettingsManager.Settings.MasterVolume * 0.01f;
+        }
 
         /// <summary>
         ///     Loads all sound effect assets.
@@ -81,7 +79,7 @@ namespace Blok3Game.Engine.AssetHandler
         /// <summary>
         /// Play song from the song dictionary
         /// </summary>
-        /// <param name="assetName"> 
+        /// <param name="assetName">
 		/// Song file to start playing, without the extension. This name should be the samen as the file name.
 		/// </param>
         /// <param name="repeat">
