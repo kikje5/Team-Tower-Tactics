@@ -246,7 +246,14 @@ public class UnitManager
 
     private bool CheckIfTargetIsValidFlameFoot(Unit self, Unit[] allUnits, Tower[] allTowers, Vector2Int mousePos)
     {
-        if (self.Position.Distance(mousePos) > self.UnitType.SpecialMoveRange) //TODO: fix only going 1/2 up/down/left/right
+        if (self.Position.Distance(mousePos) > self.UnitType.SpecialMoveRange) //if space is out of reach
+        {
+            return false;
+        }
+
+        var xDistance = Math.Abs(self.Position.X - mousePos.X);
+        var yDistance = Math.Abs(self.Position.Y - mousePos.Y);
+        if (xDistance != 0 && yDistance != 0) //if the line between ability using unit and target space is not horizontal or verticle
         {
             return false;
         }
@@ -259,7 +266,7 @@ public class UnitManager
             }
         }
 
-        for (var i = 0; i < 2; i++)
+        for (var i = 0; i < allTowers.Length; i++)
         {
             if (allTowers[i].IsAlive && allTowers[i].Position.Equals(mousePos)) //Checks if tile is occupied
             {
