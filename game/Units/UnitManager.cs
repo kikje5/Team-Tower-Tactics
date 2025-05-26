@@ -124,7 +124,7 @@ public class UnitManager
                 }
                 break;
             case 6: //Targets occupied grid (assasin)
-                if (CheckIfTargetIsValidGAssasin(target, self, mousePos)) //Check if target is valid
+                if (CheckIfTargetIsValidGAssasin(target, self, mousePos) || CheckIfTargetIsValidGAssasin(targetTower, self, mousePos)) //Check if target is valid
                 {
                     //TODO: send packet
                     return true;
@@ -412,6 +412,22 @@ public class UnitManager
     }
 
     private bool CheckIfTargetIsValidGAssasin(Unit target, Unit self, Vector2Int mousePos)
+    {
+        var TileArray = GetTilesForAssasinTarget(self, mousePos);
+        if (TileArray != null)
+        {
+            for (int i = 0; i < TileArray.Length; i++) //Checks to see if the target is on the tileSet
+            {
+                if (TileArray[i] == target.Position && target.IsAlive && target.TeamColor != self.TeamColor)
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private bool CheckIfTargetIsValidGAssasin(Tower target, Unit self, Vector2Int mousePos)
     {
         var TileArray = GetTilesForAssasinTarget(self, mousePos);
         if (TileArray != null)
