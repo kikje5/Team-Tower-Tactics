@@ -246,7 +246,7 @@ public class UnitManager
 
     private bool CheckIfTargetIsValidFlameFoot(Unit self, Unit[] allUnits, Tower[] allTowers, Vector2Int mousePos)
     {
-        if (self.Position.Distance(mousePos) > self.UnitType.SpecialMoveRange)
+        if (self.Position.Distance(mousePos) > self.UnitType.SpecialMoveRange) //TODO: fix only going 1/2 up/down/left/right
         {
             return false;
         }
@@ -269,8 +269,9 @@ public class UnitManager
         return true;
     }
 
-    private Vector2Int[] GetTilesForFlameFoot(Unit self, Vector2Int mousePos) //I could use for loops equal to distance to shorten it maybe?
+    private Vector2Int[] GetTilesForFlameFootTarget(Unit self, Vector2Int mousePos) //I could use for loops equal to distance to shorten it maybe?
     { //returns array of tiles, each tile will gain an effect except the last one in array which is where the unit will move to
+      //this is for tiles it attacks
         if (self.Position.X + 2 == mousePos.X && self.Position.Y == mousePos.Y)
         {
             var TileArray = new Vector2Int[3];
@@ -341,7 +342,7 @@ public class UnitManager
         return null;
     }
 
-    private Vector2Int[] GetTilesForAssasin(Unit self, Vector2Int mousePos)
+    private Vector2Int[] GetTilesForAssasinTarget(Unit self, Vector2Int mousePos) //For the tiles it attacks
     {
         var xDistance = Math.Abs(self.Position.X - mousePos.X);
         var yDistance = Math.Abs(self.Position.Y - mousePos.Y);
@@ -387,7 +388,7 @@ public class UnitManager
 
     private bool CheckIfTargetIsValidGAssasin(Unit target, Unit self, Vector2Int mousePos)
     {
-        var TileArray = GetTilesForAssasin(self, mousePos);
+        var TileArray = GetTilesForAssasinTarget(self, mousePos);
         if (TileArray != null)
         {
             for (int i = 0; i < TileArray.Length; i++) //checks if atleast 1 of the grouped tiles is occupied(if the player clicks an empty tile, but a diffrent tile in the group is occupied it still works)
@@ -417,7 +418,7 @@ public class UnitManager
 
     public TileEffect[] FlameFootAbility(Unit self, Vector2Int mousePos)
     {
-        var tiles = GetTilesForFlameFoot(self, mousePos); //TODO: check if tiles will work or if we need tiles[]
+        var tiles = GetTilesForFlameFootTarget(self, mousePos); //TODO: check if tiles will work or if we need tiles[]
         var effectedTiles = new TileEffect[tiles.Length - 1];
         for (int i = 0; i < tiles.Length - 1; i++)
         {
@@ -488,5 +489,83 @@ public class UnitManager
         TileArray[7] = new Vector2Int(self.Position.X, self.Position.Y - 1);
         TileArray[8] = new Vector2Int(self.Position.X + 1, self.Position.Y - 1);
         return TileArray;
+    }
+
+    public Vector2Int[] GetTilesGrid(Unit self, int boardSizeX, int boardSizeY)
+    {
+        List<Vector2Int> reachableSquares = new List<Vector2Int>();
+        for (int x = 0; x <= boardSizeX; x++)
+        {
+            for (int y = 0; y <= boardSizeY; y++)
+            {
+                Vector2Int gridPosition = new Vector2Int(x, y);
+                if (CheckIfTargetIsValidGrid(self, gridPosition))
+                {
+                    reachableSquares.Add(gridPosition);
+                }
+            }
+        }
+        return reachableSquares.ToArray();
+    }
+
+    public Vector2Int[] GetTilesAssasinClick(Unit self) //this is for tiles to draw when showing targatable squares
+    {
+        List<Vector2Int> reachableSquares = new List<Vector2Int>();
+
+        var positionForCheckTopRight = new Vector2Int(self.Position.X + 1, self.Position.Y - 1);
+        var positionForCheckTopLeft = new Vector2Int(self.Position.X - 1, self.Position.Y - 1);
+        var positionForCheckBottomRight = new Vector2Int(self.Position.X + 1, self.Position.Y + 1);
+        var positionForCheckBottomLeft = new Vector2Int(self.Position.X - 1, self.Position.Y + 1);
+
+        var tileSetTopRight = GetTilesForAssasinTarget(self, positionForCheckTopRight);
+        var tileSetTopLeft = GetTilesForAssasinTarget(self, positionForCheckTopLeft);
+        var tileSetBottomRight = GetTilesForAssasinTarget(self, positionForCheckBottomRight);
+        var tileSetBottomLeft = GetTilesForAssasinTarget(self, positionForCheckBottomLeft);
+
+        for (int i = 0; i < tileSetTopRight.Length; i++) //All have the same length, i only picked topright because i had to pick any 1 of them
+        {
+            reachableSquares.Add(tileSetTopRight[i]);
+            reachableSquares.Add(tileSetTopLeft[i]);
+            reachableSquares.Add(tileSetBottomRight[i]);
+            reachableSquares.Add(tileSetBottomLeft[i]);
+        }
+        return reachableSquares.ToArray(); //This returns all tiles in the 3 space diagonal shape, even when it can not be targeted
+        //The reason for this is that to check all 4 tilesets for all enemy units would need to many for loops and that might cause lag
+    }
+
+    public Vector2Int[] GetTilesForFlameFootClick(Unit self, Unit[] allUnits, Tower[] allTowers) //this is for tiles to draw when showing targatable squares
+    {
+        List<Vector2Int> reachableSquares = new List<Vector2Int>();
+
+        var positionForCheckTop = new Vector2Int(self.Position.X, self.Position.Y - 2);
+        var positionForCheckLeft = new Vector2Int(self.Position.X - 2, self.Position.Y);
+        var positionForCheckRight = new Vector2Int(self.Position.X + 2, self.Position.Y);
+        var positionForCheckBottom = new Vector2Int(self.Position.X, self.Position.Y - 2);
+
+        var tileSetTop = GetTilesForFlameFootTarget(self, positionForCheckTop);
+        var tileSetLeft = GetTilesForFlameFootTarget(self, positionForCheckLeft);
+        var tileSetRight = GetTilesForFlameFootTarget(self, positionForCheckRight);
+        var tileSetBottom = GetTilesForFlameFootTarget(self, positionForCheckBottom);
+
+        for (int i = 1; i < tileSetTop.Length; i++) //All have the same length, i only picked topright because i had to pick any 1 of them
+        { //Starts at 1 because we dont want the tile currently occupied by the user, only the tiles it can move to
+            if (CheckIfTargetIsValidFlameFoot(self, allUnits, allTowers, tileSetTop[i]))
+            {
+                reachableSquares.Add(tileSetTop[i]);
+            }
+            if (CheckIfTargetIsValidFlameFoot(self, allUnits, allTowers, tileSetLeft[i]))
+            {
+                reachableSquares.Add(tileSetLeft[i]); ;
+            }
+            if (CheckIfTargetIsValidFlameFoot(self, allUnits, allTowers, tileSetRight[i]))
+            {
+                reachableSquares.Add(tileSetRight[i]);
+            }
+            if (CheckIfTargetIsValidFlameFoot(self, allUnits, allTowers, tileSetBottom[i]))
+            {
+                reachableSquares.Add(tileSetBottom[i]);
+            }
+        }
+        return reachableSquares.ToArray();
     }
 }
