@@ -80,7 +80,8 @@ public class UnitManager
     private bool PreformAbilitySendPacket(Vector2Int mousePos, Unit[] allUnits, Unit self, Tower[] allTowers)
     {
         var target = CheckMouseCollision(mousePos, allUnits); //sets the target
-        if (target == null && (self.UnitType.CheckCase != 4 || self.UnitType.CheckCase != 5)) //If the mouse did not click a unit except case 4 and 5
+        var targetTower = CheckMouseCollision(mousePos, allTowers); //sets the target
+        if (target == null && targetTower == null && (self.UnitType.CheckCase != 4 || self.UnitType.CheckCase != 5)) //If the mouse did not click a unit except case 4 and 5
         {
             return false;
         }
@@ -88,7 +89,7 @@ public class UnitManager
         switch (self.UnitType.CheckCase)
         {
             case 1: //Targets Enemy
-                if (CheckIfTargetIsValidEnemy(self, target)) //Check if target is valid
+                if (CheckIfTargetIsValidEnemy(self, target) || CheckIfTargetIsValidEnemy(self, targetTower)) //Check if target is valid
                 {
                     //TODO: send packet
                     return true;
@@ -247,6 +248,11 @@ public class UnitManager
     }
 
     private bool CheckIfTargetIsValidEnemy(Unit self, Unit target)
+    {
+        return (Vector2Int.Distance(self.Position, target.Position) <= self.UnitType.SpecialMoveRange && !(self.TeamColor == target.TeamColor));
+    }
+
+    private bool CheckIfTargetIsValidEnemy(Unit self, Tower target)
     {
         return (Vector2Int.Distance(self.Position, target.Position) <= self.UnitType.SpecialMoveRange && !(self.TeamColor == target.TeamColor));
     }
@@ -455,6 +461,19 @@ public class UnitManager
             target.CurrentHealth -= damageDealt;
         }
         if (target.CurrentHealth <= 0)
+        {
+            target.IsAlive = false;
+        }
+    }
+
+    public void HandleAbilityDamage(Tower target, int damage)
+    {
+        int damageDealt = damage - target.Defence;
+        if (damageDealt > 0) //to prevent negative damage from healing target tower
+        {
+            target.TowerCurrentHP -= damageDealt;
+        }
+        if (target.TowerCurrentHP <= 0)
         {
             target.IsAlive = false;
         }
