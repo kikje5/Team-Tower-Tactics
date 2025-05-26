@@ -59,6 +59,9 @@ public class GameState : GameObjectList
     Button AttackButton;
     Button EndTurnButton;
 
+    TurnOrderBar turnOrderBar;
+    private bool _newTurnOrder = false;
+
     Rectangle[] _moveableTiles;
     Rectangle[] _attackableTiles;
 
@@ -125,6 +128,9 @@ public class GameState : GameObjectList
 
         setSelectedUnit(currentTurnInCycle);
 
+        turnOrderBar = new TurnOrderBar(new Vector2(newBoardPosition.X, 8));
+        Add(turnOrderBar);
+
         turnTimeElapsed.Start();
     }
 
@@ -146,7 +152,7 @@ public class GameState : GameObjectList
         }
 
         SortTurnOrder(turnOrder);
-
+        _newTurnOrder = true;
         setSelectedUnit(0);
     }
 
@@ -178,6 +184,12 @@ public class GameState : GameObjectList
 
     public override void Update(GameTime gameTime)
     {
+        if (_newTurnOrder)
+        {
+            turnOrderBar.ClearEntries();
+            turnOrderBar.AddEntries(turnOrder);
+            _newTurnOrder = false;
+        }
         base.Update(gameTime);
         if (turnTimeElapsed.ElapsedMilliseconds >= 12000) //12000 milliseconds = 2 minutes
         {
@@ -517,6 +529,7 @@ public class GameState : GameObjectList
         {
             currentTurnInCycle = 0; //resets cycle
         }
+        turnOrderBar.SelectEntry(currentTurnInCycle); //Updates the turnOrderBar to show the current unit
         setSelectedUnit(currentTurnInCycle);
 
         if (!turnOrder[currentTurnInCycle].IsAlive && NextTurnFailSafe()) //If the enemy is Dead, repeats this function to skip their turn
