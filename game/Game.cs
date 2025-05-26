@@ -4,12 +4,17 @@ using Blok3Game.Engine.JSON;
 using Blok3Game.Engine.SocketIOClient;
 using Blok3Game.GameStates;
 using Blok3Game.Units;
+using System.Collections.Generic;
+using Blok3Game.Board;
 using Microsoft.Xna.Framework;
 
 namespace BaseProject
 {
     public class Game : GameEnvironment
     {
+        private TeamColor _teamColor;
+    	private GameBoard _gameBoard;
+		private List<Unit> _unitsToPlace;
 
         protected override void LoadContent()
         {
@@ -25,7 +30,7 @@ namespace BaseProject
             GameStateManager.AddGameState(GameStateManager.LOBBY_JOIN_GAME_STATE, new LobbyJoinGameState());
             GameStateManager.AddGameState(GameStateManager.LOBBY_WAIT_FOR_PLAYERS_STATE, new LobbyWaitForPlayersState());
             GameStateManager.AddGameState(GameStateManager.UNIT_SELECT_STATE, new UnitSelectionState());
-            GameStateManager.AddGameState(GameStateManager.UNIT_PLACE_STATE, new UnitPlacementState());
+            GameStateManager.AddGameState(GameStateManager.UNIT_PLACE_STATE, new UnitPlacementState(_gameBoard, _teamColor, _unitsToPlace));
             GameStateManager.AddGameState(GameStateManager.GAME_STATE, new GameState());
 
             GameStateManager.AddGameState(GameStateManager.TITLE_SCREEN, new TitleScreen());
@@ -33,7 +38,7 @@ namespace BaseProject
             GameStateManager.AddGameState(GameStateManager.SIGNUP, new SignUpScreen());
 
             GameStateManager.AddGameState(GameStateManager.WIN_SCREEN, new WinScreen());
-            GameStateManager.AddGameState(GameStateManager.WIN_SCREEN, new DrawScreen());
+            GameStateManager.AddGameState(GameStateManager.DRAW_SCREEN, new DrawScreen());
 
             GameStateManager.AddGameState(GameStateManager.GAMEOVER_SCREEN, new GameOverScreen());
 

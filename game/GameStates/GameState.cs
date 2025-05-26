@@ -15,6 +15,7 @@ namespace Blok3Game.GameStates;
 
 public enum TurnStates
 {
+    UnitPlacementState,
     OpponentsTurn,
     MyTurn,
     UnitMoving,
