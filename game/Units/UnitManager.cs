@@ -27,21 +27,27 @@ public class UnitManager
     public UnitManager()
     {
         //name, sprite, core, damage, health, defence, initiative, movement, attackrange, specialrange, special
-        Kamikaze = new UnitType("kamikaze", "Images/Units/BlueKamikaze", UnitCoreClass.Attack, 15, 5, 0, 20, 3, 1, 1, SpecialKamikaze);
-        FireFoot = new UnitType("FireFoot", null, UnitCoreClass.Attack, 15, 8, 0, 17, 3, 1, 3, null);
-        Assasin = new UnitType("Assasin", null, UnitCoreClass.Attack, 15, 6, 0, 18, 3, 1, 3, null);
-        Teleporter = new UnitType("Teleporter", null, UnitCoreClass.Attack, 10, 8, 0, 19, 4, 1, 1, null);
+        Kamikaze = new UnitType("kamikaze", "Images/Units/BlueKamikaze", UnitCoreClass.Attack, 15, 5, 0, 20, 3, 1, 1, SpecialKamikaze, 1);
+        FireFoot = new UnitType("FireFoot", null, UnitCoreClass.Attack, 15, 8, 0, 17, 3, 1, 3, null, 1);
+        Assasin = new UnitType("Assasin", null, UnitCoreClass.Attack, 15, 6, 0, 18, 3, 1, 3, null, 1);
+        Teleporter = new UnitType("Teleporter", null, UnitCoreClass.Attack, 10, 8, 0, 19, 4, 1, 1, null, 1);
 
-        Golem = new UnitType("Golem", null, UnitCoreClass.Defence, 5, 20, 5, 8, 1, 1, 1, null);
-        Yeti = new UnitType("Yeti", null, UnitCoreClass.Defence, 5, 20, 5, 6, 1, 1, 2, null);
-        KnightGuy = new UnitType("KnightGuy", "Images/Units/RedKnight", UnitCoreClass.Defence, 10, 20, 5, 5, 2, 1, 1, null);
+        Golem = new UnitType("Golem", null, UnitCoreClass.Defence, 5, 20, 5, 8, 1, 1, 1, null, 1);
+        Yeti = new UnitType("Yeti", null, UnitCoreClass.Defence, 5, 20, 5, 6, 1, 1, 2, null, 1);
+        KnightGuy = new UnitType("KnightGuy", "Images/Units/RedKnight", UnitCoreClass.Defence, 10, 20, 5, 5, 2, 1, 1, null, 1);
 
-        TileInterupter = new UnitType("TileInterupter", null, UnitCoreClass.Support, 5, 13, 2, 13, 2, 1, 1, null);
-        Wizard = new UnitType("Wizard", null, UnitCoreClass.Support, 5, 12, 2, 12, 1, 1, 1, null);
-        GreekGod = new UnitType("GreekGod", null, UnitCoreClass.Support, 5, 12, 2, 11, 2, 1, 2, null);
+        TileInterupter = new UnitType("TileInterupter", null, UnitCoreClass.Support, 5, 13, 2, 13, 2, 1, 1, null, 1);
+        Wizard = new UnitType("Wizard", null, UnitCoreClass.Support, 5, 12, 2, 12, 1, 1, 1, null, 1);
+        GreekGod = new UnitType("GreekGod", null, UnitCoreClass.Support, 5, 12, 2, 11, 2, 1, 2, null, 1);
         //All units currently only have an attack range of 1
         //Sprites are null for now
         //special ability range is 1 and the ability is null for now
+        //for the cawes
+        //1 = checkEnemy
+        //2 = checkAlly
+        //3 = checkSelf
+        //4 = checkTile
+        //5 and 6 are special
 
         UnitsList.Add(Kamikaze);
         UnitsList.Add(FireFoot);
@@ -68,24 +74,65 @@ public class UnitManager
         }
         return null;
     }
-    private bool PreformAbilitySendPacketKamikaze(Vector2Int mousePos, Unit[] allUnits, Unit self)
+    private bool PreformAbilitySendPacket(Vector2Int mousePos, Unit[] allUnits, Unit self, Tower[] allTowers)
     {
         var target = CheckMouseCollision(mousePos, allUnits); //sets the target
-        if (target == null) //If the mouse did not click a unit
+        if (target == null && (self.UnitType.CheckCase != 4 || self.UnitType.CheckCase != 5)) //If the mouse did not click a unit except case 4 and 5
         {
             return false;
         }
-        if (CheckIfTargetIsValidEnemy(self, target)) //Check if target is valid
+        //TODO: add switch case to use the correct check and send the correct packet
+        switch (self.UnitType.CheckCase)
         {
-            //TODO: send packet
-            return true;
+            case 1: //Targets Enemy
+                if (CheckIfTargetIsValidEnemy(self, target)) //Check if target is valid
+                {
+                    //TODO: send packet
+                    return true;
+                }
+                break;
+            case 2: //Targets Teammate
+                if (CheckIfTargetIsValidTeammate(self, target)) //Check if target is valid
+                {
+                    //TODO: send packet
+                    return true;
+                }
+                break;
+            case 3: //Targets Self or area around self
+                if (CheckIfTargetIsValidSelf(self, target)) //Check if target is valid
+                {
+                    //TODO: send packet
+                    return true;
+                }
+                break;
+            case 4: //Targets gridTile
+                if (CheckIfTargetIsValidGrid(self, mousePos)) //Check if target is valid
+                {
+                    //TODO: send packet
+                    return true;
+                }
+                break;
+            case 5: //Targets empty gridTile (flamefoot)
+                if (CheckIfTargetIsValidFlameFoot(self, allUnits, allTowers, mousePos)) //Check if target is valid
+                {
+                    //TODO: send packet
+                    return true;
+                }
+                break;
+            case 6: //Targets occupied grid (assasin)
+                if (CheckIfTargetIsValidGAssasin(target, self, mousePos)) //Check if target is valid
+                {
+                    //TODO: send packet
+                    return true;
+                }
+                break;
         }
         return false;
     }
 
     public void HandleAbilityData(AttackPacket attackData, Unit[] allUnits) //when packet is recieved, will preform ability
     {
-        //TODO: Identify and use the correct ability
+        //TODO: Identify and use the correct ability (using attackData to check the unit preforming the ability)
         Vector2Int TargetPosition = new Vector2Int(attackData.X, attackData.Y);
         var target = GetTargetFromPacket(allUnits, TargetPosition, attackData);
         //KamikazeAbility(allUnits[attackData.AttackingUnitId], target); example code

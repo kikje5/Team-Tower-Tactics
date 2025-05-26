@@ -16,6 +16,7 @@ public class UnitType
     public int SpecialMoveRange;
     public Action<GameObjectList> SpecialAction;
     public int SpecialActionUses;
+    public int CheckCase;
 
     public UnitType
     (
@@ -29,7 +30,8 @@ public class UnitType
     int movement,
     int attackRange,
     int specialMoveRange,
-    Action<GameObjectList> specialAction
+    Action<GameObjectList> specialAction,
+    int checkCase
     )
     {
         Name = name;
@@ -44,5 +46,6 @@ public class UnitType
         SpecialMoveRange = specialMoveRange;
         SpecialAction = specialAction;
         SpecialActionUses = 1;
+        CheckCase = checkCase;
     }
 }
