@@ -391,7 +391,7 @@ public class UnitManager
         var TileArray = GetTilesForAssasinTarget(self, mousePos);
         if (TileArray != null)
         {
-            for (int i = 0; i < TileArray.Length; i++) //checks if atleast 1 of the grouped tiles is occupied(if the player clicks an empty tile, but a diffrent tile in the group is occupied it still works)
+            for (int i = 0; i < TileArray.Length; i++) //Checks to see if the target is on the tileSet
             {
                 if (TileArray[i] == target.Position && target.IsAlive && target.TeamColor != self.TeamColor)
                 {
