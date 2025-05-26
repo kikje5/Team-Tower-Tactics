@@ -393,7 +393,7 @@ public class UnitManager
         return false;
     }
 
-    public void AssasinAbility(Unit self, Unit[] enemyUnits, Vector2Int[] tiles)
+    public void AssasinAbility(Unit self, Unit[] enemyUnits, Vector2Int[] tiles) //only checks the 3 tiles from the group
     {
         for (int i = 0; i < enemyUnits.Length; i++)
         {
