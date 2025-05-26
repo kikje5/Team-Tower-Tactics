@@ -166,7 +166,7 @@ public class UnitManager
 
     private void GreekGodAbility(Unit self, Unit[] teamUnits)
     {
-        for (var i = 0; i < teamUnits.Length; i++)
+        for (var i = 0; i < teamUnits.Length; i++) //It effects all ally units in their area
         {
             if (Vector2Int.Distance(self.Position, teamUnits[i].Position) <= self.UnitType.SpecialMoveRange && teamUnits[i].IsAlive) //not 3x3 but nearbye
             {
@@ -177,7 +177,7 @@ public class UnitManager
 
     private void YetiAbility(Unit self, Unit[] enemyUnits)
     {
-        for (var i = 0; i < enemyUnits.Length; i++)
+        for (var i = 0; i < enemyUnits.Length; i++) //It effects all enemy units in their area
         {
             if (Vector2Int.Distance(self.Position, enemyUnits[i].Position) <= self.UnitType.SpecialMoveRange && enemyUnits[i].IsAlive) //not 3x3 but nearbye
             {
@@ -243,7 +243,7 @@ public class UnitManager
             return false;
         }
 
-        for (var i = 0; i < allUnits.Length; i++)
+        for (var i = 0; i < allUnits.Length; i++) //Checks if tile is occupied
             {
                 if (allUnits[i].IsAlive && allUnits[i].Position.Equals(mousePos))
                 {
@@ -253,7 +253,7 @@ public class UnitManager
 
         for (var i = 0; i < 2; i++)
         {
-            if (allTowers[i].IsAlive && allTowers[i].Position.Equals(mousePos))
+            if (allTowers[i].IsAlive && allTowers[i].Position.Equals(mousePos)) //Checks if tile is occupied
             {
                 return false;
             }
@@ -382,7 +382,7 @@ public class UnitManager
         var TileArray = GetTilesForAssasin(self, mousePos);
         if (TileArray != null)
         {
-            for (int i = 0; i < TileArray.Length; i++)
+            for (int i = 0; i < TileArray.Length; i++) //checks if atleast 1 of the grouped tiles is occupied(if the player clicks an empty tile, but a diffrent tile in the group is occupied it still works)
             {
                 if (TileArray[i] == target.Position && target.IsAlive && target.TeamColor != self.TeamColor)
                 {
