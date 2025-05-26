@@ -37,6 +37,9 @@ namespace BaseProject
 
             GameStateManager.AddGameState(GameStateManager.GAMEOVER_SCREEN, new GameOverScreen());
 
+            GameStateManager.AddGameState(GameStateManager.SETTINGS_SCREEN, new SettingsScreen());
+
+
             GameStateManager.SwitchTo(GameStateManager.TITLE_SCREEN);
 
             // GameStateManager.SwitchTo(GameStateManager.LOBBY_JOIN_OR_CREATE_STATE);
