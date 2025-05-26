@@ -16,6 +16,7 @@ namespace Blok3Game.GameStates
         private Button _startButton;
         // private Button signUpButton;
         private Button _loginButton;
+        private Button _settingsButton;
         private Button _exitButton;
         private SpriteGameObject _customBackground;
         public TitleScreen() : base()
@@ -40,10 +41,16 @@ namespace Blok3Game.GameStates
             // Add(signUpButton);
 
 
-            _loginButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 75, GameEnvironment.Screen.Y / 2 + 100), 0.6f, "MenuButton");
+            _loginButton = new Button(new Vector2(0, 0), 0.6f, "MenuButton");
             _loginButton.Text = "Login";
             _loginButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.LOGIN);
             Add(_loginButton);
+
+
+            _settingsButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 75, GameEnvironment.Screen.Y / 2 + 100), 0.6f, "MenuButton");
+            _settingsButton.Text = "Settings";
+            _settingsButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.SETTINGS_SCREEN);
+            Add(_settingsButton);
 
             _exitButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 75, GameEnvironment.Screen.Y / 2 + 150), 0.6f, "MenuButton");
             _exitButton.Text = "Exit";

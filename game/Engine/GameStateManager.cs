@@ -21,6 +21,7 @@ public class GameStateManager : IGameLoopObject
     public const string WIN_SCREEN = "Win Screen";
     public const string GAMEOVER_SCREEN = "GameOver Screen";
     public const string DRAW_SCREEN = "Draw Screen";
+    public const string SETTINGS_SCREEN = "Settings Screen";
 
 
     private readonly Stack<string> previousGameStates = new Stack<string>();
