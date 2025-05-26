@@ -27,7 +27,7 @@ public class UnitManager
     public UnitManager()
     {
         //name, sprite, core, damage, health, defence, initiative, movement, attackrange, specialrange, special
-        Kamikaze = new UnitType("kamikaze", "Images/Units/BlueKamikaze", UnitCoreClass.Attack, 15, 5, 0, 20, 3, 1, 1, SpecialKamikaze, 1);
+        Kamikaze = new UnitType("kamikaze", "Images/Units/BlueKamikaze", UnitCoreClass.Attack, 15, 5, 0, 20, 3, 1, 1, SpecialKamikaze, 0);
         FireFoot = new UnitType("FireFoot", null, UnitCoreClass.Attack, 15, 8, 0, 17, 3, 1, 3, null, 5);
         Assasin = new UnitType("Assasin", null, UnitCoreClass.Attack, 15, 6, 0, 18, 3, 1, 3, null, 6);
         Teleporter = new UnitType("Teleporter", null, UnitCoreClass.Attack, 10, 8, 0, 19, 4, 1, 1, null, 0);
@@ -77,7 +77,19 @@ public class UnitManager
         }
         return null;
     }
-    private bool PreformAbilitySendPacket(Vector2Int mousePos, Unit[] allUnits, Unit self, Tower[] allTowers)
+
+    public Tower GetTargetFromPacket(Tower[] allTowers, Vector2Int TargetPosition, AttackPacket attackData) //when recieving data, uses the pos data to identify target
+    {
+        for (var i = 0; i < allTowers.Length; i++) //Checks for a target(tower)
+        {
+            if (TargetPosition.Equals(allTowers[i].Position)) //If the tower is the target
+            {
+                return allTowers[i];
+            }
+        }
+        return null;
+    }
+    private bool PreformAbilitySendPacketUnit(Vector2Int mousePos, Unit[] allUnits, Unit self, Tower[] allTowers)
     {
         var target = CheckMouseCollision(mousePos, allUnits); //sets the target
         if (target == null && (self.UnitType.CheckCase != 4 || self.UnitType.CheckCase != 5)) //If the mouse did not click a unit except case 4 and 5
@@ -87,6 +99,13 @@ public class UnitManager
         //TODO: add switch case to use the correct check and send the correct packet
         switch (self.UnitType.CheckCase)
         {
+            case 0: //Targets Enemy unit or tower
+                if (CheckIfTargetIsValidEnemy(self, target)) //Check if target is valid
+                {
+                    //TODO: send packet
+                    return true;
+                }
+                break;
             case 1: //Targets Enemy unit or tower
                 if (CheckIfTargetIsValidEnemy(self, target)) //Check if target is valid
                 {
@@ -133,11 +152,40 @@ public class UnitManager
         return false;
     }
 
-    public void HandleAbilityData(AttackPacket attackData, Unit[] allUnits) //when packet is recieved, will preform ability
+    private bool PreformAbilitySendPacketTower(Vector2Int mousePos, Unit[] allUnits, Unit self, Tower[] allTowers)
+    {
+        var target = CheckMouseCollision(mousePos, allTowers); //sets the target
+        if (target == null)
+        {
+            return false;
+        }
+        //TODO: add switch case to use the correct check and send the correct packet
+        switch (self.UnitType.CheckCase)
+        {
+            case 0: //Targets Enemy unit or tower
+                if (CheckIfTargetIsValidEnemy(self, target)) //Check if target is valid
+                {
+                    //TODO: send packet
+                    return true;
+                }
+                break;
+            case 6: //Targets occupied grid (assasin)
+                if (CheckIfTargetIsValidGAssasin(target, self, mousePos)) //Check if target is valid
+                {
+                    //TODO: send packet
+                    return true;
+                }
+                break;
+        }
+        return false;
+    }
+
+    public void HandleAbilityData(AttackPacket attackData, Unit[] allUnits, Tower[] allTowers) //when packet is recieved, will preform ability
     {
         //TODO: Identify and use the correct ability (using attackData to check the unit preforming the ability)
         Vector2Int TargetPosition = new Vector2Int(attackData.X, attackData.Y);
         var target = GetTargetFromPacket(allUnits, TargetPosition, attackData);
+        var targetTower = GetTargetFromPacket(allTowers, TargetPosition, attackData);
         //KamikazeAbility(allUnits[attackData.AttackingUnitId], target); example code
     }
 
@@ -147,6 +195,17 @@ public class UnitManager
         {
             HandleAbilityDamage(self, 99999);
             HandleAbilityDamage(target, 99999);
+            return true;
+        }
+        return false;
+    }
+
+    private bool KamikazeAbility(Unit self, Tower target)
+    {
+        if (CheckIfTargetIsValidEnemy(self, target)) //can be removed, will be preformed somewhere else
+        {
+            HandleAbilityDamage(self, 99999);
+            HandleAbilityDamage(target, 10);
             return true;
         }
         return false;
@@ -442,11 +501,16 @@ public class UnitManager
         return false;
     }
 
-    public void AssasinAbility(Unit self, Unit[] enemyUnits, Vector2Int[] tiles) //only checks the 3 tiles from the group
+    public void AssasinAbility(Unit self, Unit[] enemyUnits, Vector2Int[] tiles, Tower enemyTower) //only checks the 3 tiles from the group
     {
-        for (int i = 0; i < enemyUnits.Length; i++)
+        for (int j = 0; j < tiles.Length; j++)
         {
-            for (int j = 0; j < tiles.Length; j++)
+            if (tiles[j].Equals(enemyTower.Position) && enemyTower.IsAlive && enemyTower.TeamColor != self.TeamColor)
+                {
+                    HandleAbilityDamage(enemyTower, 10);
+                }
+
+            for (int i = 0; i < enemyUnits.Length; i++)
             {
                 if (tiles[j].Equals(enemyUnits[i].Position) && enemyUnits[i].IsAlive && enemyUnits[i].TeamColor != self.TeamColor)
                 {
@@ -494,7 +558,7 @@ public class UnitManager
         }
     }
 
-    public Vector2Int[] GetTilesOpponentUnits(Unit[] enemyUnit, Unit self) //can be all units
+    public Vector2Int[] GetTilesOpponentUnits(Unit[] enemyUnit, Unit self)
     {
         List<Vector2Int> attackableSquares = new List<Vector2Int>();
         for (int i = 0; i < enemyUnit.Length; i++)
@@ -507,7 +571,17 @@ public class UnitManager
         return attackableSquares.ToArray();
     }
 
-    public Vector2Int[] GetTilesAllyUnits(Unit[] allyUnit, Unit self) //can be all units
+    public Vector2Int[] GetTilesOpponentTower(Tower enemyTower, Unit self) //can be all units
+    {
+        List<Vector2Int> attackableSquares = new List<Vector2Int>();
+        if (CheckIfTargetIsValidEnemy(self, enemyTower))
+        {
+        attackableSquares.Add(enemyTower.Position);
+        }
+        return attackableSquares.ToArray();
+    }
+
+    public Vector2Int[] GetTilesAllyUnits(Unit[] allyUnit, Unit self)
     {
         List<Vector2Int> attackableSquares = new List<Vector2Int>();
         for (int i = 0; i < allyUnit.Length; i++)
@@ -520,7 +594,7 @@ public class UnitManager
         return attackableSquares.ToArray();
     }
 
-    public Vector2Int[] GetTilesSelf(Unit self) //can be all units
+    public Vector2Int[] GetTilesSelf(Unit self)
     {
         List<Vector2Int> attackableSquares = new List<Vector2Int>();
         attackableSquares.Add(self.Position);
