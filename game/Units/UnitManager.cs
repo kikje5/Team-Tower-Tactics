@@ -224,6 +224,18 @@ public class UnitManager
         }
         return null;
     }
+
+    private Tower CheckMouseCollision(Vector2Int mousePos, Tower[] towers)
+    {
+        for (int i = 0; i < towers.Length; i++)
+        {
+            if (mousePos.Equals(towers[i].Position))
+            {
+                return towers[i];
+            }
+        }
+        return null;
+    }
     private bool CheckIfTargetIsValidSelf(Unit self, Unit target)
     {
         return (Vector2Int.Distance(self.Position, target.Position) <= 0);
