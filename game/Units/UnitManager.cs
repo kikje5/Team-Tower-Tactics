@@ -57,6 +57,40 @@ public class UnitManager
         UnitsList.Add(GreekGod);
     }
 
+    public Unit GetTargetFromPacket(Unit[] allUnits, Vector2Int TargetPosition, AttackPacket attackData) //when recieving data, uses the pos data to identify target
+    {
+        for (var i = 0; i < allUnits.Length; i++) //Checks for a target(unit)
+        {
+            if (TargetPosition.Equals(allUnits[i].Position)) //If the unit is the target
+            {
+                return allUnits[i];
+            }
+        }
+        return null;
+    }
+    private bool PreformAbilitySendPacketKamikaze(Vector2Int mousePos, Unit[] allUnits, Unit self)
+    {
+        var target = CheckMouseCollision(mousePos, allUnits); //sets the target
+        if (target == null) //If the mouse did not click a unit
+        {
+            return false;
+        }
+        if (CheckIfTargetIsValidEnemy(self, target)) //Check if target is valid
+        {
+            //TODO: send packet
+            return true;
+        }
+        return false;
+    }
+
+    public void HandleAbilityData(AttackPacket attackData, Unit[] allUnits) //when packet is recieved, will preform ability
+    {
+        //TODO: Identify and use the correct ability
+        Vector2Int TargetPosition = new Vector2Int(attackData.X, attackData.Y);
+        var target = GetTargetFromPacket(allUnits, TargetPosition, attackData);
+        //KamikazeAbility(allUnits[attackData.AttackingUnitId], target); example code
+    }
+
     private bool KamikazeAbility(Unit self, Unit target)
     {
         if (CheckIfTargetIsValidEnemy(self, target)) //can be removed, will be preformed somewhere else
