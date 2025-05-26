@@ -323,14 +323,16 @@ public class UnitManager
         }
     }
 
-    public void FlameFootAbility(Unit self, Vector2Int mousePos)
+    public TileEffect[] FlameFootAbility(Unit self, Vector2Int mousePos)
     {
         var tiles = GetTilesForFlameFoot(self, mousePos); //TODO: check if tiles will work or if we need tiles[]
+        var effectedTiles = new TileEffect[tiles.Length - 1];
         for (int i = 0; i < tiles.Length - 1; i++)
         {
-            //TODO: apply tiles effect
+            effectedTiles[i] = new TileEffect(1, 3, tiles[i]);
         }
         self.Position = tiles[tiles.Length];
+        return effectedTiles;
     }
 
     public void HandleAbilityDamage(Unit target, int damage)
