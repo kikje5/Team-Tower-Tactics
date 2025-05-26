@@ -166,24 +166,32 @@ public class UnitManager
 
     private void GreekGodAbility(Unit self, Unit[] teamUnits)
     {
-        for (var i = 0; i < teamUnits.Length; i++) //It effects all ally units in their area
+        var tiles = GetTilesAroundSelf3x3(self);
+        for (var i = 0; i < teamUnits.Length; i++) //It effects all ally units in their area including itself
         {
-            if (Vector2Int.Distance(self.Position, teamUnits[i].Position) <= self.UnitType.SpecialMoveRange && teamUnits[i].IsAlive) //not 3x3 but nearbye
+            for (var j = 0; j < tiles.Length; j++)
             {
-                teamUnits[i].CurrentHealth += 10;
+                if (tiles[j].Equals(teamUnits[i].Position) && teamUnits[i].IsAlive)
+                {
+                    teamUnits[i].CurrentHealth += 10;
+                }
             }
         }
     }
 
     private void YetiAbility(Unit self, Unit[] enemyUnits)
     {
+        var tiles = GetTilesAroundSelf3x3(self);
         for (var i = 0; i < enemyUnits.Length; i++) //It effects all enemy units in their area
         {
-            if (Vector2Int.Distance(self.Position, enemyUnits[i].Position) <= self.UnitType.SpecialMoveRange && enemyUnits[i].IsAlive) //not 3x3 but nearbye
+            for (var j = 0; j < tiles.Length; j++)
             {
-                enemyUnits[i].StatusEffectsAmount++;
-                enemyUnits[i].CurrentStatusEffects[enemyUnits[i].StatusEffectsAmount] = new StatusEffect(3, 2);
-                enemyUnits[i].CurrentStatusEffects[enemyUnits[i].StatusEffectsAmount].ApplyEffect(enemyUnits[i]);
+                if (tiles[j].Equals(enemyUnits[i].Position) && enemyUnits[i].IsAlive) //3x3 area
+                {
+                    enemyUnits[i].StatusEffectsAmount++;
+                    enemyUnits[i].CurrentStatusEffects[enemyUnits[i].StatusEffectsAmount] = new StatusEffect(3, 2);
+                    enemyUnits[i].CurrentStatusEffects[enemyUnits[i].StatusEffectsAmount].ApplyEffect(enemyUnits[i]);
+                }
             }
         }
     }
@@ -223,7 +231,7 @@ public class UnitManager
 
     private bool CheckIfTargetIsValidTeammate(Unit self, Unit target)
     {
-        return (Vector2Int.Distance(self.Position, target.Position) <= self.UnitType.SpecialMoveRange && self.TeamColor == target.TeamColor);
+        return (Vector2Int.Distance(self.Position, target.Position) > 0 && Vector2Int.Distance(self.Position, target.Position) <= self.UnitType.SpecialMoveRange && self.TeamColor == target.TeamColor);
     }
 
     private bool CheckIfTargetIsValidEnemy(Unit self, Unit target)
@@ -244,12 +252,12 @@ public class UnitManager
         }
 
         for (var i = 0; i < allUnits.Length; i++) //Checks if tile is occupied
+        {
+            if (allUnits[i].IsAlive && allUnits[i].Position.Equals(mousePos))
             {
-                if (allUnits[i].IsAlive && allUnits[i].Position.Equals(mousePos))
-                {
-                    return false;
-                }
+                return false;
             }
+        }
 
         for (var i = 0; i < 2; i++)
         {
@@ -430,5 +438,55 @@ public class UnitManager
         {
             target.IsAlive = false;
         }
+    }
+
+    public Vector2Int[] GetTilesOpponentUnits(Unit[] enemyUnit, Unit self) //can be all units
+    {
+        List<Vector2Int> attackableSquares = new List<Vector2Int>();
+        for (int i = 0; i < enemyUnit.Length; i++)
+        {
+            if (CheckIfTargetIsValidEnemy(self, enemyUnit[i]))
+            {
+                attackableSquares.Add(enemyUnit[i].Position);
+            }
+        }
+        return attackableSquares.ToArray();
+    }
+
+    public Vector2Int[] GetTilesAllyUnits(Unit[] allyUnit, Unit self) //can be all units
+    {
+        List<Vector2Int> attackableSquares = new List<Vector2Int>();
+        for (int i = 0; i < allyUnit.Length; i++)
+        {
+            if (CheckIfTargetIsValidTeammate(self, allyUnit[i]))
+            {
+                attackableSquares.Add(allyUnit[i].Position);
+            }
+        }
+        return attackableSquares.ToArray();
+    }
+
+    public Vector2Int[] GetTilesSelf(Unit self) //can be all units
+    {
+        List<Vector2Int> attackableSquares = new List<Vector2Int>();
+        attackableSquares.Add(self.Position);
+        return attackableSquares.ToArray();
+    }
+
+    public Vector2Int[] GetTilesAroundSelf3x3(Unit self)
+    {
+        var TileArray = new Vector2Int[9];
+        TileArray[0] = new Vector2Int(self.Position.X - 1, self.Position.Y + 1);
+        TileArray[1] = new Vector2Int(self.Position.X, self.Position.Y + 1);
+        TileArray[2] = new Vector2Int(self.Position.X + 1, self.Position.Y + 1);
+
+        TileArray[3] = new Vector2Int(self.Position.X - 1, self.Position.Y);
+        TileArray[4] = new Vector2Int(self.Position.X, self.Position.Y);
+        TileArray[5] = new Vector2Int(self.Position.X + 1, self.Position.Y);
+
+        TileArray[6] = new Vector2Int(self.Position.X - 1, self.Position.Y - 1);
+        TileArray[7] = new Vector2Int(self.Position.X, self.Position.Y - 1);
+        TileArray[8] = new Vector2Int(self.Position.X + 1, self.Position.Y - 1);
+        return TileArray;
     }
 }
