@@ -20,6 +20,8 @@ namespace Blok3Game.GameStates
 		private bool KnightSelected = false;
 		private bool WizardSelected = false;
 		private bool YetiSelected = false;
+		private SpriteGameObject knightFrame;
+
 
 
 		List<SpriteGameObject> teamFrames = new List<SpriteGameObject>();
@@ -32,7 +34,7 @@ namespace Blok3Game.GameStates
 			_selectionTitle = new SpriteGameObject("Images/UI/Selection_Title", 0, "UnitSelectionTitle");
 			_selectionTitle.Scale = 0.3f;
 			_selectionTitle.Origin = new Vector2(_selectionTitle.Width / 2, _selectionTitle.Height / 2);
-			_selectionTitle.Position = new Vector2(GameEnvironment.Screen.X/4, 30);
+			_selectionTitle.Position = new Vector2(GameEnvironment.Screen.X / 4, 30);
 			Add(_selectionTitle);
 
 			// team frames
@@ -41,23 +43,27 @@ namespace Blok3Game.GameStates
 				var teamFrame = new SpriteGameObject("Images/UI/UnitButtons/UnitFrame", 0, "TeamFrame" + i);
 				teamFrame.Origin = new Vector2(teamFrame.Width / 2, teamFrame.Height / 2);
 				teamFrame.Scale = 1.3f;
-				teamFrame.Position = new Vector2(GameEnvironment.Screen.X /8 * (i + 3), 250);
+				teamFrame.Position = new Vector2(GameEnvironment.Screen.X / 8 * (i + 3), 250);
 				teamFrames.Add(teamFrame);
 				Add(teamFrame);
 			}
 
 
 			// unit buttons
+			UnitManager unitManager = new UnitManager();
 
 			// defence units
 			Button KnightButton = new Button(new Vector2(GameEnvironment.Screen.X / 12 * 1, GameEnvironment.Screen.Y / 3 * 2), 1f, "UnitButtons/Knight_Button@1x4");
 			KnightButton.Text = " ";
 			KnightButton.Clicked += (sender) =>
 			{
+				UnitType knightGuy = unitManager.KnightGuy;
+
 				if (SelectedList.Count < 3 && !KnightSelected)
 				{
 					KnightSelected = true;
 					int openIndex = -1;
+
 					for (int i = 0; i < frameUsed.Count; i++)
 					{
 						if (!frameUsed[i])
@@ -70,17 +76,39 @@ namespace Blok3Game.GameStates
 					if (openIndex == -1)
 						return;
 
-					UnitManager unitManager = new UnitManager();
-					UnitType knightGuy = unitManager.KnightGuy;
 					SelectedList.Add(knightGuy);
 
-					var KnightFrame = new SpriteGameObject("Images/Units/BlueKnight", 0, "KnightFrame");
-					KnightFrame.Origin = new Vector2(KnightFrame.Width / 2, KnightFrame.Height / 2);
-					KnightFrame.Scale = 2f;
-					KnightFrame.Position = teamFrames[openIndex].Position;
-					Add(KnightFrame);
+					// Use the class-level knightFrame, not a new one
+					knightFrame = new SpriteGameObject("Images/Units/BlueKnight", 0, "KnightFrame");
+					knightFrame.Origin = new Vector2(knightFrame.Width / 2, knightFrame.Height / 2);
+					knightFrame.Scale = 2f;
+					knightFrame.Position = teamFrames[openIndex].Position;
+					Add(knightFrame);
 
 					frameUsed[openIndex] = true;
+				}
+				else if (KnightSelected)
+				{
+					SelectedList.Remove(knightGuy);
+					KnightSelected = false;
+
+					if (knightFrame != null)
+					{
+						int knightFrameIndex = -1;
+						for (int i = 0; i < teamFrames.Count; i++)
+						{
+							if (knightFrame.Position == teamFrames[i].Position)
+							{
+								knightFrameIndex = i;
+								break;
+							}
+						}
+						if (knightFrameIndex != -1)
+						{
+							frameUsed[knightFrameIndex] = false; // Reset frame
+						}
+						Remove(knightFrame);
+					}
 				}
 			};
 
@@ -105,7 +133,6 @@ namespace Blok3Game.GameStates
 						if (openIndex == -1)
 							return;
 
-						UnitManager unitManager = new UnitManager();
 						UnitType Yeti = unitManager.Yeti;
 						SelectedList.Add(Yeti);
 
@@ -141,7 +168,6 @@ namespace Blok3Game.GameStates
 					if (openIndex == -1)
 						return;
 
-					UnitManager unitManager = new UnitManager();
 					UnitType kamikaze = unitManager.Kamikaze;
 					SelectedList.Add(kamikaze);
 
@@ -177,7 +203,6 @@ namespace Blok3Game.GameStates
 					if (openIndex == -1)
 						return;
 
-					UnitManager unitManager = new UnitManager();
 					UnitType Banshee = unitManager.Banshee;
 					SelectedList.Add(Banshee);
 
@@ -215,7 +240,6 @@ namespace Blok3Game.GameStates
 						if (openIndex == -1)
 							return;
 
-						UnitManager unitManager = new UnitManager();
 						UnitType Wizard = unitManager.Wizard;
 						SelectedList.Add(Wizard);
 
@@ -251,7 +275,13 @@ namespace Blok3Game.GameStates
 			}
 
 		}
+		public override void Update(GameTime gameTime)
+		{
+			base.Update(gameTime);
 
+		}
 	}
+
 }
+
 
