@@ -34,7 +34,7 @@ public class UnitManager
 
         Golem = new UnitType("Golem", null, UnitCoreClass.Defence, 5, 20, 5, 8, 1, 1, 1, null, 3);
         Yeti = new UnitType("Yeti", null, UnitCoreClass.Defence, 5, 20, 5, 6, 1, 1, 2, null, 3);
-        KnightGuy = new UnitType("KnightGuy", "Images/Units/RedKnight", UnitCoreClass.Defence, 10, 20, 5, 5, 2, 1, 1, null, 0);
+        KnightGuy = new UnitType("KnightGuy", "Images/Units/RedKnight", UnitCoreClass.Defence, 10, 20, 5, 5, 2, 1, 1, null, 1);
 
         TileInterupter = new UnitType("TileInterupter", null, UnitCoreClass.Support, 5, 13, 2, 13, 2, 1, 1, null, 0);
         Wizard = new UnitType("Wizard", null, UnitCoreClass.Support, 5, 12, 2, 12, 1, 1, 1, null, 0);
@@ -87,13 +87,6 @@ public class UnitManager
         //TODO: add switch case to use the correct check and send the correct packet
         switch (self.UnitType.CheckCase)
         {
-            case 0: //Targets Enemy unit
-                if (CheckIfTargetIsValidEnemy(self, target)) //Check if target is valid
-                {
-                    //TODO: send packet
-                    return true;
-                }
-                break;
             case 1: //Targets Enemy unit or tower
                 if (CheckIfTargetIsValidEnemy(self, target)) //Check if target is valid
                 {
