@@ -163,7 +163,7 @@ public class Unit : SpriteGameObject
         }
     }
 
-    public void StatusRemover(StatusEffect CurrentStatusEffects)
+    public void StatusRemover(StatusEffect CurrentStatusEffects) //function triggers in StatusDurationManaging when the duration is over
     {
         CurrentStatusEffects.RemoveEffect(this);
         CurrentStatusEffects.EffectIndex = 0; //0 means inactive

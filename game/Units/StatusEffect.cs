@@ -30,7 +30,7 @@ public class StatusEffect
         }
     }
 
-    public void RemoveEffect(Unit self) //undoes the effect of the status
+    public void RemoveEffect(Unit self) //undoes the effect of the status (Happens when the Status duration is 0)
     {
         switch (EffectIndex)
         {
