@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Blok3Game.Engine;
 using Blok3Game.Engine.GameObjects;
 using Blok3Game.Engine.JSON;
+using Blok3Game.Engine.SocketIOClient;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 
@@ -66,8 +67,9 @@ public class UnitManager
         UnitsList.Add(GreekGod);
     }
 
-    public Unit GetTargetFromPacket(Unit[] allUnits, Vector2Int TargetPosition, AttackPacket attackData) //when recieving data, uses the pos data to identify target
+    public Unit GetTargetFromPacket(Unit[] allUnits, AttackPacket attackData) //when recieving data, uses the pos data to identify target
     {
+        var TargetPosition = new Vector2(attackData.X, attackData.Y);
         for (var i = 0; i < allUnits.Length; i++) //Checks for a target(unit)
         {
             if (TargetPosition.Equals(allUnits[i].Position)) //If the unit is the target
@@ -78,8 +80,9 @@ public class UnitManager
         return null;
     }
 
-    public Tower GetTargetFromPacket(Tower[] allTowers, Vector2Int TargetPosition, AttackPacket attackData) //when recieving data, uses the pos data to identify target
+    public Tower GetTargetFromPacket(Tower[] allTowers, AttackPacket attackData) //when recieving data, uses the pos data to identify target
     {
+        var TargetPosition = new Vector2(attackData.X, attackData.Y);
         for (var i = 0; i < allTowers.Length; i++) //Checks for a target(tower)
         {
             if (TargetPosition.Equals(allTowers[i].Position)) //If the tower is the target
@@ -102,49 +105,49 @@ public class UnitManager
             case 0: //Targets Enemy unit or tower
                 if (CheckIfTargetIsValidEnemy(self, target)) //Check if target is valid
                 {
-                    //TODO: send packet
+                    CreatePacket(false, 1, mousePos); //false and 1 are placeholders
                     return true;
                 }
                 break;
             case 1: //Targets Enemy unit or tower
                 if (CheckIfTargetIsValidEnemy(self, target)) //Check if target is valid
                 {
-                    //TODO: send packet
+                    CreatePacket(false, 1, mousePos); //false and 1 are placeholders
                     return true;
                 }
                 break;
             case 2: //Targets Teammate
                 if (CheckIfTargetIsValidTeammate(self, target)) //Check if target is valid
                 {
-                    //TODO: send packet
+                    CreatePacket(false, 1, mousePos); //false and 1 are placeholders
                     return true;
                 }
                 break;
             case 3: //Targets Self or area around self
                 if (CheckIfTargetIsValidSelf(self, target)) //Check if target is valid
                 {
-                    //TODO: send packet
+                    CreatePacket(false, 1, mousePos); //false and 1 are placeholders
                     return true;
                 }
                 break;
             case 4: //Targets gridTile
                 if (CheckIfTargetIsValidGrid(self, mousePos)) //Check if target is valid
                 {
-                    //TODO: send packet
+                    CreatePacket(false, 1, mousePos); //false and 1 are placeholders
                     return true;
                 }
                 break;
             case 5: //Targets empty gridTile (flamefoot)
                 if (CheckIfTargetIsValidFlameFoot(self, allUnits, allTowers, mousePos)) //Check if target is valid
                 {
-                    //TODO: send packet
+                    CreatePacket(false, 1, mousePos); //false and 1 are placeholders
                     return true;
                 }
                 break;
             case 6: //Targets occupied grid (assasin)
                 if (CheckIfTargetIsValidGAssasin(target, self, mousePos)) //Check if target is valid
                 {
-                    //TODO: send packet
+                    CreatePacket(false, 1, mousePos); //false and 1 are placeholders
                     return true;
                 }
                 break;
@@ -165,14 +168,14 @@ public class UnitManager
             case 0: //Targets Enemy unit or tower
                 if (CheckIfTargetIsValidEnemy(self, target)) //Check if target is valid
                 {
-                    //TODO: send packet
+                    CreatePacket(false, 1, mousePos); //false and 1 are placeholders
                     return true;
                 }
                 break;
             case 6: //Targets occupied grid (assasin)
                 if (CheckIfTargetIsValidGAssasin(target, self, mousePos)) //Check if target is valid
                 {
-                    //TODO: send packet
+                    CreatePacket(false, 1, mousePos); //false and 1 are placeholders
                     return true;
                 }
                 break;
@@ -183,9 +186,8 @@ public class UnitManager
     public void HandleAbilityData(AttackPacket attackData, Unit[] allUnits, Tower[] allTowers) //when packet is recieved, will preform ability
     {
         //TODO: Identify and use the correct ability (using attackData to check the unit preforming the ability)
-        Vector2Int TargetPosition = new Vector2Int(attackData.X, attackData.Y);
-        var target = GetTargetFromPacket(allUnits, TargetPosition, attackData);
-        var targetTower = GetTargetFromPacket(allTowers, TargetPosition, attackData);
+        var target = GetTargetFromPacket(allUnits, attackData);
+        var targetTower = GetTargetFromPacket(allTowers, attackData);
         //KamikazeAbility(allUnits[attackData.AttackingUnitId], target); example code
     }
 
@@ -506,9 +508,9 @@ public class UnitManager
         for (int j = 0; j < tiles.Length; j++)
         {
             if (tiles[j].Equals(enemyTower.Position) && enemyTower.IsAlive && enemyTower.TeamColor != self.TeamColor)
-                {
-                    HandleAbilityDamage(enemyTower, 10);
-                }
+            {
+                HandleAbilityDamage(enemyTower, 10);
+            }
 
             for (int i = 0; i < enemyUnits.Length; i++)
             {
@@ -576,7 +578,7 @@ public class UnitManager
         List<Vector2Int> attackableSquares = new List<Vector2Int>();
         if (CheckIfTargetIsValidEnemy(self, enemyTower))
         {
-        attackableSquares.Add(enemyTower.Position);
+            attackableSquares.Add(enemyTower.Position);
         }
         return attackableSquares.ToArray();
     }
@@ -694,5 +696,20 @@ public class UnitManager
             }
         }
         return reachableSquares.ToArray();
+    }
+
+    public void CreatePacket(bool isBeginningPlayer, int abiltyUserID, Vector2Int mousePos)
+    {
+        SocketClient.Instance.SendDataPacket(new AttackPacket()
+        {
+            GameData = new GameData()
+            {
+                RoomId = SocketClient.Instance.RoomId,
+                IsBeginningPlayer = isBeginningPlayer
+            },
+            AttackingUnitId = abiltyUserID,
+            X = mousePos.X,
+            Y = mousePos.Y
+        });
     }
 }
