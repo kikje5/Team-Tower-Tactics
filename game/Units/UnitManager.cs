@@ -12,7 +12,6 @@ namespace Blok3Game.Units;
 
 public class UnitManager
 {
-    //TODO: Add unit and tower arrays as var here, then remove them as constructor parameter
     public List<UnitType> UnitsList = new List<UnitType>();
     public UnitType Kamikaze;
     public UnitType FireFoot;
@@ -107,7 +106,7 @@ public class UnitManager
         {
             return false;
         }
-        //TODO: add switch case to use the correct check and send the correct packet
+
         switch (self.UnitType.CheckCase)
         {
             case 0: //Targets Enemy unit or tower
@@ -170,7 +169,7 @@ public class UnitManager
         {
             return false;
         }
-        //TODO: add switch case to use the correct check and send the correct packet
+
         switch (self.UnitType.CheckCase)
         {
             case 0: //Targets Enemy unit or tower
@@ -552,7 +551,7 @@ public class UnitManager
 
     public TileEffect[] FlameFootAbility(Unit self, Vector2Int mousePos)
     {
-        var tiles = GetTilesForFlameFootTarget(self, mousePos); //TODO: check if tiles will work or if we need tiles[]
+        var tiles = GetTilesForFlameFootTarget(self, mousePos);
         var effectedTiles = new TileEffect[tiles.Length - 1];
         for (int i = 0; i < tiles.Length - 1; i++)
         {
