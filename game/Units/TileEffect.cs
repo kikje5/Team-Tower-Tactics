@@ -13,6 +13,17 @@ public class TileEffect
         Position = position;
     }
 
+    public void TriggerEffect(Unit target) //Applies the effects of the status (happens after status is added)
+    {
+        switch (EffectIndex)
+        {
+            case 0: //Status effect is inactive
+                break;
+            case 1: //FlameTile
+                HandleFlameTileEffect(target);
+                break;
+        }
+    }
     public void HandleFlameTileEffect(Unit unit)
     {
         if (unit.Position == Position)
@@ -23,5 +34,15 @@ public class TileEffect
                 unit.IsAlive = false;
             }
         }
+    }
+
+    public void StatusDurationManaging() //function triggers once at end of turn
+    {
+        Duration--;
+        if (Duration <= 0)
+        {
+            EffectIndex = 0;
+        }
+
     }
 }
