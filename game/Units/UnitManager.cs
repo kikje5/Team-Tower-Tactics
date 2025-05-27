@@ -165,7 +165,7 @@ public class UnitManager
     private bool PreformAbilitySendPacketTower(Vector2Int mousePos, Unit self)
     {
         var target = CheckMouseCollisionTowers(mousePos); //sets the target
-        if (target == null)
+        if (target == null) //if the mouse did not click a tower
         {
             return false;
         }
@@ -274,11 +274,11 @@ public class UnitManager
 
     private void WizardAbility(Unit self, Vector2Int mousePos)
     {
-        var j = AllUnits.Length + 1; //this is to shorten code
-        var newTurnOrder = new Unit[j];
+        var j = AllUnits.Length + 1; //the j var is to make the code less cluttered (AllUnits.Length + 1  or newTurnOrder.Length is long)
+        var newTurnOrder = new Unit[j]; //Makes a new array with 1 more space for the skeleton
         for (int i = 0; i < AllUnits.Length; i++)
         {
-            newTurnOrder[i] = AllUnits[i];
+            newTurnOrder[i] = AllUnits[i]; //Transfers the units to the new array
         }
         newTurnOrder[j] = new Unit(WizardSummon, mousePos);
         newTurnOrder[j].TeamColor = self.TeamColor;
@@ -286,6 +286,7 @@ public class UnitManager
         newTurnOrder[j].StatusEffectsAmount++;
         newTurnOrder[j].CurrentStatusEffects[newTurnOrder[j].StatusEffectsAmount] = new StatusEffect(4, 2); //This will kill the skeleton in 2 turns
         newTurnOrder[j].CurrentStatusEffects[newTurnOrder[j].StatusEffectsAmount].ApplyEffect(newTurnOrder[j]);
+        //TODO: Add skeleton to Firstplayer or second player array
         //TODO: replace the turn order with the new one that has the skeleton
     }
     //6 target types for confirming action
@@ -348,7 +349,7 @@ public class UnitManager
 
     private bool CheckIfTargetIsValidFlameFoot(Unit self, Vector2Int mousePos)
     {
-        if (self.Position.Distance(mousePos) > self.UnitType.SpecialMoveRange) //if space is out of reach
+        if (self.Position.Distance(mousePos) > self.UnitType.SpecialMoveRange)
         {
             return false;
         }
@@ -359,22 +360,13 @@ public class UnitManager
         {
             return false;
         }
+        //if the tile is occupied return false
 
-        for (var i = 0; i < AllUnits.Length; i++) //Checks if tile is occupied
+        if (!CheckIfSpaceEmpty(mousePos)) //if space is occupied
         {
-            if (AllUnits[i].Position.Equals(mousePos))
-            {
-                return false;
-            }
+            return false;
         }
 
-        for (var i = 0; i < AllTowers.Length; i++)
-        {
-            if (AllTowers[i].Position.Equals(mousePos)) //Checks if tile is occupied
-            {
-                return false;
-            }
-        }
         return true;
     }
 
@@ -600,7 +592,7 @@ public class UnitManager
         return attackableSquares.ToArray();
     }
 
-    public Vector2Int[] GetTilesOpponentTower(Unit self) //can be all units
+    public Vector2Int[] GetTilesOpponentTower(Unit self)
     {
         List<Vector2Int> attackableSquares = new List<Vector2Int>();
         for (int i = 0; i < AllTowers.Length; i++)
