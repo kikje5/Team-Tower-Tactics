@@ -24,7 +24,7 @@ namespace Blok3Game.Engine.GameObjects
 
 			// construct the collision mask
 			Color[] colorData = new Color[sprite.Width * sprite.Height];
-			collisionMask = new bool[sprite.Width * sprite.Height]; 
+			collisionMask = new bool[sprite.Width * sprite.Height];
 			sprite.GetData(colorData);
 			for (int i = 0; i < colorData.Length; ++i)
 			{
@@ -56,6 +56,29 @@ namespace Blok3Game.Engine.GameObjects
 			// so a partial rectangle part is used for drawing.
 			SheetIndex = sheetIndex;
 		}
+
+		public SpriteSheet(Texture2D sprite, int sheetIndex = 0)
+		{
+			this.sprite = sprite;
+			radians = 0.0f;
+
+			// construct the collision mask
+			Color[] colorData = new Color[sprite.Width * sprite.Height];
+			collisionMask = new bool[sprite.Width * sprite.Height];
+			sprite.GetData(colorData);
+			for (int i = 0; i < colorData.Length; ++i)
+			{
+				collisionMask[i] = colorData[i].A != 0;
+			}
+
+			sheetColumns = 1;
+			sheetRows = 1;
+
+			// Set SheetIndex for Sprites not being a spritesheet
+			// so the whole sprite rectangle is used for drawing.
+			SheetIndex = sheetIndex;
+		}
+
 		public void Draw(SpriteBatch spriteBatch, Vector2 position, Vector2 origin, float scale, Color color)
 		{
 			SpriteEffects spriteEffects = SpriteEffects.None;
