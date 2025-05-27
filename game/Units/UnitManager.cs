@@ -71,34 +71,34 @@ public class UnitManager
         UnitsList.Add(GreekGod);
     }
 
-    public Unit GetTargetFromPacket(Unit[] allUnits, AttackPacket attackData) //when recieving data, uses the pos data to identify target
+    public Unit GetTargetFromPacketUnit(AttackPacket attackData) //when recieving data, uses the pos data to identify target
     {
         var TargetPosition = new Vector2(attackData.X, attackData.Y);
-        for (var i = 0; i < allUnits.Length; i++) //Checks for a target(unit)
+        for (var i = 0; i < AllUnits.Length; i++) //Checks for a target(unit)
         {
-            if (TargetPosition.Equals(allUnits[i].Position)) //If the unit is the target
+            if (TargetPosition.Equals(AllUnits[i].Position)) //If the unit is the target
             {
-                return allUnits[i];
+                return AllUnits[i];
             }
         }
         return null;
     }
 
-    public Tower GetTargetFromPacket(Tower[] allTowers, AttackPacket attackData) //when recieving data, uses the pos data to identify target
+    public Tower GetTargetFromPacketTower(AttackPacket attackData) //when recieving data, uses the pos data to identify target
     {
         var TargetPosition = new Vector2(attackData.X, attackData.Y);
-        for (var i = 0; i < allTowers.Length; i++) //Checks for a target(tower)
+        for (var i = 0; i < AllTowers.Length; i++) //Checks for a target(tower)
         {
-            if (TargetPosition.Equals(allTowers[i].Position)) //If the tower is the target
+            if (TargetPosition.Equals(AllTowers[i].Position)) //If the tower is the target
             {
-                return allTowers[i];
+                return AllTowers[i];
             }
         }
         return null;
     }
-    private bool PreformAbilitySendPacketUnit(Vector2Int mousePos, Unit[] allUnits, Unit self, Tower[] allTowers)
+    private bool PreformAbilitySendPacketUnit(Vector2Int mousePos, Unit self)
     {
-        var target = CheckMouseCollision(mousePos, allUnits); //sets the target
+        var target = CheckMouseCollisionUnits(mousePos); //sets the target
         if (target == null && (self.UnitType.CheckCase != 4 || self.UnitType.CheckCase != 5)) //If the mouse did not click a unit except case 4 and 5
         {
             return false;
@@ -142,7 +142,7 @@ public class UnitManager
                 }
                 break;
             case 5: //Targets empty gridTile (flamefoot)
-                if (CheckIfTargetIsValidFlameFoot(self, allUnits, allTowers, mousePos)) //Check if target is valid
+                if (CheckIfTargetIsValidFlameFoot(self, mousePos)) //Check if target is valid
                 {
                     CreatePacket(false, 1, mousePos); //false and 1 are placeholders
                     return true;
@@ -159,9 +159,9 @@ public class UnitManager
         return false;
     }
 
-    private bool PreformAbilitySendPacketTower(Vector2Int mousePos, Unit[] allUnits, Unit self, Tower[] allTowers)
+    private bool PreformAbilitySendPacketTower(Vector2Int mousePos, Unit self)
     {
-        var target = CheckMouseCollision(mousePos, allTowers); //sets the target
+        var target = CheckMouseCollisionTowers(mousePos); //sets the target
         if (target == null)
         {
             return false;
@@ -187,11 +187,11 @@ public class UnitManager
         return false;
     }
 
-    public void HandleAbilityData(AttackPacket attackData, Unit[] allUnits, Tower[] allTowers) //when packet is recieved, will preform ability
+    public void HandleAbilityData(AttackPacket attackData) //when packet is recieved, will preform ability
     {
         //TODO: Identify and use the correct ability (using attackData to check the unit preforming the ability)
-        var targetUnit = GetTargetFromPacket(allUnits, attackData);
-        var targetTower = GetTargetFromPacket(allTowers, attackData);
+        var targetUnit = GetTargetFromPacketUnit(attackData);
+        var targetTower = GetTargetFromPacketTower(attackData);
         var targetTile = new Vector2Int(attackData.X, attackData.Y);
         //KamikazeAbility(allUnits[attackData.AttackingUnitId], target); example code
     }
@@ -230,33 +230,33 @@ public class UnitManager
         return false;
     }
 
-    private void GreekGodAbility(Unit self, Unit[] teamUnits)
+    private void GreekGodAbility(Unit self)
     {
         var tiles = GetTilesAroundSelf3x3(self);
-        for (var i = 0; i < teamUnits.Length; i++) //It effects all ally units in their area including itself
+        for (var i = 0; i < AllUnits.Length; i++) //It effects all ally units in their area including itself
         {
             for (var j = 0; j < tiles.Length; j++)
             {
-                if (tiles[j].Equals(teamUnits[i].Position) && teamUnits[i].IsAlive)
+                if (tiles[j].Equals(AllUnits[i].Position) && AllUnits[i].IsAlive && AllUnits[i].TeamColor == self.TeamColor)
                 {
-                    teamUnits[i].CurrentHealth += 10;
+                    AllUnits[i].CurrentHealth += 10;
                 }
             }
         }
     }
 
-    private void YetiAbility(Unit self, Unit[] enemyUnits)
+    private void YetiAbility(Unit self)
     {
         var tiles = GetTilesAroundSelf3x3(self);
-        for (var i = 0; i < enemyUnits.Length; i++) //It effects all enemy units in their area
+        for (var i = 0; i < AllUnits.Length; i++) //It effects all enemy units in their area
         {
             for (var j = 0; j < tiles.Length; j++)
             {
-                if (tiles[j].Equals(enemyUnits[i].Position) && enemyUnits[i].IsAlive) //3x3 area
+                if (tiles[j].Equals(AllUnits[i].Position) && AllUnits[i].IsAlive && AllUnits[i].TeamColor != self.TeamColor) //3x3 area
                 {
-                    enemyUnits[i].StatusEffectsAmount++;
-                    enemyUnits[i].CurrentStatusEffects[enemyUnits[i].StatusEffectsAmount] = new StatusEffect(3, 2);
-                    enemyUnits[i].CurrentStatusEffects[enemyUnits[i].StatusEffectsAmount].ApplyEffect(enemyUnits[i]);
+                    AllUnits[i].StatusEffectsAmount++;
+                    AllUnits[i].CurrentStatusEffects[AllUnits[i].StatusEffectsAmount] = new StatusEffect(3, 2);
+                    AllUnits[i].CurrentStatusEffects[AllUnits[i].StatusEffectsAmount].ApplyEffect(AllUnits[i]);
                 }
             }
         }
@@ -279,25 +279,25 @@ public class UnitManager
     //4, 5 and 6 are unique, 4 and 5 wont have the mouseGridPos check before being called.
     //all these check for a grid
 
-    private Unit CheckMouseCollision(Vector2Int mousePos, Unit[] unitArray)
+    private Unit CheckMouseCollisionUnits(Vector2Int mousePos)
     {
-        for (int i = 0; i < unitArray.Length; i++)
+        for (int i = 0; i < AllUnits.Length; i++)
         {
-            if (mousePos.Equals(unitArray[i].Position))
+            if (mousePos.Equals(AllUnits[i].Position))
             {
-                return unitArray[i];
+                return AllUnits[i];
             }
         }
         return null;
     }
 
-    private Tower CheckMouseCollision(Vector2Int mousePos, Tower[] towers)
+    private Tower CheckMouseCollisionTowers(Vector2Int mousePos)
     {
-        for (int i = 0; i < towers.Length; i++)
+        for (int i = 0; i < AllTowers.Length; i++)
         {
-            if (mousePos.Equals(towers[i].Position))
+            if (mousePos.Equals(AllTowers[i].Position))
             {
-                return towers[i];
+                return AllTowers[i];
             }
         }
         return null;
@@ -327,7 +327,7 @@ public class UnitManager
         return (Vector2Int.Distance(self.Position, mousePos) <= self.UnitType.SpecialMoveRange);
     }
 
-    private bool CheckIfTargetIsValidFlameFoot(Unit self, Unit[] allUnits, Tower[] allTowers, Vector2Int mousePos)
+    private bool CheckIfTargetIsValidFlameFoot(Unit self, Vector2Int mousePos)
     {
         if (self.Position.Distance(mousePos) > self.UnitType.SpecialMoveRange) //if space is out of reach
         {
@@ -341,17 +341,17 @@ public class UnitManager
             return false;
         }
 
-        for (var i = 0; i < allUnits.Length; i++) //Checks if tile is occupied
+        for (var i = 0; i < AllUnits.Length; i++) //Checks if tile is occupied
         {
-            if (allUnits[i].IsAlive && allUnits[i].Position.Equals(mousePos))
+            if (AllUnits[i].IsAlive && AllUnits[i].Position.Equals(mousePos))
             {
                 return false;
             }
         }
 
-        for (var i = 0; i < allTowers.Length; i++)
+        for (var i = 0; i < AllTowers.Length; i++)
         {
-            if (allTowers[i].IsAlive && allTowers[i].Position.Equals(mousePos)) //Checks if tile is occupied
+            if (AllTowers[i].IsAlive && AllTowers[i].Position.Equals(mousePos)) //Checks if tile is occupied
             {
                 return false;
             }
@@ -508,20 +508,23 @@ public class UnitManager
         return false;
     }
 
-    public void AssasinAbility(Unit self, Unit[] enemyUnits, Vector2Int[] tiles, Tower enemyTower) //only checks the 3 tiles from the group
+    public void AssasinAbility(Unit self, Vector2Int[] tiles) //only checks the 3 tiles from the group
     {
         for (int j = 0; j < tiles.Length; j++)
         {
-            if (tiles[j].Equals(enemyTower.Position) && enemyTower.IsAlive && enemyTower.TeamColor != self.TeamColor)
+            for (int l = 0; l < AllTowers.Length; l++)
             {
-                HandleAbilityDamage(enemyTower, 10);
+                if (tiles[j].Equals(AllTowers[l].Position) && AllTowers[l].IsAlive && AllTowers[l].TeamColor != self.TeamColor)
+                {
+                    HandleAbilityDamage(AllTowers[l], 10);
+                }
             }
 
-            for (int i = 0; i < enemyUnits.Length; i++)
+            for (int i = 0; i < AllUnits.Length; i++)
             {
-                if (tiles[j].Equals(enemyUnits[i].Position) && enemyUnits[i].IsAlive && enemyUnits[i].TeamColor != self.TeamColor)
+                if (tiles[j].Equals(AllUnits[i].Position) && AllUnits[i].IsAlive && AllUnits[i].TeamColor != self.TeamColor)
                 {
-                    HandleAbilityDamage(enemyUnits[i], 10);
+                    HandleAbilityDamage(AllUnits[i], 10);
                 }
             }
         }
@@ -565,37 +568,40 @@ public class UnitManager
         }
     }
 
-    public Vector2Int[] GetTilesOpponentUnits(Unit[] enemyUnit, Unit self)
+    public Vector2Int[] GetTilesOpponentUnits(Unit self)
     {
         List<Vector2Int> attackableSquares = new List<Vector2Int>();
-        for (int i = 0; i < enemyUnit.Length; i++)
+        for (int i = 0; i < AllUnits.Length; i++)
         {
-            if (CheckIfTargetIsValidEnemy(self, enemyUnit[i]))
+            if (CheckIfTargetIsValidEnemy(self, AllUnits[i]))
             {
-                attackableSquares.Add(enemyUnit[i].Position);
+                attackableSquares.Add(AllUnits[i].Position);
             }
         }
         return attackableSquares.ToArray();
     }
 
-    public Vector2Int[] GetTilesOpponentTower(Tower enemyTower, Unit self) //can be all units
+    public Vector2Int[] GetTilesOpponentTower(Unit self) //can be all units
     {
         List<Vector2Int> attackableSquares = new List<Vector2Int>();
-        if (CheckIfTargetIsValidEnemy(self, enemyTower))
+        for (int i = 0; i < AllTowers.Length; i++)
         {
-            attackableSquares.Add(enemyTower.Position);
+            if (CheckIfTargetIsValidEnemy(self, AllTowers[i]))
+            {
+                attackableSquares.Add(AllTowers[i].Position);
+            }
         }
         return attackableSquares.ToArray();
     }
 
-    public Vector2Int[] GetTilesAllyUnits(Unit[] allyUnit, Unit self)
+    public Vector2Int[] GetTilesAllyUnits(Unit self)
     {
         List<Vector2Int> attackableSquares = new List<Vector2Int>();
-        for (int i = 0; i < allyUnit.Length; i++)
+        for (int i = 0; i < AllUnits.Length; i++)
         {
-            if (CheckIfTargetIsValidTeammate(self, allyUnit[i]))
+            if (CheckIfTargetIsValidTeammate(self, AllUnits[i]))
             {
-                attackableSquares.Add(allyUnit[i].Position);
+                attackableSquares.Add(AllUnits[i].Position);
             }
         }
         return attackableSquares.ToArray();
@@ -667,7 +673,7 @@ public class UnitManager
         //The reason for this is that to check all 4 tilesets for all enemy units would need to many for loops and that might cause lag
     }
 
-    public Vector2Int[] GetTilesForFlameFootClick(Unit self, Unit[] allUnits, Tower[] allTowers) //this is for tiles to draw when showing targatable squares
+    public Vector2Int[] GetTilesForFlameFootClick(Unit self) //this is for tiles to draw when showing targatable squares
     {
         List<Vector2Int> reachableSquares = new List<Vector2Int>();
 
@@ -683,19 +689,19 @@ public class UnitManager
 
         for (int i = 1; i < tileSetTop.Length; i++) //All have the same length, i only picked topright because i had to pick any 1 of them
         { //Starts at 1 because we dont want the tile currently occupied by the user, only the tiles it can move to
-            if (CheckIfTargetIsValidFlameFoot(self, allUnits, allTowers, tileSetTop[i]))
+            if (CheckIfTargetIsValidFlameFoot(self, tileSetTop[i]))
             {
                 reachableSquares.Add(tileSetTop[i]);
             }
-            if (CheckIfTargetIsValidFlameFoot(self, allUnits, allTowers, tileSetLeft[i]))
+            if (CheckIfTargetIsValidFlameFoot(self, tileSetLeft[i]))
             {
                 reachableSquares.Add(tileSetLeft[i]); ;
             }
-            if (CheckIfTargetIsValidFlameFoot(self, allUnits, allTowers, tileSetRight[i]))
+            if (CheckIfTargetIsValidFlameFoot(self, tileSetRight[i]))
             {
                 reachableSquares.Add(tileSetRight[i]);
             }
-            if (CheckIfTargetIsValidFlameFoot(self, allUnits, allTowers, tileSetBottom[i]))
+            if (CheckIfTargetIsValidFlameFoot(self, tileSetBottom[i]))
             {
                 reachableSquares.Add(tileSetBottom[i]);
             }
