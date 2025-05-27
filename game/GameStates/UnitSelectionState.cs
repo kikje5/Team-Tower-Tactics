@@ -21,6 +21,10 @@ namespace Blok3Game.GameStates
 		private bool WizardSelected = false;
 		private bool YetiSelected = false;
 		private SpriteGameObject knightFrame;
+		private SpriteGameObject yetiFrame;
+		private SpriteGameObject kamikazeFrame;
+		private SpriteGameObject bansheeFrame;
+		private SpriteGameObject wizardFrame;
 
 
 
@@ -52,63 +56,48 @@ namespace Blok3Game.GameStates
 			// unit buttons
 			UnitManager unitManager = new UnitManager();
 
+			// adding sprite frames for the units
+			UnitType knightGuy = unitManager.KnightGuy;
+			knightFrame = new SpriteGameObject("Images/Units/BlueKnight", 0, "KnightFrame");
+			knightFrame.Origin = new Vector2(knightFrame.Width / 2, knightFrame.Height / 2);
+			knightFrame.Scale = 2f;
+
+			UnitType Yeti = unitManager.Yeti;
+			yetiFrame = new SpriteGameObject("Images/Units/Yeti", 0, "yetiFrame");
+			yetiFrame.Origin = new Vector2(yetiFrame.Width / 2, yetiFrame.Height / 2);
+			yetiFrame.Scale = 2f;
+
+			UnitType kamikaze = unitManager.Kamikaze;
+			kamikazeFrame = new SpriteGameObject("Images/Units/BlueKamikaze", 0, "kamikazeFrame");
+			kamikazeFrame.Origin = new Vector2(kamikazeFrame.Width / 2, kamikazeFrame.Height / 2);
+			kamikazeFrame.Scale = 2f;
+
+			UnitType banshee = unitManager.Banshee;
+			bansheeFrame = new SpriteGameObject("Images/Units/Banshee", 0, "bansheeFrame");
+			bansheeFrame.Origin = new Vector2(bansheeFrame.Width / 2, bansheeFrame.Height / 2);
+			bansheeFrame.Scale = 2f;
+
+			UnitType wizard = unitManager.Wizard;
+			wizardFrame = new SpriteGameObject("Images/Units/BlueWizard", 0, "wizardFrame");
+			wizardFrame.Origin = new Vector2(wizardFrame.Width / 2, wizardFrame.Height / 2);
+			wizardFrame.Scale = 2f;
+
+
 			// defence units
 			Button KnightButton = new Button(new Vector2(GameEnvironment.Screen.X / 12 * 1, GameEnvironment.Screen.Y / 3 * 2), 1f, "UnitButtons/Knight_Button@1x4");
 			KnightButton.Text = " ";
 			KnightButton.Clicked += (sender) =>
 			{
-				UnitType knightGuy = unitManager.KnightGuy;
-
 				if (SelectedList.Count < 3 && !KnightSelected)
 				{
 					KnightSelected = true;
-					int openIndex = -1;
-
-					for (int i = 0; i < frameUsed.Count; i++)
-					{
-						if (!frameUsed[i])
-						{
-							openIndex = i;
-							break;
-						}
-					}
-
-					if (openIndex == -1)
-						return;
-
-					SelectedList.Add(knightGuy);
-
-					// Use the class-level knightFrame, not a new one
-					knightFrame = new SpriteGameObject("Images/Units/BlueKnight", 0, "KnightFrame");
-					knightFrame.Origin = new Vector2(knightFrame.Width / 2, knightFrame.Height / 2);
-					knightFrame.Scale = 2f;
-					knightFrame.Position = teamFrames[openIndex].Position;
-					Add(knightFrame);
-
-					frameUsed[openIndex] = true;
+					selectUnit(knightGuy, knightFrame);
 				}
 				else if (KnightSelected)
 				{
-					SelectedList.Remove(knightGuy);
 					KnightSelected = false;
+					removeUnit(knightGuy, knightFrame, -1);
 
-					if (knightFrame != null)
-					{
-						int knightFrameIndex = -1;
-						for (int i = 0; i < teamFrames.Count; i++)
-						{
-							if (knightFrame.Position == teamFrames[i].Position)
-							{
-								knightFrameIndex = i;
-								break;
-							}
-						}
-						if (knightFrameIndex != -1)
-						{
-							frameUsed[knightFrameIndex] = false; // Reset frame
-						}
-						Remove(knightFrame);
-					}
 				}
 			};
 
@@ -116,34 +105,15 @@ namespace Blok3Game.GameStates
 			YetiButton.Text = " ";
 			YetiButton.Clicked += (sender) =>
 			{
+				if (SelectedList.Count < 3 && !YetiSelected)
 				{
-					if (SelectedList.Count < 3 && !YetiSelected)
-					{
-						YetiSelected = true;
-						int openIndex = -1;
-						for (int i = 0; i < frameUsed.Count; i++)
-						{
-							if (!frameUsed[i])
-							{
-								openIndex = i;
-								break;
-							}
-						}
-
-						if (openIndex == -1)
-							return;
-
-						UnitType Yeti = unitManager.Yeti;
-						SelectedList.Add(Yeti);
-
-						var YetiFrame = new SpriteGameObject("Images/Units/Yeti", 0, "YetiFrame");
-						YetiFrame.Origin = new Vector2(YetiFrame.Width / 2, YetiFrame.Height / 2);
-						YetiFrame.Scale = 2f;
-						YetiFrame.Position = teamFrames[openIndex].Position;
-						Add(YetiFrame);
-
-						frameUsed[openIndex] = true;
-					}
+					YetiSelected = true;
+					selectUnit(Yeti, yetiFrame);
+				}
+				else if (YetiSelected)
+				{
+					YetiSelected = false;
+					removeUnit(Yeti, yetiFrame, -1);
 				}
 			};
 
@@ -155,32 +125,15 @@ namespace Blok3Game.GameStates
 				if (SelectedList.Count < 3 && !KamikazeSelected)
 				{
 					KamikazeSelected = true;
-					int openIndex = -1;
-					for (int i = 0; i < frameUsed.Count; i++)
-					{
-						if (!frameUsed[i])
-						{
-							openIndex = i;
-							break;
-						}
-					}
+					selectUnit(kamikaze, kamikazeFrame);
+				}
+				else if (KamikazeSelected)
+				{
+					KamikazeSelected = false;
+					removeUnit(kamikaze, kamikazeFrame, -1);
 
-					if (openIndex == -1)
-						return;
-
-					UnitType kamikaze = unitManager.Kamikaze;
-					SelectedList.Add(kamikaze);
-
-					var KamikazeFrame = new SpriteGameObject("Images/Units/BlueKamikaze", 0, "KamikazeFrame");
-					KamikazeFrame.Origin = new Vector2(KamikazeFrame.Width / 2, KamikazeFrame.Height / 2);
-					KamikazeFrame.Scale = 2f;
-					KamikazeFrame.Position = teamFrames[openIndex].Position;
-					Add(KamikazeFrame);
-
-					frameUsed[openIndex] = true;
 				}
 			};
-
 
 
 			Button BansheeButton = new Button(new Vector2(GameEnvironment.Screen.X / 12 * 6, GameEnvironment.Screen.Y / 3 * 2), 1f, "UnitButtons/Banshee_Button@1x4");
@@ -190,29 +143,13 @@ namespace Blok3Game.GameStates
 				if (SelectedList.Count < 3 && !BansheeSelected)
 				{
 					BansheeSelected = true;
-					int openIndex = -1;
-					for (int i = 0; i < frameUsed.Count; i++)
-					{
-						if (!frameUsed[i])
-						{
-							openIndex = i;
-							break;
-						}
-					}
+					selectUnit(banshee, bansheeFrame);
+				}
+				else if (BansheeSelected)
+				{
+					BansheeSelected = false;
+					removeUnit(banshee, bansheeFrame, -1);
 
-					if (openIndex == -1)
-						return;
-
-					UnitType Banshee = unitManager.Banshee;
-					SelectedList.Add(Banshee);
-
-					var BansheeFrame = new SpriteGameObject("Images/Units/Banshee", 0, "BansheeFrame");
-					BansheeFrame.Origin = new Vector2(BansheeFrame.Width / 2, BansheeFrame.Height / 2);
-					BansheeFrame.Scale = 2f;
-					BansheeFrame.Position = teamFrames[openIndex].Position;
-					Add(BansheeFrame);
-
-					frameUsed[openIndex] = true;
 				}
 			};
 			// suport units
@@ -223,35 +160,18 @@ namespace Blok3Game.GameStates
 			WizardButton.Text = " ";
 			WizardButton.Clicked += (sender) =>
 			{
+
+				if (SelectedList.Count < 3 && !WizardSelected)
 				{
-					if (SelectedList.Count < 3 && !WizardSelected)
-					{
-						WizardSelected = true;
-						int openIndex = -1;
-						for (int i = 0; i < frameUsed.Count; i++)
-						{
-							if (!frameUsed[i])
-							{
-								openIndex = i;
-								break;
-							}
-						}
-
-						if (openIndex == -1)
-							return;
-
-						UnitType Wizard = unitManager.Wizard;
-						SelectedList.Add(Wizard);
-
-						var WizardFrame = new SpriteGameObject("Images/Units/BlueWizard", 0, "WizardFrame");
-						WizardFrame.Origin = new Vector2(WizardFrame.Width / 2, WizardFrame.Height / 2);
-						WizardFrame.Scale = 2f;
-						WizardFrame.Position = teamFrames[openIndex].Position;
-						Add(WizardFrame);
-
-						frameUsed[openIndex] = true;
-					}
+					WizardSelected = true;
+					selectUnit(wizard, wizardFrame);
 				}
+				else if (WizardSelected)
+				{
+					WizardSelected = false;
+					removeUnit(wizard, wizardFrame, -1);
+				}
+
 			};
 			Add(KnightButton);
 			Add(YetiButton);
@@ -280,8 +200,56 @@ namespace Blok3Game.GameStates
 			base.Update(gameTime);
 
 		}
-	}
 
+		private void selectUnit(UnitType unit, SpriteGameObject unitFrame)
+		{
+
+			int openIndex = -1;
+
+			for (int i = 0; i < frameUsed.Count; i++)
+			{
+				if (!frameUsed[i])
+				{
+					openIndex = i;
+					break;
+				}
+			}
+
+			if (openIndex == -1)
+				return;
+
+			SelectedList.Add(unit);
+			unitFrame.Position = teamFrames[openIndex].Position;
+			Add(unitFrame);
+
+			frameUsed[openIndex] = true;
+		}
+
+		private void removeUnit(UnitType unit, SpriteGameObject unitFrame, int unitFrameIndex)
+		{
+			SelectedList.Remove(unit);
+
+			if (unitFrame != null)
+			{
+				unitFrameIndex = -1;
+				for (int i = 0; i < teamFrames.Count; i++)
+				{
+					if (unitFrame.Position == teamFrames[i].Position)
+					{
+						unitFrameIndex = i;
+						break;
+					}
+				}
+				if (unitFrameIndex != -1)
+				{
+					frameUsed[unitFrameIndex] = false; // Reset frame
+				}
+				Remove(unitFrame);
+			}
+		}
+
+	}
 }
+
 
 
