@@ -363,7 +363,7 @@ public class UnitManager
 
         for (var i = 0; i < AllUnits.Length; i++) //Checks if tile is occupied
         {
-            if (AllUnits[i].IsAlive && AllUnits[i].Position.Equals(mousePos))
+            if (AllUnits[i].Position.Equals(mousePos))
             {
                 return false;
             }
@@ -371,7 +371,7 @@ public class UnitManager
 
         for (var i = 0; i < AllTowers.Length; i++)
         {
-            if (AllTowers[i].IsAlive && AllTowers[i].Position.Equals(mousePos)) //Checks if tile is occupied
+            if (AllTowers[i].Position.Equals(mousePos)) //Checks if tile is occupied
             {
                 return false;
             }
