@@ -84,6 +84,7 @@ namespace Blok3Game.GameStates
 
 
 			// defence units
+			
 			Button KnightButton = new Button(new Vector2(GameEnvironment.Screen.X / 12 * 1, GameEnvironment.Screen.Y / 3 * 2), 1f, "UnitButtons/Knight_Button@1x4");
 			KnightButton.Text = " ";
 			KnightButton.Clicked += (sender) =>
@@ -118,6 +119,7 @@ namespace Blok3Game.GameStates
 			};
 
 			// attack units
+
 			Button KamikazeButton = new Button(new Vector2(GameEnvironment.Screen.X / 12 * 5, GameEnvironment.Screen.Y / 3 * 2), 1f, "UnitButtons/Kamikaze_Button@1x4");
 			KamikazeButton.Text = " ";
 			KamikazeButton.Clicked += (sender) =>
@@ -152,9 +154,8 @@ namespace Blok3Game.GameStates
 
 				}
 			};
+
 			// suport units
-
-
 
 			Button WizardButton = new Button(new Vector2(GameEnvironment.Screen.X / 12 * 9, GameEnvironment.Screen.Y / 3 * 2), 1f, "UnitButtons/Wizard_Button@1x4");
 			WizardButton.Text = " ";
@@ -247,7 +248,6 @@ namespace Blok3Game.GameStates
 				Remove(unitFrame);
 			}
 		}
-
 	}
 }
 
