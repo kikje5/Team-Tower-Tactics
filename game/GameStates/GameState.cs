@@ -148,6 +148,9 @@ public class GameState : GameObjectList
         SortTurnOrder(turnOrder);
 
         setSelectedUnit(0);
+
+        unitManager.AllUnits = turnOrder;
+        unitManager.AllTowers = allTowers;
     }
 
     private void SetStartingBoard()

@@ -23,6 +23,9 @@ public class UnitManager
     public UnitType TileInterupter;
     public UnitType Wizard;
     public UnitType GreekGod;
+    public Unit[] AllUnits;
+    public Tower[] AllTowers;
+
     //public Dictionary<string, Action<GameObjectList>> SpecialKamikaze;
     public event Action<GameObjectList> SpecialKamikaze;
 
