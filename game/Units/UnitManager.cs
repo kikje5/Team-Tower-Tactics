@@ -44,7 +44,7 @@ public class UnitManager
         KnightGuy = new UnitType("KnightGuy", "Images/Units/RedKnight", UnitCoreClass.Defence, 10, 20, 5, 5, 2, 1, 1, null, 1);
 
         TileInterupter = new UnitType("TileInterupter", null, UnitCoreClass.Support, 5, 13, 2, 13, 2, 1, 1, null, 0);
-        Wizard = new UnitType("Wizard", null, UnitCoreClass.Support, 5, 12, 2, 12, 1, 1, 1, null, 0);
+        Wizard = new UnitType("Wizard", null, UnitCoreClass.Support, 5, 12, 2, 12, 1, 1, 1, null, 4);
         GreekGod = new UnitType("GreekGod", null, UnitCoreClass.Support, 5, 12, 2, 11, 2, 1, 2, null, 3);
 
         WizardSummon = new UnitType("Skeleton", null, UnitCoreClass.Support, 5, 5, 0, 0, 2, 1, 0, null, 0);
@@ -139,7 +139,7 @@ public class UnitManager
                 }
                 break;
             case 4: //Targets gridTile
-                if (CheckIfTargetIsValidGrid(self, mousePos)) //Check if target is valid
+                if (CheckIfTargetIsValidEmptyTile(self, mousePos)) //Check if target is valid
                 {
                     CreatePacket(false, 1, mousePos); //false and 1 are placeholders
                     return true;
@@ -342,9 +342,9 @@ public class UnitManager
         return (Vector2Int.Distance(self.Position, target.Position) <= self.UnitType.SpecialMoveRange && !(self.TeamColor == target.TeamColor));
     }
 
-    private bool CheckIfTargetIsValidGrid(Unit self, Vector2Int mousePos)
+    private bool CheckIfTargetIsValidEmptyTile(Unit self, Vector2Int mousePos)
     {
-        return (Vector2Int.Distance(self.Position, mousePos) <= self.UnitType.SpecialMoveRange);
+        return (Vector2Int.Distance(self.Position, mousePos) <= self.UnitType.SpecialMoveRange && CheckIfSpaceEmpty(mousePos));
     }
 
     private bool CheckIfTargetIsValidFlameFoot(Unit self, Vector2Int mousePos)
@@ -659,7 +659,7 @@ public class UnitManager
             for (int y = 0; y <= boardSizeY; y++)
             {
                 Vector2Int gridPosition = new Vector2Int(x, y);
-                if (CheckIfTargetIsValidGrid(self, gridPosition))
+                if (CheckIfTargetIsValidEmptyTile(self, gridPosition))
                 {
                     reachableSquares.Add(gridPosition);
                 }
@@ -742,5 +742,25 @@ public class UnitManager
             X = mousePos.X,
             Y = mousePos.Y
         });
+    }
+
+    private bool CheckIfSpaceEmpty(Vector2Int tile)
+    {
+        for (var i = 0; i < AllUnits.Length; i++) //Checks if tile is occupied
+        {
+            if (AllUnits[i].Position.Equals(tile))
+            {
+                return false;
+            }
+        }
+
+        for (var i = 0; i < AllTowers.Length; i++)
+        {
+            if (AllTowers[i].Position.Equals(tile)) //Checks if tile is occupied
+            {
+                return false;
+            }
+        }
+        return true;
     }
 }
