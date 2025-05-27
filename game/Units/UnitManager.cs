@@ -360,7 +360,6 @@ public class UnitManager
         {
             return false;
         }
-        //if the tile is occupied return false
 
         if (!CheckIfSpaceEmpty(mousePos)) //if space is occupied
         {
