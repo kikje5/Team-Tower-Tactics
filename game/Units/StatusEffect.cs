@@ -45,6 +45,10 @@ public class StatusEffect
             case 3: // Moves slower
                 self.UnitType.Movement += 1;
                 break;
+            case 4: // For skeletons summoned by wizards, will kill the skeleton when its been around for to long
+                self.CurrentHealth = -99999;
+                self.IsAlive = false;
+                break;
         }
         EffectIndex = 0; //0 means inactive
     }

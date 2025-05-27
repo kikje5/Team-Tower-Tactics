@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Blok3Game.Engine;
 using Blok3Game.Engine.GameObjects;
 using Blok3Game.Engine.JSON;
@@ -22,6 +23,7 @@ public class UnitManager
     public UnitType KnightGuy;
     public UnitType TileInterupter;
     public UnitType Wizard;
+    public UnitType WizardSummon;
     public UnitType GreekGod;
     public Unit[] AllUnits;
     public Tower[] AllTowers;
@@ -44,6 +46,8 @@ public class UnitManager
         TileInterupter = new UnitType("TileInterupter", null, UnitCoreClass.Support, 5, 13, 2, 13, 2, 1, 1, null, 0);
         Wizard = new UnitType("Wizard", null, UnitCoreClass.Support, 5, 12, 2, 12, 1, 1, 1, null, 0);
         GreekGod = new UnitType("GreekGod", null, UnitCoreClass.Support, 5, 12, 2, 11, 2, 1, 2, null, 3);
+
+        WizardSummon = new UnitType("Skeleton", null, UnitCoreClass.Support, 5, 5, 0, 0, 2, 1, 0, null, 0);
         //All units currently only have an attack range of 1
         //Sprites are null for now
         //special ability range is 1 and the ability is null for now
@@ -269,6 +273,22 @@ public class UnitManager
         self.CurrentStatusEffects[self.StatusEffectsAmount].ApplyEffect(self);
     }
 
+    private void WizardAbility(Unit self, Vector2Int mousePos)
+    {
+        var j = AllUnits.Length + 1; //this is to shorten code
+        var newTurnOrder = new Unit[j];
+        for (int i = 0; i < AllUnits.Length; i++)
+        {
+            newTurnOrder[i] = AllUnits[i];
+        }
+        newTurnOrder[j] = new Unit(WizardSummon, mousePos);
+        newTurnOrder[j].TeamColor = self.TeamColor;
+
+        newTurnOrder[j].StatusEffectsAmount++;
+        newTurnOrder[j].CurrentStatusEffects[newTurnOrder[j].StatusEffectsAmount] = new StatusEffect(4, 2); //This will kill the skeleton in 2 turns
+        newTurnOrder[j].CurrentStatusEffects[newTurnOrder[j].StatusEffectsAmount].ApplyEffect(newTurnOrder[j]);
+        //TODO: replace the turn order with the new one that has the skeleton
+    }
     //6 target types for confirming action
     //there will be a mouseGridPos = turnOrder[i] check before these functions are called
 
