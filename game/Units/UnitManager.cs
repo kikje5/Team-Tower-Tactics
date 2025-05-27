@@ -11,6 +11,7 @@ namespace Blok3Game.Units;
 
 public class UnitManager
 {
+    //TODO: Add unit and tower arrays as var here, then remove them as constructor parameter
     public List<UnitType> UnitsList = new List<UnitType>();
     public UnitType Kamikaze;
     public UnitType FireFoot;
