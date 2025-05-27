@@ -6,7 +6,7 @@ using Blok3Game.Engine;
 using Blok3Game.Units;
 using Microsoft.Xna.Framework.Graphics;
 using Blok3Game.Engine.Helpers;
-using System.Numerics;
+using Microsoft.Xna.Framework;
 using Blok3Game.Engine.UI;
 
 namespace Blok3Game.GameStates
@@ -16,36 +16,40 @@ namespace Blok3Game.GameStates
 		// variabelen
 		private TeamColor _teamColor;
 		private GameBoard _gameBoard;
-		private List<Unit> _unitsToPlace;
-		private List<Tower> _towerToPlace;
-		private List<Unit> _placedUnits;
-		private Unit _draggedUnit;
+		private List<SpriteGameObject> _moveObjectsToPlace;
+		private SpriteGameObject _draggedObject;
+		private Tower _myTower;
+		private Tower _opponentTower;
 		public bool placementWorks = false;
 		private Button _continueButton;
 
-		public UnitPlacementState(GameBoard gameBoard, TeamColor teamColor, List<Unit> UnitsToPlace) : base()
+		public UnitPlacementState(GameBoard gameBoard, TeamColor teamColor, List<SpriteGameObject> moveObjectsToPlace) : base()
 		{
 			//TODO: Make Unit Placement Screen
 			_gameBoard = gameBoard;
 			_teamColor = teamColor;
-			_unitsToPlace = new List<Unit>(UnitsToPlace);
-			_placedUnits = new List<Unit>();
-			_draggedUnit = null;
+			_moveObjectsToPlace = moveObjectsToPlace;
+
+			_draggedObject = null;
 
 			// tijdelijke plaats waar je de units ziet, die je gekozen heb naast het board
 			int startX = GameEnvironment.Screen.X - 150;
 			int startY = 100;
 			int spaceBetweenUnits = 100;
 
-			foreach (var unit in _unitsToPlace)
+			foreach (var unit in _moveObjectsToPlace)
 			{
 				// geeft het een positie en voeg er bij elke unit 100 afstand aantoe.
-				unit.Position = new Vector2Int(startX, startY);
+				unit.Position = new Vector2(startX, startY);
 				startY += spaceBetweenUnits;
-				Add(unit);
-				// voeg toren toe
 			}
 
+			_myTower = new Tower(new Vector2Int (startX, startY), 3, 10, "Images/Towers/BlueTower"); // dit moet blueTower image zijn.
+			// _opponentTower = new Tower(new Vector2Int (startX, startY), 3, 10, "Frame");
+			_moveObjectsToPlace.Add(_myTower);
+			// _moveObjectsToPlace.Add(_opponentTower);
+
+			// add button to confirm if all units + towers are placed, when true, button pressed will start game.
 			_continueButton = new Button(new Vector2(GameEnvironment.Screen.X - 500, GameEnvironment.Screen.Y / 2), 1f, "MenuButton");
 			_continueButton.Text = "Continue";
 			_continueButton.Clicked += (sender) =>
@@ -73,19 +77,24 @@ namespace Blok3Game.GameStates
 				// wanneer linkermuisknop drukt op geldige gridboard plaats de unit op de grid/ muispositie.
 
 
-				// toon button te voorschijn wanneer alle units en torens zijn geplaatst om de game te starten.
-				if (_unitsToPlace.Count == 0)
-				{
-					_continueButton.Disabled = false;
-				}
-				else
-				{
-					_continueButton.Disabled = true;
-				}
+				// toon button te voorschijn wanneer alle units en torens zijn geplaatst om de game te starten
+				_continueButton.Disabled = _moveObjectsToPlace.Count <= 0;
 			}
 		}
 
-		// TODO: zorg dat je kan zien welke gridvelden je kan gebruiken om een unit te plaatsen.
+		// TODO: zorg dat je kan zien welke gridvelden je kan gebruiken om een unit te plaatsen
+		// , dus je kan als je team blauw bent je stukken in rijen 0 en 1 plaatsen en als rood zijnde kan je je stukken in 6 en 7 plaatsen.
+		public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)
+		{
+			base.Draw(gameTime, spriteBatch);
 
+			if (_draggedObject != null)
+			{
+				for (int x = 0; x < _gameBoard.BoardSize.X; x++)
+				{
+
+				}
+			}
+        }
 	}
 }

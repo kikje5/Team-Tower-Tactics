@@ -7,6 +7,7 @@ using Blok3Game.Units;
 using System.Collections.Generic;
 using Blok3Game.Board;
 using Microsoft.Xna.Framework;
+using Blok3Game.Engine.GameObjects;
 
 namespace BaseProject
 {
@@ -14,7 +15,7 @@ namespace BaseProject
     {
         private TeamColor _teamColor;
     	private GameBoard _gameBoard;
-		private List<Unit> _unitsToPlace;
+		private List<SpriteGameObject> _moveObjectsToPlace;
 
         protected override void LoadContent()
         {
@@ -23,6 +24,10 @@ namespace BaseProject
             screen = new Point(960, 540);
             ApplyResolutionSettings(false, true);
 
+    
+    _teamColor = TeamColor.Red;  // Of de standaard kleur die je wil gebruiken
+    _moveObjectsToPlace = new List<SpriteGameObject>();
+
             //AssetManager.AudioManager.PlaySong("main_menu", true);
 
             GameStateManager.AddGameState(GameStateManager.LOBBY_JOIN_OR_CREATE_STATE, new LobbyJoinOrCreateState());
@@ -30,7 +35,7 @@ namespace BaseProject
             GameStateManager.AddGameState(GameStateManager.LOBBY_JOIN_GAME_STATE, new LobbyJoinGameState());
             GameStateManager.AddGameState(GameStateManager.LOBBY_WAIT_FOR_PLAYERS_STATE, new LobbyWaitForPlayersState());
             GameStateManager.AddGameState(GameStateManager.UNIT_SELECT_STATE, new UnitSelectionState());
-            GameStateManager.AddGameState(GameStateManager.UNIT_PLACE_STATE, new UnitPlacementState(_gameBoard, _teamColor, _unitsToPlace));
+            GameStateManager.AddGameState(GameStateManager.UNIT_PLACE_STATE, new UnitPlacementState(_gameBoard, _teamColor, _moveObjectsToPlace));
             GameStateManager.AddGameState(GameStateManager.GAME_STATE, new GameState());
 
             GameStateManager.AddGameState(GameStateManager.TITLE_SCREEN, new TitleScreen());
