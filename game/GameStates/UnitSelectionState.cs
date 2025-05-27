@@ -83,8 +83,23 @@ namespace Blok3Game.GameStates
 			wizardFrame.Scale = 2f;
 
 
+			// continue button 
+
+			Button continueButton = new Button(new Vector2(GameEnvironment.Screen.X - 250, GameEnvironment.Screen.Y / 2), 1f, "MenuButton");
+			continueButton.Text = "Continue";
+			continueButton.Clicked += (sender) =>
+			{
+				if (SelectedList.Count > 2)
+				{
+					GameEnvironment.GameStateManager.SwitchTo(GameStateManager.UNIT_PLACE_STATE);
+
+				}
+			};
+			Add(continueButton);
+
+
 			// defence units
-			
+
 			Button KnightButton = new Button(new Vector2(GameEnvironment.Screen.X / 12 * 1, GameEnvironment.Screen.Y / 3 * 2), 1f, "UnitButtons/Knight_Button@1x4");
 			KnightButton.Text = " ";
 			KnightButton.Clicked += (sender) =>
@@ -183,17 +198,6 @@ namespace Blok3Game.GameStates
 			Add(WizardButton);
 
 
-			//TODO: add if statement for continue if 3 units selected
-			if (SelectedList.Count > 2)
-			{
-				Button continueButton = new Button(new Vector2(GameEnvironment.Screen.X - 500, GameEnvironment.Screen.Y / 2), 1f, "MenuButton");
-				continueButton.Text = "Continue";
-				continueButton.Clicked += (sender) =>
-				{
-					//GameStateManager.SwitchTo(GameStateManager.UNIT_PLACE_STATE);
-				};
-				Add(continueButton);
-			}
 
 		}
 		public override void Update(GameTime gameTime)
