@@ -187,8 +187,9 @@ public class UnitManager
     public void HandleAbilityData(AttackPacket attackData, Unit[] allUnits, Tower[] allTowers) //when packet is recieved, will preform ability
     {
         //TODO: Identify and use the correct ability (using attackData to check the unit preforming the ability)
-        var target = GetTargetFromPacket(allUnits, attackData);
+        var targetUnit = GetTargetFromPacket(allUnits, attackData);
         var targetTower = GetTargetFromPacket(allTowers, attackData);
+        var targetTile = new Vector2Int(attackData.X, attackData.Y);
         //KamikazeAbility(allUnits[attackData.AttackingUnitId], target); example code
     }
 
