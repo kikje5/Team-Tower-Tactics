@@ -6,7 +6,9 @@ using Microsoft.Xna.Framework.Graphics;
 using Blok3Game.GameStates;
 using Blok3Game.Board;
 using Microsoft.Xna.Framework;
+
 namespace Blok3Game.Units;
+
 public class Unit : SpriteGameObject
 {
     public UnitType UnitType;
@@ -23,7 +25,7 @@ public class Unit : SpriteGameObject
         {
             _isAlive = value; //Sets the value to true/false
 
-            if(!_isAlive) //Checks the enemy alive status and changes the sprite based on it.
+            if (!_isAlive) //Checks the enemy alive status and changes the sprite based on it.
             {
                 SpriteChanger(DeadSprite);
                 return; //Ends the function
@@ -33,9 +35,22 @@ public class Unit : SpriteGameObject
     }
     private int _specialActionUsesLeft;
     public int CurrentHealth;
-    public TeamColor TeamColor;
+    private TeamColor _teamColor;
+    public TeamColor TeamColor
+    {
+        get
+        {
+            return _teamColor;
+        }
+
+        set
+        {
+            _teamColor = value;
+            DeadSprite = GraveStoneTextureGenerator.GenerateGraveStoneTexture(AliveSprite.Sprite, _teamColor == TeamColor.Blue ? Color.Blue : Color.Red);
+        }
+    }
     public SpriteSheet AliveSprite;
-    public SpriteSheet DeadSprite;
+    public Texture2D DeadSprite;
     //TODO: add array status effects
     public Unit(UnitType unitType, Vector2Int position) : base(unitType.Sprite, 0, "", 0, false)
     {
@@ -44,7 +59,8 @@ public class Unit : SpriteGameObject
         _specialActionUsesLeft = unitType.SpecialActionUses;
         Position = position;
         AliveSprite = sprite;
-        DeadSprite = new SpriteSheet("Images/Units/placeholder", 0); //TODO: Replace placeholder with gravestone sprite
+        //DeadSprite = new SpriteSheet("Images/Units/placeholder", 0);
+        DeadSprite = GraveStoneTextureGenerator.GenerateGraveStoneTexture(AliveSprite.Sprite, Color.White);
     }
 
     public bool Attack(Unit targetUnit) //This functions lowers the hp of the target unit, checking if a unit can be targeted will be done somewhere else
@@ -134,12 +150,8 @@ public class Unit : SpriteGameObject
         sprite = newSprite;
     }
 
-    public void SetCorrectSprite(){
-        if(!IsAlive)
-        {
-            SpriteChanger(DeadSprite);
-            return; //Ends the function
-        }
-        SpriteChanger(AliveSprite);
+    public void SpriteChanger(Texture2D newSprite)
+    {
+        sprite = new SpriteSheet(newSprite);
     }
 }
