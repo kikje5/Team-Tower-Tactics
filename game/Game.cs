@@ -38,7 +38,7 @@ namespace BaseProject
             GameStateManager.AddGameState(GameStateManager.GAMEOVER_SCREEN, new GameOverScreen());
 
 
-            GameStateManager.SwitchTo(GameStateManager.UNIT_SELECT_STATE); //TODO: change back to title screen before merge
+            GameStateManager.SwitchTo(GameStateManager.TITLE_SCREEN); 
 
             // GameStateManager.SwitchTo(GameStateManager.LOBBY_JOIN_OR_CREATE_STATE);
 

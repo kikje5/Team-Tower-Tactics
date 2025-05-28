@@ -23,7 +23,7 @@ namespace Blok3Game.GameStates
             // Add rematch button, when clicked -> join room
             _rematchButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 60, GameEnvironment.Screen.Y / 2 + 50), 0.6f, "MenuButton");
             _rematchButton.Text = "Rematch";
-            _rematchButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GAME_STATE);
+            _rematchButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.UNIT_SELECT_STATE);
             Add(_rematchButton);
 
             // Add gototitlescreen Button, when clicked --> goes to titlescreen
