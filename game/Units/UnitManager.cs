@@ -5,6 +5,7 @@ using Blok3Game.Engine;
 using Blok3Game.Engine.GameObjects;
 using Blok3Game.Engine.JSON;
 using Blok3Game.Engine.SocketIOClient;
+using Blok3Game.GameStates;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 
@@ -126,7 +127,7 @@ public class UnitManager
                 }
                 break;
             case 2: //Targets Teammate
-                if (CheckIfTargetIsValidTeammate(self, target)) //Check if target is valid
+                if (CheckIfTargetIsValidDeadTeammate(self, target)) //Check if target is valid
                 {
                     CreatePacket(false, 1, mousePos); //false and 1 are placeholders
                     return true;
@@ -336,7 +337,7 @@ public class UnitManager
         return (Vector2Int.Distance(self.Position, target.Position) <= 0);
     }
 
-    private bool CheckIfTargetIsValidTeammate(Unit self, Unit target) //for revive, only works on dead units
+    private bool CheckIfTargetIsValidDeadTeammate(Unit self, Unit target) //for revive, only works on dead units
     {
         return (Vector2Int.Distance(self.Position, target.Position) > 0 && Vector2Int.Distance(self.Position, target.Position) <= self.UnitType.SpecialMoveRange && self.TeamColor == target.TeamColor && !target.IsAlive);
     }
@@ -613,12 +614,12 @@ public class UnitManager
         return attackableSquares.ToArray();
     }
 
-    public Vector2Int[] GetTilesAllyUnits(Unit self)
+    public Vector2Int[] GetTilesDeadAllyUnits(Unit self)
     {
         List<Vector2Int> attackableSquares = new List<Vector2Int>();
         for (int i = 0; i < AllUnits.Length; i++)
         {
-            if (CheckIfTargetIsValidTeammate(self, AllUnits[i]))
+            if (CheckIfTargetIsValidDeadTeammate(self, AllUnits[i]))
             {
                 attackableSquares.Add(AllUnits[i].Position);
             }
@@ -763,6 +764,103 @@ public class UnitManager
         return true;
     }
 
+    public Unit GetSelectedUnit(int selectedUnit)
+    {
+        return AllUnits[selectedUnit];
+    }
+
+    public bool GetIsBeginningPlayerFromUnit(Unit unit)
+    {
+        if (unit.TeamColor == TeamColor.Blue) //blue always begins
+        {
+            return true;
+        }
+        return false;
+    }
+
+    //In GameState in the inputhelper, check if mouse is clicked and check turnState, then call the event to preform the right SendPacket
+    //In GameState, there needs to be a function that when it recieves the packet raises an event for preforming the ability
+
+    //Each UniTtype should have their own 2 events, so the correct SendPacket and PreformAbility funcs will be called
+    //when the send event is called, both the _selectedUnit int and the mousePos need to be brought over to the function
+    //when the get event is called, the datapacket needs to be brought over to the function
+
     //public void SendPacket(){} LoopTrough all Units and Towers, check if its a valid target and send a packet
-    //public void RecievePacket(){} Use packet to identify the user abd target, then preform the ability
+    //public void RecievePacket(){} Use packet to identify the user and target, then preform the ability
+    //TODO: swap attackpacket with new ability packet for subscribe
+
+    public void SendPacketKamikaze(Vector2Int mousePos, int selectedUnit)
+    {
+        var abilityUsingUnit = GetSelectedUnit(selectedUnit);
+        var isBeginningPlayer = GetIsBeginningPlayerFromUnit(abilityUsingUnit);
+        var targetUnit = CheckMouseCollisionUnits(mousePos);
+        var targetTower = CheckMouseCollisionTowers(mousePos);
+
+        if (targetUnit != null)
+        {
+            if (CheckIfTargetIsValidEnemy(abilityUsingUnit, targetUnit))
+            {
+                CreatePacket(isBeginningPlayer, selectedUnit, mousePos);
+                return;
+            }
+        }
+
+        if (targetTower != null)
+        {
+            if (CheckIfTargetIsValidEnemy(abilityUsingUnit, targetTower))
+            {
+                CreatePacket(isBeginningPlayer, selectedUnit, mousePos);
+                return;
+            }
+        }
+    }
+
+    public void RecievePacketKamikaze(AttackPacket attackPacket)
+    {
+        var abilityUsingUnit = GetSelectedUnit(attackPacket.AttackingUnitId);
+        var targetUnit = GetTargetFromPacketUnit(attackPacket);
+        var targetTower = GetTargetFromPacketTower(attackPacket);
+
+        if (targetUnit != null)
+        {
+            KamikazeAbility(abilityUsingUnit, targetUnit);
+            return;
+        }
+
+        if (targetTower != null)
+        {
+            KamikazeAbility(abilityUsingUnit, targetTower);
+            return;
+        }
+    }
+
+    public void SendPacketReviver(Vector2Int mousePos, int selectedUnit)
+    {
+        var abilityUsingUnit = GetSelectedUnit(selectedUnit);
+        var isBeginningPlayer = GetIsBeginningPlayerFromUnit(abilityUsingUnit);
+        var targetUnit = CheckMouseCollisionUnits(mousePos);
+
+        if (targetUnit == null)
+        {
+            return;
+        }
+
+        if (CheckIfTargetIsValidDeadTeammate(abilityUsingUnit, targetUnit))
+        {
+            CreatePacket(isBeginningPlayer, selectedUnit, mousePos);
+            return;
+        }
+    }
+
+    public void RecievePacketReviver(AttackPacket attackPacket)
+    {
+        var abilityUsingUnit = GetSelectedUnit(attackPacket.AttackingUnitId);
+        var targetUnit = GetTargetFromPacketUnit(attackPacket);
+
+        if (targetUnit == null)
+        {
+            return;
+        }
+        KamikazeAbility(abilityUsingUnit, targetUnit);
+    }
 }
