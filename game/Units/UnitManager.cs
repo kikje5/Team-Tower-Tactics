@@ -762,4 +762,7 @@ public class UnitManager
         }
         return true;
     }
+
+    //public void SendPacket(){} LoopTrough all Units and Towers, check if its a valid target and send a packet
+    //public void RecievePacket(){} Use packet to identify the user abd target, then preform the ability
 }
