@@ -783,7 +783,7 @@ public class UnitManager
 
     //Each UniTtype should have their own 2 events, so the correct SendPacket and PreformAbility funcs will be called
     //when the send event is called, both the _selectedUnit int and the mousePos need to be brought over to the function
-    //when the get event is called, the datapacket needs to be brought over to the function
+    //when the Recieve event is called, the datapacket needs to be brought over to the function
 
     //public void SendPacket(){} LoopTrough all Units and Towers, check if its a valid target and send a packet
     //public void RecievePacket(){} Use packet to identify the user and target, then preform the ability
@@ -964,5 +964,25 @@ public class UnitManager
     {
         var abilityUsingUnit = GetSelectedUnit(attackPacket.AttackingUnitId);
         GolemAbility(abilityUsingUnit);
+    }
+
+    public void SendPacketWizard(Vector2Int mousePos, int selectedUnit)
+    {
+        var abilityUsingUnit = GetSelectedUnit(selectedUnit);
+        var isBeginningPlayer = GetIsBeginningPlayerFromUnit(abilityUsingUnit);
+
+        if (CheckIfTargetIsValidEmptyTile(abilityUsingUnit, mousePos))
+        {
+            CreatePacket(isBeginningPlayer, selectedUnit, mousePos);
+            return;
+        }
+    }
+
+    public void RecievePacketWizard(AttackPacket attackPacket)
+    {
+        var abilityUsingUnit = GetSelectedUnit(attackPacket.AttackingUnitId);
+        var targetTile = new Vector2Int(attackPacket.X, attackPacket.Y);
+
+        WizardAbility(abilityUsingUnit, targetTile);
     }
 }
