@@ -3,8 +3,15 @@ using Blok3Game.Engine.GameObjects;
 using Blok3Game.Engine.UI;
 using Microsoft.Xna.Framework;
 using Blok3Game.Units;
+using Blok3Game.Engine.JSON;
+using Blok3Game.Engine.SocketIOClient;
 using Microsoft.Xna.Framework.Graphics;
 using System.Runtime.CompilerServices;
+using System.Timers;
+using System.Diagnostics;
+using System;
+
+
 
 //TODO add server logic to handle unit selection for placement
 namespace Blok3Game.GameStates
@@ -13,6 +20,10 @@ namespace Blok3Game.GameStates
 	{
 		// frames for selected units
 		public SpriteGameObject teamFrame;
+		private UnitManager unitManager;
+
+		Stopwatch selectTimeElapsed = new Stopwatch();
+
 
 		private SpriteGameObject _selectionTitle;
 		private bool KamikazeSelected = false;
@@ -36,6 +47,8 @@ namespace Blok3Game.GameStates
 		public UnitSelectionState() : base()
 		{
 
+			SocketClient.Instance.SubscribeToDataPacket<UnitsSelectedPacket>(handleUnitsSelectedMessages);
+
 			_selectionTitle = new SpriteGameObject("Images/UI/Selection_Title", 0, "UnitSelectionTitle");
 			_selectionTitle.Scale = 0.3f;
 			_selectionTitle.Origin = new Vector2(_selectionTitle.Width / 2, _selectionTitle.Height / 2);
@@ -55,7 +68,7 @@ namespace Blok3Game.GameStates
 
 
 			// unit buttons
-			UnitManager unitManager = new UnitManager();
+			unitManager = new UnitManager();
 
 			// adding sprite frames for the units
 			UnitType knightGuy = unitManager.KnightGuy;
@@ -93,7 +106,6 @@ namespace Blok3Game.GameStates
 				if (SelectedList.Count > 2)
 				{
 					GameEnvironment.GameStateManager.SwitchTo(GameStateManager.UNIT_PLACE_STATE);
-
 				}
 			};
 			Add(continueButton);
@@ -202,6 +214,12 @@ namespace Blok3Game.GameStates
 
 		}
 
+		public void handleUnitsSelectedMessages(UnitsSelectedPacket selectedPacket)
+		{
+
+			// locaal switch but keeping the data packet for future use
+		}
+
 		private void selectUnit(UnitType unit, SpriteGameObject unitFrame)
 		{
 
@@ -247,6 +265,12 @@ namespace Blok3Game.GameStates
 				}
 				Remove(unitFrame);
 			}
+		}
+		public override void Update(GameTime gameTime)
+		{
+
+			base.Update(gameTime);
+
 		}
 	}
 }
