@@ -20,34 +20,34 @@ namespace Blok3Game.GameStates
 	{
 		// frames for selected units
 		public SpriteGameObject teamFrame;
-		private UnitManager unitManager;
+		private UnitManager _unitManager;
 
 		Stopwatch selectTimeElapsed = new Stopwatch();
 
 
 		private SpriteGameObject _selectionTitle;
-		private bool KamikazeSelected = false;
-		private bool BansheeSelected = false;
-		private bool KnightSelected = false;
-		private bool WizardSelected = false;
-		private bool YetiSelected = false;
-		private SpriteGameObject knightFrame;
-		private SpriteGameObject yetiFrame;
-		private SpriteGameObject kamikazeFrame;
-		private SpriteGameObject bansheeFrame;
-		private SpriteGameObject wizardFrame;
+		private bool _kamikazeSelected = false;
+		private bool _bansheeSelected = false;
+		private bool _knightSelected = false;
+		private bool _wizardSelected = false;
+		private bool _yetiSelected = false;
+		private SpriteGameObject _knightFrame;
+		private SpriteGameObject _yetiFrame;
+		private SpriteGameObject _kamikazeFrame;
+		private SpriteGameObject _bansheeFrame;
+		private SpriteGameObject _wizardFrame;
 
 
 
 		List<SpriteGameObject> teamFrames = new List<SpriteGameObject>();
-		private List<UnitType> SelectedList = new List<UnitType>();
-		public List<UnitType> SelectedUnits => SelectedList;
+		private List<UnitType> _selectedList = new List<UnitType>();
+		public List<UnitType> SelectedUnits => _selectedList;
 		List<bool> frameUsed = new List<bool> { false, false, false };
 
 		public UnitSelectionState() : base()
 		{
 
-			SocketClient.Instance.SubscribeToDataPacket<UnitsSelectedPacket>(handleUnitsSelectedMessages);
+			SocketClient.Instance.SubscribeToDataPacket<UnitsSelectedPacket>(HandleUnitsSelectedMessages);
 
 			_selectionTitle = new SpriteGameObject("Images/UI/Selection_Title", 0, "UnitSelectionTitle");
 			_selectionTitle.Scale = 0.3f;
@@ -68,33 +68,33 @@ namespace Blok3Game.GameStates
 
 
 			// unit buttons
-			unitManager = new UnitManager();
+			_unitManager = new UnitManager();
 
 			// adding sprite frames for the units
-			UnitType knightGuy = unitManager.KnightGuy;
-			knightFrame = new SpriteGameObject("Images/Units/BlueKnight", 0, "KnightFrame");
-			knightFrame.Origin = new Vector2(knightFrame.Width / 2, knightFrame.Height / 2);
-			knightFrame.Scale = 2f;
+			UnitType knightGuy = _unitManager.KnightGuy;
+			_knightFrame = new SpriteGameObject("Images/Units/BlueKnight", 0, "_KnightFrame");
+			_knightFrame.Origin = new Vector2(_knightFrame.Width / 2, _knightFrame.Height / 2);
+			_knightFrame.Scale = 2f;
 
-			UnitType Yeti = unitManager.Yeti;
-			yetiFrame = new SpriteGameObject("Images/Units/Yeti", 0, "yetiFrame");
-			yetiFrame.Origin = new Vector2(yetiFrame.Width / 2, yetiFrame.Height / 2);
-			yetiFrame.Scale = 2f;
+			UnitType Yeti = _unitManager.Yeti;
+			_yetiFrame = new SpriteGameObject("Images/Units/Yeti", 0, "_yetiFrame");
+			_yetiFrame.Origin = new Vector2(_yetiFrame.Width / 2, _yetiFrame.Height / 2);
+			_yetiFrame.Scale = 2f;
 
-			UnitType kamikaze = unitManager.Kamikaze;
-			kamikazeFrame = new SpriteGameObject("Images/Units/BlueKamikaze", 0, "kamikazeFrame");
-			kamikazeFrame.Origin = new Vector2(kamikazeFrame.Width / 2, kamikazeFrame.Height / 2);
-			kamikazeFrame.Scale = 2f;
+			UnitType kamikaze = _unitManager.Kamikaze;
+			_kamikazeFrame = new SpriteGameObject("Images/Units/BlueKamikaze", 0, "_kamikazeFrame");
+			_kamikazeFrame.Origin = new Vector2(_kamikazeFrame.Width / 2, _kamikazeFrame.Height / 2);
+			_kamikazeFrame.Scale = 2f;
 
-			UnitType banshee = unitManager.Banshee;
-			bansheeFrame = new SpriteGameObject("Images/Units/Banshee", 0, "bansheeFrame");
-			bansheeFrame.Origin = new Vector2(bansheeFrame.Width / 2, bansheeFrame.Height / 2);
-			bansheeFrame.Scale = 2f;
+			UnitType banshee = _unitManager.Banshee;
+			_bansheeFrame = new SpriteGameObject("Images/Units/Banshee", 0, "_bansheeFrame");
+			_bansheeFrame.Origin = new Vector2(_bansheeFrame.Width / 2, _bansheeFrame.Height / 2);
+			_bansheeFrame.Scale = 2f;
 
-			UnitType wizard = unitManager.Wizard;
-			wizardFrame = new SpriteGameObject("Images/Units/BlueWizard", 0, "wizardFrame");
-			wizardFrame.Origin = new Vector2(wizardFrame.Width / 2, wizardFrame.Height / 2);
-			wizardFrame.Scale = 2f;
+			UnitType wizard = _unitManager.Wizard;
+			_wizardFrame = new SpriteGameObject("Images/Units/BlueWizard", 0, "_wizardFrame");
+			_wizardFrame.Origin = new Vector2(_wizardFrame.Width / 2, _wizardFrame.Height / 2);
+			_wizardFrame.Scale = 2f;
 
 
 			// continue button 
@@ -103,7 +103,7 @@ namespace Blok3Game.GameStates
 			continueButton.Text = "Continue";
 			continueButton.Clicked += (sender) =>
 			{
-				if (SelectedList.Count > 2)
+				if (_selectedList.Count > 2)
 				{
 					GameEnvironment.GameStateManager.SwitchTo(GameStateManager.UNIT_PLACE_STATE);
 				}
@@ -117,15 +117,15 @@ namespace Blok3Game.GameStates
 			KnightButton.Text = " ";
 			KnightButton.Clicked += (sender) =>
 			{
-				if (SelectedList.Count < 3 && !KnightSelected)
+				if (_selectedList.Count < 3 && !_knightSelected)
 				{
-					KnightSelected = true;
-					selectUnit(knightGuy, knightFrame);
+					_knightSelected = true;
+					selectUnit(knightGuy, _knightFrame);
 				}
-				else if (KnightSelected)
+				else if (_knightSelected)
 				{
-					KnightSelected = false;
-					removeUnit(knightGuy, knightFrame, -1);
+					_knightSelected = false;
+					removeUnit(knightGuy, _knightFrame, -1);
 
 				}
 			};
@@ -134,15 +134,15 @@ namespace Blok3Game.GameStates
 			YetiButton.Text = " ";
 			YetiButton.Clicked += (sender) =>
 			{
-				if (SelectedList.Count < 3 && !YetiSelected)
+				if (_selectedList.Count < 3 && !_yetiSelected)
 				{
-					YetiSelected = true;
-					selectUnit(Yeti, yetiFrame);
+					_yetiSelected = true;
+					selectUnit(Yeti, _yetiFrame);
 				}
-				else if (YetiSelected)
+				else if (_yetiSelected)
 				{
-					YetiSelected = false;
-					removeUnit(Yeti, yetiFrame, -1);
+					_yetiSelected = false;
+					removeUnit(Yeti, _yetiFrame, -1);
 				}
 			};
 
@@ -152,15 +152,15 @@ namespace Blok3Game.GameStates
 			KamikazeButton.Text = " ";
 			KamikazeButton.Clicked += (sender) =>
 			{
-				if (SelectedList.Count < 3 && !KamikazeSelected)
+				if (_selectedList.Count < 3 && !_kamikazeSelected)
 				{
-					KamikazeSelected = true;
-					selectUnit(kamikaze, kamikazeFrame);
+					_kamikazeSelected = true;
+					selectUnit(kamikaze, _kamikazeFrame);
 				}
-				else if (KamikazeSelected)
+				else if (_kamikazeSelected)
 				{
-					KamikazeSelected = false;
-					removeUnit(kamikaze, kamikazeFrame, -1);
+					_kamikazeSelected = false;
+					removeUnit(kamikaze, _kamikazeFrame, -1);
 
 				}
 			};
@@ -170,15 +170,15 @@ namespace Blok3Game.GameStates
 			BansheeButton.Text = " ";
 			BansheeButton.Clicked += (sender) =>
 			{
-				if (SelectedList.Count < 3 && !BansheeSelected)
+				if (_selectedList.Count < 3 && !_bansheeSelected)
 				{
-					BansheeSelected = true;
-					selectUnit(banshee, bansheeFrame);
+					_bansheeSelected = true;
+					selectUnit(banshee, _bansheeFrame);
 				}
-				else if (BansheeSelected)
+				else if (_bansheeSelected)
 				{
-					BansheeSelected = false;
-					removeUnit(banshee, bansheeFrame, -1);
+					_bansheeSelected = false;
+					removeUnit(banshee, _bansheeFrame, -1);
 
 				}
 			};
@@ -190,15 +190,15 @@ namespace Blok3Game.GameStates
 			WizardButton.Clicked += (sender) =>
 			{
 
-				if (SelectedList.Count < 3 && !WizardSelected)
+				if (_selectedList.Count < 3 && !_wizardSelected)
 				{
-					WizardSelected = true;
-					selectUnit(wizard, wizardFrame);
+					_wizardSelected = true;
+					selectUnit(wizard, _wizardFrame);
 				}
-				else if (WizardSelected)
+				else if (_wizardSelected)
 				{
-					WizardSelected = false;
-					removeUnit(wizard, wizardFrame, -1);
+					_wizardSelected = false;
+					removeUnit(wizard, _wizardFrame, -1);
 				}
 
 			};
@@ -214,7 +214,7 @@ namespace Blok3Game.GameStates
 
 		}
 
-		public void handleUnitsSelectedMessages(UnitsSelectedPacket selectedPacket)
+		public void HandleUnitsSelectedMessages(UnitsSelectedPacket selectedPacket)
 		{
 
 			// locaal switch but keeping the data packet for future use
@@ -237,7 +237,7 @@ namespace Blok3Game.GameStates
 			if (openIndex == -1)
 				return;
 
-			SelectedList.Add(unit);
+			_selectedList.Add(unit);
 			unitFrame.Position = teamFrames[openIndex].Position;
 			Add(unitFrame);
 
@@ -246,7 +246,7 @@ namespace Blok3Game.GameStates
 
 		private void removeUnit(UnitType unit, SpriteGameObject unitFrame, int unitFrameIndex)
 		{
-			SelectedList.Remove(unit);
+			_selectedList.Remove(unit);
 
 			if (unitFrame != null)
 			{
