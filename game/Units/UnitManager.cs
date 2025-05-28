@@ -861,6 +861,36 @@ public class UnitManager
         {
             return;
         }
-        KamikazeAbility(abilityUsingUnit, targetUnit);
+        ReviverAbility(abilityUsingUnit, targetUnit);
+    }
+
+    public void SendPacketKnight(Vector2Int mousePos, int selectedUnit)
+    {
+        var abilityUsingUnit = GetSelectedUnit(selectedUnit);
+        var isBeginningPlayer = GetIsBeginningPlayerFromUnit(abilityUsingUnit);
+        var targetUnit = CheckMouseCollisionUnits(mousePos);
+
+        if (targetUnit == null)
+        {
+            return;
+        }
+
+        if (CheckIfTargetIsValidEnemy(abilityUsingUnit, targetUnit))
+        {
+            CreatePacket(isBeginningPlayer, selectedUnit, mousePos);
+            return;
+        }
+    }
+
+    public void RecievePacketKnight(AttackPacket attackPacket)
+    {
+        var abilityUsingUnit = GetSelectedUnit(attackPacket.AttackingUnitId);
+        var targetUnit = GetTargetFromPacketUnit(attackPacket);
+
+        if (targetUnit == null)
+        {
+            return;
+        }
+        KnightAbility(abilityUsingUnit, targetUnit);
     }
 }
