@@ -30,6 +30,7 @@ namespace Blok3Game.GameStates
 
 		List<SpriteGameObject> teamFrames = new List<SpriteGameObject>();
 		private List<UnitType> SelectedList = new List<UnitType>();
+		public List<UnitType> SelectedUnits => SelectedList;
 		List<bool> frameUsed = new List<bool> { false, false, false };
 
 		public UnitSelectionState() : base()
@@ -198,11 +199,6 @@ namespace Blok3Game.GameStates
 			Add(WizardButton);
 
 
-
-		}
-		public override void Update(GameTime gameTime)
-		{
-			base.Update(gameTime);
 
 		}
 
