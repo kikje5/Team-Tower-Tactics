@@ -20,6 +20,8 @@ public class GameEnvironment : Game
     protected static GameSettingsManager gameSettingsManager;
     public static GameEnvironment instance;
 
+    private static Color BackgroundColor = new Color(48, 48, 48, 255); // Default background color
+
 
     public GameEnvironment()
     {
@@ -152,7 +154,7 @@ public class GameEnvironment : Game
 
     protected override void Draw(GameTime gameTime)
     {
-        GraphicsDevice.Clear(Color.Black);
+        GraphicsDevice.Clear(BackgroundColor);
         spriteBatch.Begin(SpriteSortMode.Deferred, null, null, null, null, null, spriteScale);
         gameStateManager.Draw(gameTime, spriteBatch);
         spriteBatch.End();
