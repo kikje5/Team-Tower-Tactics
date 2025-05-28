@@ -327,19 +327,19 @@ public class UnitManager
         return (Vector2Int.Distance(self.Position, target.Position) <= 0);
     }
 
-    private bool CheckIfTargetIsValidTeammate(Unit self, Unit target)
+    private bool CheckIfTargetIsValidTeammate(Unit self, Unit target) //for revive, only works on dead units
     {
-        return (Vector2Int.Distance(self.Position, target.Position) > 0 && Vector2Int.Distance(self.Position, target.Position) <= self.UnitType.SpecialMoveRange && self.TeamColor == target.TeamColor);
+        return (Vector2Int.Distance(self.Position, target.Position) > 0 && Vector2Int.Distance(self.Position, target.Position) <= self.UnitType.SpecialMoveRange && self.TeamColor == target.TeamColor && !target.IsAlive);
     }
 
     private bool CheckIfTargetIsValidEnemy(Unit self, Unit target)
     {
-        return (Vector2Int.Distance(self.Position, target.Position) <= self.UnitType.SpecialMoveRange && !(self.TeamColor == target.TeamColor));
+        return (Vector2Int.Distance(self.Position, target.Position) <= self.UnitType.SpecialMoveRange && !(self.TeamColor == target.TeamColor) && target.IsAlive);
     }
 
     private bool CheckIfTargetIsValidEnemy(Unit self, Tower target)
     {
-        return (Vector2Int.Distance(self.Position, target.Position) <= self.UnitType.SpecialMoveRange && !(self.TeamColor == target.TeamColor));
+        return (Vector2Int.Distance(self.Position, target.Position) <= self.UnitType.SpecialMoveRange && !(self.TeamColor == target.TeamColor) && target.IsAlive);
     }
 
     private bool CheckIfTargetIsValidEmptyTile(Unit self, Vector2Int mousePos)
