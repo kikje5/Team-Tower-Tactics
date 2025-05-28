@@ -985,4 +985,27 @@ public class UnitManager
 
         WizardAbility(abilityUsingUnit, targetTile);
     }
+
+    public void SendPacketFireFoot(Vector2Int mousePos, int selectedUnit)
+    {
+        var abilityUsingUnit = GetSelectedUnit(selectedUnit);
+        var isBeginningPlayer = GetIsBeginningPlayerFromUnit(abilityUsingUnit);
+
+        if (CheckIfTargetIsValidFlameFoot(abilityUsingUnit, mousePos))
+        {
+            CreatePacket(isBeginningPlayer, selectedUnit, mousePos);
+            return;
+        }
+    }
+
+    public void RecievePacketFireFoot(AttackPacket attackPacket)
+    {
+        var abilityUsingUnit = GetSelectedUnit(attackPacket.AttackingUnitId);
+        var targetTile = new Vector2Int(attackPacket.X, attackPacket.Y);
+
+        FlameFootAbility(abilityUsingUnit, targetTile);
+        //TODO: Add return tiles to an array
+    }
+
+
 }
