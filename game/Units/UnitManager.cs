@@ -528,8 +528,9 @@ public class UnitManager
         return false;
     }
 
-    public void AssasinAbility(Unit self, Vector2Int[] tiles) //only checks the 3 tiles from the group
+    public void AssasinAbility(Unit self, Vector2Int mousePos) //only checks the 3 tiles from the group
     {
+        var tiles = GetTilesForAssasinTarget(self, mousePos);
         for (int j = 0; j < tiles.Length; j++)
         {
             for (int l = 0; l < AllTowers.Length; l++)
@@ -1007,5 +1008,37 @@ public class UnitManager
         //TODO: Add return tiles to an array
     }
 
+    public void SendPacketAssasin(Vector2Int mousePos, int selectedUnit)
+    {
+        var abilityUsingUnit = GetSelectedUnit(selectedUnit);
+        var isBeginningPlayer = GetIsBeginningPlayerFromUnit(abilityUsingUnit);
+        var targetUnit = CheckMouseCollisionUnits(mousePos);
+        var targetTower = CheckMouseCollisionTowers(mousePos);
 
+        if (targetUnit != null)
+        {
+            if (CheckIfTargetIsValidGAssasin(targetUnit, abilityUsingUnit, mousePos))
+            {
+                CreatePacket(isBeginningPlayer, selectedUnit, mousePos);
+                return;
+            }
+        }
+
+        if (targetTower != null)
+        {
+            if (CheckIfTargetIsValidGAssasin(targetTower, abilityUsingUnit, mousePos))
+            {
+                CreatePacket(isBeginningPlayer, selectedUnit, mousePos);
+                return;
+            }
+        }
+    }
+
+    public void RecievePacketAssasin(AttackPacket attackPacket)
+    {
+        var abilityUsingUnit = GetSelectedUnit(attackPacket.AttackingUnitId);
+        var mousePos = new Vector2Int(attackPacket.X, attackPacket.Y);
+
+        AssasinAbility(abilityUsingUnit, mousePos);
+    }
 }
