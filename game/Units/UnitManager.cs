@@ -893,4 +893,76 @@ public class UnitManager
         }
         KnightAbility(abilityUsingUnit, targetUnit);
     }
+
+    public void SendPacketGreekGod(Vector2Int mousePos, int selectedUnit)
+    {
+        var abilityUsingUnit = GetSelectedUnit(selectedUnit);
+        var isBeginningPlayer = GetIsBeginningPlayerFromUnit(abilityUsingUnit);
+        var targetUnit = CheckMouseCollisionUnits(mousePos);
+
+        if (targetUnit == null)
+        {
+            return;
+        }
+
+        if (CheckIfTargetIsValidSelf(abilityUsingUnit, targetUnit))
+        {
+            CreatePacket(isBeginningPlayer, selectedUnit, mousePos);
+            return;
+        }
+    }
+
+    public void RecievePacketGreekGod(AttackPacket attackPacket)
+    {
+        var abilityUsingUnit = GetSelectedUnit(attackPacket.AttackingUnitId);
+        GreekGodAbility(abilityUsingUnit);
+    }
+
+    public void SendPacketYeti(Vector2Int mousePos, int selectedUnit)
+    {
+        var abilityUsingUnit = GetSelectedUnit(selectedUnit);
+        var isBeginningPlayer = GetIsBeginningPlayerFromUnit(abilityUsingUnit);
+        var targetUnit = CheckMouseCollisionUnits(mousePos);
+
+        if (targetUnit == null)
+        {
+            return;
+        }
+
+        if (CheckIfTargetIsValidSelf(abilityUsingUnit, targetUnit))
+        {
+            CreatePacket(isBeginningPlayer, selectedUnit, mousePos);
+            return;
+        }
+    }
+
+    public void RecievePacketYeti(AttackPacket attackPacket)
+    {
+        var abilityUsingUnit = GetSelectedUnit(attackPacket.AttackingUnitId);
+        YetiAbility(abilityUsingUnit);
+    }
+
+    public void SendPacketGolem(Vector2Int mousePos, int selectedUnit)
+    {
+        var abilityUsingUnit = GetSelectedUnit(selectedUnit);
+        var isBeginningPlayer = GetIsBeginningPlayerFromUnit(abilityUsingUnit);
+        var targetUnit = CheckMouseCollisionUnits(mousePos);
+
+        if (targetUnit == null)
+        {
+            return;
+        }
+
+        if (CheckIfTargetIsValidSelf(abilityUsingUnit, targetUnit))
+        {
+            CreatePacket(isBeginningPlayer, selectedUnit, mousePos);
+            return;
+        }
+    }
+
+    public void RecievePacketGolem(AttackPacket attackPacket)
+    {
+        var abilityUsingUnit = GetSelectedUnit(attackPacket.AttackingUnitId);
+        GolemAbility(abilityUsingUnit);
+    }
 }
