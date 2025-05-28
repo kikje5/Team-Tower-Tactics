@@ -24,6 +24,7 @@ public class UnitManager
     public UnitType Wizard;
     public UnitType WizardSummon;
     public UnitType GreekGod;
+    public UnitType Reviver;
     public Unit[] AllUnits;
     public Tower[] AllTowers;
 
@@ -45,6 +46,7 @@ public class UnitManager
         TileInterupter = new UnitType("TileInterupter", null, UnitCoreClass.Support, 5, 13, 2, 13, 2, 1, 1, null, 0);
         Wizard = new UnitType("Wizard", null, UnitCoreClass.Support, 5, 12, 2, 12, 1, 1, 1, null, 4);
         GreekGod = new UnitType("GreekGod", null, UnitCoreClass.Support, 5, 12, 2, 11, 2, 1, 2, null, 3);
+        Reviver = new UnitType("Reviver", null, UnitCoreClass.Support, 5, 10, 3, 7, 2, 1, 20, null, 2);
 
         WizardSummon = new UnitType("Skeleton", null, UnitCoreClass.Support, 5, 5, 0, 0, 2, 1, 0, null, 0);
         //All units currently only have an attack range of 1
@@ -219,6 +221,13 @@ public class UnitManager
             return true;
         }
         return false;
+    }
+
+    private bool ReviverAbility(Unit self, Unit target)
+    {
+        target.CurrentHealth = target.UnitType.MaxHealth;
+        target.IsAlive = true;
+        return true;
     }
 
     private bool KnightAbility(Unit self, Unit target)
