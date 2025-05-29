@@ -339,7 +339,7 @@ public class UnitManager
     //all these check for a grid
     //7 and checks all tiles in a 3x3 area, 7 for ally and 8 for enemy
 
-    private Unit CheckMouseCollisionUnits(Vector2Int mousePos)
+    private Unit CheckMouseCollisionUnits(Vector2Int mousePos) //returns the unit that was clicked
     {
         for (int i = 0; i < AllUnits.Length; i++)
         {
@@ -351,7 +351,7 @@ public class UnitManager
         return null;
     }
 
-    private Tower CheckMouseCollisionTowers(Vector2Int mousePos)
+    private Tower CheckMouseCollisionTowers(Vector2Int mousePos) //returns the tower that was clicked
     {
         for (int i = 0; i < AllTowers.Length; i++)
         {
