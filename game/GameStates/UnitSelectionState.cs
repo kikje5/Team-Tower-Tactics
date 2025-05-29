@@ -112,6 +112,7 @@ namespace Blok3Game.GameStates
 				if (_selectedList.Count > 2)
 				{
 					var UnitPlacementState = new UnitPlacementState(_gameBoard, _teamColor, _selectedList);
+					GameEnvironment.GameStateManager.AddGameState(GameStateManager.UNIT_PLACE_STATE, UnitPlacementState);
 					GameEnvironment.GameStateManager.SwitchTo(GameStateManager.UNIT_PLACE_STATE);
 				}
 			};

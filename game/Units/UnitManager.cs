@@ -22,7 +22,7 @@ public class UnitManager
         Kamikaze = new UnitType("kamikaze", "Images/Units/BlueKamikaze", UnitCoreClass.Attack, 15, 5, 0, 20, 3, 1, 1, null);
         FireFoot = new UnitType("FireFoot", null, UnitCoreClass.Attack, 15, 8, 0, 17, 3, 1, 1, null);
         Assasin = new UnitType("Assasin", null, UnitCoreClass.Attack, 15, 6, 0, 18, 3, 1, 3, null);
-        Banshee = new UnitType("Banshee", "Image/Units/Banshee", UnitCoreClass.Attack, 10, 8, 0, 19, 4, 1, 1, null);
+        Banshee = new UnitType("Banshee", "Images/Units/Banshee", UnitCoreClass.Attack, 10, 8, 0, 19, 4, 1, 1, null);
 
         Golem = new UnitType("Golem", null, UnitCoreClass.Defence, 5, 20, 5, 8, 1, 1, 1, null);
         Yeti = new UnitType("Yeti", "Images/Units/Yeti", UnitCoreClass.Defence, 5, 20, 5, 6, 1, 1, 1, null);
