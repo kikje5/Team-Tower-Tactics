@@ -20,7 +20,7 @@ namespace Blok3Game.GameStates
 		private SpriteGameObject _selectedObject;
 		private Tower _myTower;
 		private Button _continueButton;
-		private UnitManager unitManager;
+		private UnitManager _unitManager;
 		private List<UnitType> _selectedUnits;
 
 		public UnitPlacementState(GameBoard gameBoard, TeamColor teamColor, List<UnitType> selectedUnits) : base()
@@ -32,15 +32,7 @@ namespace Blok3Game.GameStates
 
 			_selectedUnits = selectedUnits;
 
-			unitManager = new UnitManager();
-			_selectedUnits = new List<UnitType>();
-
-			_selectedUnits.Add(unitManager.Yeti);
-			_selectedUnits.Add(unitManager.KnightGuy);
-			_selectedUnits.Add(unitManager.Wizard);
-			_selectedUnits.Add(unitManager.Kamikaze);
-			// _selectedUnits.Add(unitManager.Banshee);
-
+			_unitManager = new UnitManager();
 			_selectedObject = null;
 
 
