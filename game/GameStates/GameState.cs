@@ -157,6 +157,8 @@ public class GameState : GameObjectList
         unitManager.SecondPlayerUnits = SecondPlayerUnits;
         unitManager.AllTowers = allTowers;
         unitManager.tileEffects = tileEffects;
+        //Let's the unitManager access GameState info (i am not sure if this is the best way to go around doing this)
+        unitManager.gameState = this;
     }
 
     private void SetStartingBoard()
