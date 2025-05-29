@@ -872,7 +872,7 @@ public class UnitManager
     //In GameState in the inputhelper, check if mouse is clicked and check turnState, then call the event to preform the right SendPacket
     //In GameState, there needs to be a function that when it recieves the packet calls an event for preforming the ability
 
-    //Each UniTtype should have their own 2 events, so the correct SendPacket and PreformAbility funcs will be called
+    //Each UnitType should have their own 2 events, so the correct SendPacket and PreformAbility funcs will be called
     //when the Send event is called, both the _selectedUnit int and the mousePos vector2int need to be brought over to the function
     //when the Recieve event is called, the datapacket needs to be brought over to the function
 
