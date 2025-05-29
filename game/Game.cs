@@ -31,6 +31,7 @@ namespace BaseProject
             GameStateManager.AddGameState(GameStateManager.TITLE_SCREEN, new TitleScreen());
             GameStateManager.AddGameState(GameStateManager.LOGIN, new LoginScreen());
             GameStateManager.AddGameState(GameStateManager.SIGNUP, new SignUpScreen());
+            GameStateManager.AddGameState(GameStateManager.ACCOUNT_SCREEN, new AccountScreen());
 
             GameStateManager.AddGameState(GameStateManager.WIN_SCREEN, new WinScreen());
             GameStateManager.AddGameState(GameStateManager.WIN_SCREEN, new DrawScreen());
@@ -40,7 +41,7 @@ namespace BaseProject
             GameStateManager.AddGameState(GameStateManager.SETTINGS_SCREEN, new SettingsScreen());
 
 
-            GameStateManager.SwitchTo(GameStateManager.TITLE_SCREEN); 
+            GameStateManager.SwitchTo(GameStateManager.TITLE_SCREEN);
 
             // GameStateManager.SwitchTo(GameStateManager.LOBBY_JOIN_OR_CREATE_STATE);
 
