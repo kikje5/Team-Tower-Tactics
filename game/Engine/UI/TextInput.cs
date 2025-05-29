@@ -46,7 +46,7 @@ namespace Blok3Game.Engine.UI
             AddBackground(scale);
             AddText();
 
-            UIElementState = UIElementMouseState.Normal;
+            UIElementState = UIElementMouseState.Disabled;
         }
 
         private void AddBackground(float scale)
@@ -66,18 +66,19 @@ namespace Blok3Game.Engine.UI
 
         private void HandleTextSelection(InputHelper inputHelper)
         {
-            // Selecteren van de tekstbalk
-            if (background.BoundingBox.Contains(inputHelper.MousePosition))
+            if (inputHelper.MouseLeftButtonPressed)
             {
-                if (inputHelper.MouseLeftButtonPressed)
+                // Check if the mouse is over the text input area
+                if (background.BoundingBox.Contains(inputHelper.MousePosition))
                 {
                     isClicked = true;
+                    OnClicked();
+                    UIElementState = UIElementMouseState.Normal;
                 }
-
-                if (isClicked && inputHelper.MouseLeftButtonReleased)
+                else
                 {
                     isClicked = false;
-                    OnClicked();
+                    UIElementState = UIElementMouseState.Disabled;
                 }
             }
         }

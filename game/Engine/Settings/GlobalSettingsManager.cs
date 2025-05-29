@@ -106,6 +106,16 @@ public static class GlobalSettingsManager
 		}
 	}
 
+	public static string Username
+	{
+		get => Settings.Username;
+		set
+		{
+			Settings.Username = value;
+			SaveSettings();
+		}
+	}
+
 	private static string _saveFilePath = "./Settings.json";
 	public static void SaveSettings()
 	{
