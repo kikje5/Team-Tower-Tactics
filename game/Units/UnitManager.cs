@@ -306,6 +306,7 @@ public class UnitManager
             }
             var newSecondPlayerUnits = AddUnitToArray(SecondPlayerUnits, skeleton); //Creates a new array with the skeleton
         }
+        //TODO: replace the old arrays in GameState with the new ones
     }
 
     private Unit CreateSkeleton(Unit summoner, Vector2Int pos)
@@ -316,6 +317,7 @@ public class UnitManager
         skeleton.CurrentStatusEffects[skeleton.StatusEffectsAmount] = new StatusEffect(4, 2); //This will kill the skeleton in 2 turns when the status gets removed
         return skeleton;
     }
+
     private Unit[] AddUnitToArray(Unit[] oldArray, Unit unitToAdd)
     {
         var newArray = new Unit[oldArray.Length + 1]; //makes new array with 1 extra space
