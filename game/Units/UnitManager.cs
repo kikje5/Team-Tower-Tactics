@@ -876,7 +876,7 @@ public class UnitManager
     //when the Send event is called, both the _selectedUnit int and the mousePos vector2int need to be brought over to the function
     //when the Recieve event is called, the datapacket needs to be brought over to the function
 
-    //public void SendPacket(){} LoopTrough all Units and Towers, check if its a valid target and send a packet
+    //public void SendPacket(){} LoopTrough all Units and Towers, check if its a valid target and sends a packet
     //public void RecievePacket(){} Use packet to identify the user and target, then preform the ability
 
     //The wizard ability needs to access and replace the turnOrder array and the Beginning/Secondplayer UnitsArray from GameState
