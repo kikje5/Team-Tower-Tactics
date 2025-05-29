@@ -19,27 +19,40 @@ namespace Blok3Game.GameStates
 		private List<SpriteGameObject> _moveObjectsToPlace;
 		private SpriteGameObject _selectedObject;
 		private Tower _myTower;
-		private Tower _opponentTower;
 		private Button _continueButton;
+		private UnitManager unitManager;
+		private List<UnitType> _selectedUnits;
 
 		public UnitPlacementState(GameBoard gameBoard, TeamColor teamColor, List<UnitType> selectedUnits) : base()
 		{
-			//TODO: Make Unit Placement Screen
+			// constructor
 			_gameBoard = gameBoard;
 			_teamColor = teamColor;
 			_moveObjectsToPlace = new List<SpriteGameObject>();
 
+			_selectedUnits = selectedUnits;
+
+			unitManager = new UnitManager();
+			_selectedUnits = new List<UnitType>();
+
+			_selectedUnits.Add(unitManager.Yeti);
+			_selectedUnits.Add(unitManager.KnightGuy);
+			_selectedUnits.Add(unitManager.Wizard);
+			_selectedUnits.Add(unitManager.Kamikaze);
+			// _selectedUnits.Add(unitManager.Banshee);
+
 			_selectedObject = null;
 
+
 			// tijdelijke plaats waar je de units ziet, die je gekozen heb naast het board
-			int startX = GameEnvironment.Screen.X - 260;
+			int startX = GameEnvironment.Screen.X - 500;
 			int startY = GameEnvironment.Screen.Y / 2 - 100;
 			int spaceBetweenUnits = 100;
 
-			foreach (var unit in selectedUnits)
+			foreach (var unit in _selectedUnits)
 			{
 				SpriteGameObject unitSprite = new SpriteGameObject(unit.Sprite);
-				unitSprite.Scale = 2f;
+				unitSprite.Scale = 1f;
 				unitSprite.Origin = new Vector2(unitSprite.Width / 2, unitSprite.Height / 2);
 				unitSprite.Position = new Vector2(startX, startY);
 				_moveObjectsToPlace.Add(unitSprite);
@@ -48,7 +61,7 @@ namespace Blok3Game.GameStates
 			}
 
 			_myTower = new Tower(new Vector2Int(startX, startY), 3, 10, "Images/Towers/BlueTower"); // dit moet blueTower image zijn.
-			_myTower.Scale = 2f;
+			_myTower.Scale = 1f;
 			_myTower.Position = new(startX, startY);
 			_myTower.Origin = new Vector2(_myTower.Width / 2, _myTower.Height / 2);
 			// _opponentTower = new Tower(new Vector2Int (startX, startY), 3, 10, "Frame");
@@ -57,6 +70,7 @@ namespace Blok3Game.GameStates
 			// _moveObjectsToPlace.Add(_opponentTower);
 
 			// add button to confirm if all units + towers are placed, when true, button pressed will start game.
+			// when go to next state, it needs to give the positions of the units + tower on the grid.
 			_continueButton = new Button(new Vector2(GameEnvironment.Screen.X - 500, GameEnvironment.Screen.Y / 2), 1f, "MenuButton");
 			_continueButton.Text = "Continue";
 			_continueButton.Clicked += (sender) =>
@@ -73,9 +87,10 @@ namespace Blok3Game.GameStates
 		{
 			base.HandleInput(inputHelper);
 
+			// select unit + tower + see where you can place these on the gridboard?
 			if (inputHelper.MouseLeftButtonPressed)
 			{
-				// selecteer de unit.
+
 			}
 
 			if (inputHelper.MouseLeftButtonReleased)
@@ -84,7 +99,7 @@ namespace Blok3Game.GameStates
 
 
 				// toon button te voorschijn wanneer alle units en torens zijn geplaatst om de game te starten
-				_continueButton.Disabled = _moveObjectsToPlace.Count <= 0;
+				_continueButton.Disabled = _moveObjectsToPlace.Count > 0;
 			}
 		}
 
