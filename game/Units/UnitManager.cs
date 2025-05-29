@@ -868,12 +868,12 @@ public class UnitManager
         return false;
     }
 
-    //I placed the functions in unit manager, if this does not work well feel free to move them to another file
+    //I placed the functions for abilities in unit manager, if this does not work well feel free to move them to another file
     //In GameState in the inputhelper, check if mouse is clicked and check turnState, then call the event to preform the right SendPacket
-    //In GameState, there needs to be a function that when it recieves the packet raises an event for preforming the ability
+    //In GameState, there needs to be a function that when it recieves the packet calls an event for preforming the ability
 
     //Each UniTtype should have their own 2 events, so the correct SendPacket and PreformAbility funcs will be called
-    //when the send event is called, both the _selectedUnit int and the mousePos vector2int need to be brought over to the function
+    //when the Send event is called, both the _selectedUnit int and the mousePos vector2int need to be brought over to the function
     //when the Recieve event is called, the datapacket needs to be brought over to the function
 
     //public void SendPacket(){} LoopTrough all Units and Towers, check if its a valid target and send a packet
