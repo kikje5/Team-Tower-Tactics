@@ -209,7 +209,7 @@ public class UnitManager
 */
     private bool KamikazeAbility(Unit self, Unit target)
     {
-        if (CheckIfTargetIsValidEnemy(self, target)) //can be removed, will be preformed somewhere else
+        if (CheckIfTargetIsValidEnemy(self, target)) //This is a double check, since the check is also preformed before sending packet
         {
             HandleAbilityDamage(self, 99999);
             HandleAbilityDamage(target, 99999);
@@ -221,7 +221,7 @@ public class UnitManager
 
     private bool KamikazeAbility(Unit self, Tower target)
     {
-        if (CheckIfTargetIsValidEnemy(self, target)) //can be removed, will be preformed somewhere else
+        if (CheckIfTargetIsValidEnemy(self, target)) //This is a double check, since the check is also preformed before sending packet
         {
             HandleAbilityDamage(self, 99999);
             HandleAbilityDamage(target, 10);
@@ -232,14 +232,18 @@ public class UnitManager
 
     private bool ReviverAbility(Unit self, Unit target)
     {
-        target.CurrentHealth = target.UnitType.MaxHealth;
-        target.IsAlive = true;
-        return true;
+        if (CheckIfTargetIsValidDeadTeammate(self, target)) //This is a double check, since the check is also preformed before sending packet
+        {
+            target.CurrentHealth = target.UnitType.MaxHealth;
+            target.IsAlive = true;
+            return true;
+        }
+        return false;
     }
 
     private bool KnightAbility(Unit self, Unit target)
     {
-        if (CheckIfTargetIsValidEnemy(self, target)) //can be removed, will be preformed somewhere else
+        if (CheckIfTargetIsValidEnemy(self, target)) //This is a double check, since the check is also preformed before sending packet
         {
             target.StatusEffectsAmount++;
             target.CurrentStatusEffects[target.StatusEffectsAmount] = new StatusEffect(1, 2);
@@ -249,33 +253,39 @@ public class UnitManager
         return false;
     }
 
-    private void GreekGodAbility(Unit self)
+    private void GreekGodAbility(Unit self, Unit target) //target is just for double check
     {
-        var tiles = GetTilesAroundSelf3x3(self);
-        for (var i = 0; i < AllUnits.Length; i++) //It effects all ally units in their area including itself
+        if (CheckIfTargetIsValid3x3Ally(self, target)) //This is a double check, since the check is also preformed before sending packet
         {
-            for (var j = 0; j < tiles.Length; j++)
+            var tiles = GetTilesAroundSelf3x3(self);
+            for (var i = 0; i < AllUnits.Length; i++) //It effects all ally units in their area including itself
             {
-                if (tiles[j].Equals(AllUnits[i].Position) && AllUnits[i].IsAlive && AllUnits[i].TeamColor == self.TeamColor)
+                for (var j = 0; j < tiles.Length; j++)
                 {
-                    AllUnits[i].CurrentHealth += 10;
+                    if (tiles[j].Equals(AllUnits[i].Position) && AllUnits[i].IsAlive && AllUnits[i].TeamColor == self.TeamColor)
+                    {
+                        AllUnits[i].CurrentHealth += 10;
+                    }
                 }
             }
         }
     }
 
-    private void YetiAbility(Unit self)
+    private void YetiAbility(Unit self, Unit target) //target is just for double check
     {
-        var tiles = GetTilesAroundSelf3x3(self);
-        for (var i = 0; i < AllUnits.Length; i++) //It effects all enemy units in their area
+        if (CheckIfTargetIsValid3x3Enemy(self, target))
         {
-            for (var j = 0; j < tiles.Length; j++)
+            var tiles = GetTilesAroundSelf3x3(self);
+            for (var i = 0; i < AllUnits.Length; i++) //It effects all enemy units in their area
             {
-                if (tiles[j].Equals(AllUnits[i].Position) && AllUnits[i].IsAlive && AllUnits[i].TeamColor != self.TeamColor) //3x3 area
+                for (var j = 0; j < tiles.Length; j++)
                 {
-                    AllUnits[i].StatusEffectsAmount++;
-                    AllUnits[i].CurrentStatusEffects[AllUnits[i].StatusEffectsAmount] = new StatusEffect(3, 2);
-                    AllUnits[i].CurrentStatusEffects[AllUnits[i].StatusEffectsAmount].ApplyEffect(AllUnits[i]);
+                    if (tiles[j].Equals(AllUnits[i].Position) && AllUnits[i].IsAlive && AllUnits[i].TeamColor != self.TeamColor) //3x3 area
+                    {
+                        AllUnits[i].StatusEffectsAmount++;
+                        AllUnits[i].CurrentStatusEffects[AllUnits[i].StatusEffectsAmount] = new StatusEffect(3, 2);
+                        AllUnits[i].CurrentStatusEffects[AllUnits[i].StatusEffectsAmount].ApplyEffect(AllUnits[i]);
+                    }
                 }
             }
         }
@@ -283,6 +293,7 @@ public class UnitManager
 
     private void GolemAbility(Unit self)
     {
+        //Does not have a doublecheck, dont think it needs one since it targets self and the check would just preform if(self == self)
         self.StatusEffectsAmount++;
         self.CurrentStatusEffects[self.StatusEffectsAmount] = new StatusEffect(2, 1);
         self.CurrentStatusEffects[self.StatusEffectsAmount].ApplyEffect(self);
@@ -290,30 +301,34 @@ public class UnitManager
 
     private void WizardAbility(Unit self, Vector2Int mousePos)
     {
-        var j = AllUnits.Length + 1; //the j var is to make the code less cluttered (AllUnits.Length + 1  or newTurnOrder.Length is long)
-        var newTurnOrder = new Unit[j]; //Makes a new array with 1 more space for the skeleton
-        for (int i = 0; i < AllUnits.Length; i++)
+        if (CheckIfTargetIsValidEmptyTile(self, mousePos)) //This is a double check, since the check is also preformed before sending packet
         {
-            newTurnOrder[i] = AllUnits[i]; //Transfers the units to the new array
-        }
-        newTurnOrder[j] = new Unit(WizardSummon, mousePos);
-        newTurnOrder[j].TeamColor = self.TeamColor;
+            var j = AllUnits.Length + 1; //the j var is to make the code less cluttered (AllUnits.Length + 1  or newTurnOrder.Length is long)
+            var newTurnOrder = new Unit[j]; //Makes a new array with 1 more space for the skeleton
+            for (int i = 0; i < AllUnits.Length; i++)
+            {
+                newTurnOrder[i] = AllUnits[i]; //Transfers the units to the new array
+            }
+            newTurnOrder[j] = new Unit(WizardSummon, mousePos);
+            newTurnOrder[j].TeamColor = self.TeamColor;
 
-        newTurnOrder[j].StatusEffectsAmount++;
-        newTurnOrder[j].CurrentStatusEffects[newTurnOrder[j].StatusEffectsAmount] = new StatusEffect(4, 2); //This will kill the skeleton in 2 turns
-        newTurnOrder[j].CurrentStatusEffects[newTurnOrder[j].StatusEffectsAmount].ApplyEffect(newTurnOrder[j]);
-        //TODO: Add skeleton to Firstplayer or second player array
-        //TODO: replace the turn order with the new one that has the skeleton
+            newTurnOrder[j].StatusEffectsAmount++;
+            newTurnOrder[j].CurrentStatusEffects[newTurnOrder[j].StatusEffectsAmount] = new StatusEffect(4, 2); //This will kill the skeleton in 2 turns
+            newTurnOrder[j].CurrentStatusEffects[newTurnOrder[j].StatusEffectsAmount].ApplyEffect(newTurnOrder[j]);
+            //TODO: Add skeleton to Firstplayer or second player array
+            //TODO: replace the turn order with the new one that has the skeleton
+        }
     }
-    //6 target types for confirming action
+    //8 target types for confirming action
     //there will be a mouseGridPos = turnOrder[i] check before these functions are called
 
-    //1 self/area around self. it will check if the clicked unit was the unit using the ability, then the ability function itself will effect the units in the area
-    //2 single unit target teammate. it will check if the clicked unit was an ally unit within range
-    //3 single unit target enemy. it will check if the clicked unit was an enemy unit within range
+        //1 self. it will check if the clicked unit was the unit using the ability, then the ability function itself will effect itself
+        //2 single unit target teammate. it will check if the clicked unit was an ally unit within range
+        //3 single unit target enemy. it will check if the clicked unit was an enemy unit within range
 
-    //4, 5 and 6 are unique, 4 and 5 wont have the mouseGridPos check before being called.
-    //all these check for a grid
+        //4, 5 and 6 are unique, 4 and 5 wont have the mouseGridPos check before being called.
+        //all these check for a grid
+        //7 and checks all tiles in a 3x3 area, 7 for ally and 8 for enemy
 
     private Unit CheckMouseCollisionUnits(Vector2Int mousePos)
     {
@@ -383,6 +398,42 @@ public class UnitManager
         }
 
         return true;
+    }
+
+    private bool CheckIfTargetIsValid3x3Ally(Unit self, Unit target)
+    {
+        if (!(target.IsAlive && target.TeamColor == self.TeamColor))
+        {
+            return false;
+        }
+
+        var tiles = GetTilesAroundSelf3x3(self);
+        foreach (Vector2Int tile in tiles)
+        {
+            if (target.Position.Equals(tile))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private bool CheckIfTargetIsValid3x3Enemy(Unit self, Unit target)
+    {
+        if (!(target.IsAlive && target.TeamColor != self.TeamColor))
+        {
+            return false;
+        }
+
+        var tiles = GetTilesAroundSelf3x3(self);
+        foreach (Vector2Int tile in tiles)
+        {
+            if (target.Position.Equals(tile))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     private Vector2Int[] GetTilesForFlameFootTarget(Unit self, Vector2Int mousePos) //I could use for loops equal to distance to shorten it maybe?
@@ -535,7 +586,7 @@ public class UnitManager
     }
 
     public void AssasinAbility(Unit self, Vector2Int mousePos) //only checks the 3 tiles from the group
-    {
+    { //Does not have a doublecheck
         var tiles = GetTilesForAssasinTarget(self, mousePos);
         for (int j = 0; j < tiles.Length; j++)
         {
@@ -559,14 +610,18 @@ public class UnitManager
 
     public TileEffect[] FlameFootAbility(Unit self, Vector2Int mousePos)
     {
-        var tiles = GetTilesForFlameFootTarget(self, mousePos);
-        var effectedTiles = new TileEffect[tiles.Length - 1];
-        for (int i = 0; i < tiles.Length - 1; i++)
+        if (CheckIfTargetIsValidEmptyTile(self, mousePos)) //This is a double check, since the check is also preformed before sending packet
         {
-            effectedTiles[i] = new TileEffect(1, 3, tiles[i]);
+            var tiles = GetTilesForFlameFootTarget(self, mousePos);
+            var effectedTiles = new TileEffect[tiles.Length - 1];
+            for (int i = 0; i < tiles.Length - 1; i++)
+            {
+                effectedTiles[i] = new TileEffect(1, 3, tiles[i]);
+            }
+            self.Position = tiles[tiles.Length];
+            return effectedTiles;
         }
-        self.Position = tiles[tiles.Length];
-        return effectedTiles;
+        return null;
     }
 
     public void HandleAbilityDamage(Unit target, int damage)
@@ -641,7 +696,7 @@ public class UnitManager
         return attackableSquares.ToArray();
     }
 
-    public Vector2Int[] GetTilesAroundSelf3x3(Unit self) //for tileOverlay
+    public Vector2Int[] GetTilesAroundSelf3x3(Unit self) //for tileOverlay and check
     {
         var TileArray = new Vector2Int[9];
         TileArray[0] = new Vector2Int(self.Position.X - 1, self.Position.Y + 1);
@@ -794,7 +849,6 @@ public class UnitManager
 
     //public void SendPacket(){} LoopTrough all Units and Towers, check if its a valid target and send a packet
     //public void RecievePacket(){} Use packet to identify the user and target, then preform the ability
-    //TODO: swap attackpacket with new ability packet for subscribe
     //TODO: use events for the tileOverlay
     //TODO: fix 3x3 grid selection
 
@@ -914,7 +968,7 @@ public class UnitManager
             return;
         }
 
-        if (CheckIfTargetIsValidSelf(abilityUsingUnit, targetUnit))
+        if (CheckIfTargetIsValid3x3Ally(abilityUsingUnit, targetUnit))
         {
             CreatePacket(isBeginningPlayer, selectedUnit, mousePos);
             return;
@@ -923,8 +977,9 @@ public class UnitManager
 
     public void RecievePacketGreekGod(SpecialAbilityPacket specialAbilityPacket)
     {
+        var targetUnit = GetTargetFromPacketUnit(specialAbilityPacket); //for double check
         var abilityUsingUnit = GetSelectedUnit(specialAbilityPacket.AttackingUnitId);
-        GreekGodAbility(abilityUsingUnit);
+        GreekGodAbility(abilityUsingUnit, targetUnit);
     }
 
     public void SendPacketYeti(Vector2Int mousePos, int selectedUnit)
@@ -938,7 +993,7 @@ public class UnitManager
             return;
         }
 
-        if (CheckIfTargetIsValidSelf(abilityUsingUnit, targetUnit))
+        if (CheckIfTargetIsValid3x3Enemy(abilityUsingUnit, targetUnit))
         {
             CreatePacket(isBeginningPlayer, selectedUnit, mousePos);
             return;
@@ -947,8 +1002,9 @@ public class UnitManager
 
     public void RecievePacketYeti(SpecialAbilityPacket specialAbilityPacket)
     {
+        var targetUnit = GetTargetFromPacketUnit(specialAbilityPacket); //for double check
         var abilityUsingUnit = GetSelectedUnit(specialAbilityPacket.AttackingUnitId);
-        YetiAbility(abilityUsingUnit);
+        YetiAbility(abilityUsingUnit, targetUnit);
     }
 
     public void SendPacketGolem(Vector2Int mousePos, int selectedUnit)
