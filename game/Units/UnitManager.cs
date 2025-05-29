@@ -325,7 +325,21 @@ public class UnitManager
         {
             newArray[i] = oldArray[i]; //Transfers the units to the new array
         }
-        newArray[oldArray.Length + 1] = unitToAdd; //adds the unitToAdd in the last slot
+        newArray[oldArray.Length] = unitToAdd; //adds the unitToAdd in the last slot
+        return newArray;
+    }
+
+    private TileEffect[] AddTilesToArray(TileEffect[] oldArray, TileEffect[] tilesToAdd)
+    {
+        var newArray = new TileEffect[oldArray.Length + tilesToAdd.Length]; //makes new array with extra space(s)
+        for (int i = 0; i < oldArray.Length; i++)
+        {
+            newArray[i] = oldArray[i]; //Transfers the units to the new array
+        }
+        for (int j = 0; j < tilesToAdd.Length; j++)
+        {
+            newArray[oldArray.Length + j] = tilesToAdd[j]; //adds the unitToAdd in the last slot
+        }
         return newArray;
     }
     //8 target types for confirming action
@@ -453,7 +467,7 @@ public class UnitManager
             var TileArray = new Vector2Int[3];
             TileArray[0] = self.Position;
             TileArray[1] = new Vector2Int(self.Position.X + 1, self.Position.Y);
-            TileArray[2] = new Vector2Int(self.Position.X + 2, self.Position.Y);
+            TileArray[2] = new Vector2Int(self.Position.X + 2, self.Position.Y); //this tile wont be set on fire, and the flameFoot will move to this tile
             return TileArray;
         }
 
@@ -622,12 +636,12 @@ public class UnitManager
         if (CheckIfTargetIsValidEmptyTile(self, mousePos)) //This is a double check, since the check is also preformed before sending packet
         {
             var tiles = GetTilesForFlameFootTarget(self, mousePos);
-            var effectedTiles = new TileEffect[tiles.Length - 1];
+            var effectedTiles = new TileEffect[tiles.Length - 1]; //excludes the last tile in the array where flameFoot will move to
             for (int i = 0; i < tiles.Length - 1; i++)
             {
                 effectedTiles[i] = new TileEffect(1, 3, tiles[i]);
             }
-            self.Position = tiles[tiles.Length];
+            self.Position = tiles[tiles.Length -1]; //moves to the last tile in the array
             return effectedTiles;
         }
         return null;
@@ -1076,8 +1090,11 @@ public class UnitManager
         var abilityUsingUnit = GetSelectedUnit(specialAbilityPacket.AttackingUnitId);
         var targetTile = new Vector2Int(specialAbilityPacket.X, specialAbilityPacket.Y);
 
-        FlameFootAbility(abilityUsingUnit, targetTile);
-        //TODO: Add return tiles to an array so we can have the tileEffets
+        var fireTilesArray = FlameFootAbility(abilityUsingUnit, targetTile);
+        var placeHolder = new TileEffect[0]; //placeHolder for effectedTiles array in GameState
+        var newEffectedTiles = AddTilesToArray(placeHolder, fireTilesArray);
+        //TODO: get effectedTiles array in GameState
+        //TODO: replace effectedTiles array in GameState with newEffectedTiles
     }
 
     private void SendPacketAssasin(Vector2Int mousePos, int selectedUnit)
