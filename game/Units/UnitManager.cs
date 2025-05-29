@@ -867,6 +867,7 @@ public class UnitManager
         return false;
     }
 
+    //I placed the functions in unit manager, if this does not work well feel free to move them to another file
     //In GameState in the inputhelper, check if mouse is clicked and check turnState, then call the event to preform the right SendPacket
     //In GameState, there needs to be a function that when it recieves the packet raises an event for preforming the ability
 
@@ -1101,7 +1102,7 @@ public class UnitManager
         {
             return;
         }
-        var newEffectedTiles = AddTilesToArray(tileEffects, fireTilesArray);
+        var newEffectedTiles = AddTilesToArray(tileEffects, fireTilesArray); //Adds new tiles to the tileEffects array from UnitManager
         tileEffects = newEffectedTiles; //Replaces tileEffects array in UnitManager
         //TODO: replace effectedTiles array in GameState with newEffectedTiles
     }
