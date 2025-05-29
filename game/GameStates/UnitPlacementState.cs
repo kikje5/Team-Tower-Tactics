@@ -17,36 +17,43 @@ namespace Blok3Game.GameStates
 		private TeamColor _teamColor;
 		private GameBoard _gameBoard;
 		private List<SpriteGameObject> _moveObjectsToPlace;
-		private SpriteGameObject _draggedObject;
+		private SpriteGameObject _selectedObject;
 		private Tower _myTower;
 		private Tower _opponentTower;
-		public bool placementWorks = false;
 		private Button _continueButton;
 
-		public UnitPlacementState(GameBoard gameBoard, TeamColor teamColor, List<SpriteGameObject> moveObjectsToPlace) : base()
+		public UnitPlacementState(GameBoard gameBoard, TeamColor teamColor, List<UnitType> selectedUnits) : base()
 		{
 			//TODO: Make Unit Placement Screen
 			_gameBoard = gameBoard;
 			_teamColor = teamColor;
-			_moveObjectsToPlace = moveObjectsToPlace;
+			_moveObjectsToPlace = new List<SpriteGameObject>();
 
-			_draggedObject = null;
+			_selectedObject = null;
 
 			// tijdelijke plaats waar je de units ziet, die je gekozen heb naast het board
-			int startX = GameEnvironment.Screen.X - 150;
-			int startY = 100;
+			int startX = GameEnvironment.Screen.X - 260;
+			int startY = GameEnvironment.Screen.Y / 2 - 100;
 			int spaceBetweenUnits = 100;
 
-			foreach (var unit in _moveObjectsToPlace)
+			foreach (var unit in selectedUnits)
 			{
-				// geeft het een positie en voeg er bij elke unit 100 afstand aantoe.
-				unit.Position = new Vector2(startX, startY);
+				SpriteGameObject unitSprite = new SpriteGameObject(unit.Sprite);
+				unitSprite.Scale = 2f;
+				unitSprite.Origin = new Vector2(unitSprite.Width / 2, unitSprite.Height / 2);
+				unitSprite.Position = new Vector2(startX, startY);
+				_moveObjectsToPlace.Add(unitSprite);
+				Add(unitSprite);
 				startY += spaceBetweenUnits;
 			}
 
-			_myTower = new Tower(new Vector2Int (startX, startY), 3, 10, "Images/Towers/BlueTower"); // dit moet blueTower image zijn.
+			_myTower = new Tower(new Vector2Int(startX, startY), 3, 10, "Images/Towers/BlueTower"); // dit moet blueTower image zijn.
+			_myTower.Scale = 2f;
+			_myTower.Position = new(startX, startY);
+			_myTower.Origin = new Vector2(_myTower.Width / 2, _myTower.Height / 2);
 			// _opponentTower = new Tower(new Vector2Int (startX, startY), 3, 10, "Frame");
 			_moveObjectsToPlace.Add(_myTower);
+			Add(_myTower);
 			// _moveObjectsToPlace.Add(_opponentTower);
 
 			// add button to confirm if all units + towers are placed, when true, button pressed will start game.
@@ -58,7 +65,6 @@ namespace Blok3Game.GameStates
 			};
 			_continueButton.Disabled = true;
 			Add(_continueButton);
-
 		}
 
 		// hier ga je de units van de zijkant van het board overzetten/ verplaatsen naar het board in de eerste 2 rijen (0 en 1) of rij 6 en 7.
@@ -84,17 +90,60 @@ namespace Blok3Game.GameStates
 
 		// TODO: zorg dat je kan zien welke gridvelden je kan gebruiken om een unit te plaatsen
 		// , dus je kan als je team blauw bent je stukken in rijen 0 en 1 plaatsen en als rood zijnde kan je je stukken in 6 en 7 plaatsen.
+
+		public bool PlacementCheck(Vector2Int gridpos)
+		{
+			if (_teamColor == TeamColor.Blue)
+			{
+				return gridpos.Y == 0 || gridpos.Y == 1;
+
+			}
+			else if (_teamColor == TeamColor.Red)
+			{
+				return gridpos.Y == 6 || gridpos.Y == 7;
+
+			}
+			return false;
+		}
+
 		public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)
 		{
+			_gameBoard.SetPosition(new Vector2Int(500, 100));
+			_gameBoard.Draw(gameTime, spriteBatch);
+
+
 			base.Draw(gameTime, spriteBatch);
 
-			if (_draggedObject != null)
-			{
-				for (int x = 0; x < _gameBoard.BoardSize.X; x++)
-				{
 
+			if (_selectedObject != null)
+			{
+				for (int y = 0; y < _gameBoard.BoardSize.Y; y++)
+				{
+					for (int x = 0; x < _gameBoard.BoardSize.X; x++)
+					{
+						Vector2Int gridpos = new Vector2Int(x, y);
+
+						if (PlacementCheck(gridpos))
+						{
+							Color highlightColor;
+							if (_teamColor == TeamColor.Blue)
+							{
+								highlightColor = Color.Blue;
+							}
+							else
+							{
+								highlightColor = Color.Red;
+							}
+							// 	Vector2Int screenPos = GridPositionToScreenPosition(gridPosition);
+
+							// 	spriteBatch.Draw(GameEnvironment.AssetManager.GetSprite("Images/Tiles/TileOverlayMovement"),
+							// 	_gameBoard.GetCellBounds(gridpos),
+							// 	highlightColor * 0.3f);
+							// }
+						}
+					}
 				}
 			}
-        }
+		}
 	}
 }
