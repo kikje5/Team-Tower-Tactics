@@ -30,6 +30,7 @@ public class UnitManager
     public Unit[] BeginningPlayerUnits;
     public Unit[] SecondPlayerUnits;
     public Tower[] AllTowers;
+    public TileEffect[] tileEffects;
 
     //public Dictionary<string, Action<GameObjectList>> SpecialKamikaze;
     public event Action<GameObjectList> SpecialKamikaze;
@@ -299,12 +300,15 @@ public class UnitManager
         {
             var skeleton = CreateSkeleton(self, mousePos); //Creates a skeleton with a status effect that kills it in 2 turns
             var newTurnOrder = AddUnitToArray(AllUnits, skeleton);  //Creates a new array with the skeleton
+            AllUnits = newTurnOrder; //Updates the AllUnits array in UnitManager
             if (skeleton.TeamColor == TeamColor.Blue) //Beginning player is always blue
             {
                 var newBeginningPlayerUnits = AddUnitToArray(BeginningPlayerUnits, skeleton); //Creates a new array with the skeleton
+                BeginningPlayerUnits = newBeginningPlayerUnits; //Updates the BeginningPlayerUnits array in UnitManager
                 return;
             }
             var newSecondPlayerUnits = AddUnitToArray(SecondPlayerUnits, skeleton); //Creates a new array with the skeleton
+            SecondPlayerUnits = newSecondPlayerUnits; //Updates the SecondPlayerUnits array in UnitManager
         }
         //TODO: replace the old arrays in GameState with the new ones
     }
@@ -1093,9 +1097,8 @@ public class UnitManager
         var targetTile = new Vector2Int(specialAbilityPacket.X, specialAbilityPacket.Y);
 
         var fireTilesArray = FlameFootAbility(abilityUsingUnit, targetTile);
-        var placeHolder = new TileEffect[0]; //placeHolder for effectedTiles array in GameState
-        var newEffectedTiles = AddTilesToArray(placeHolder, fireTilesArray);
-        //TODO: get effectedTiles array in GameState
+        var newEffectedTiles = AddTilesToArray(tileEffects, fireTilesArray);
+        tileEffects = newEffectedTiles; //Replaces tileEffects array in UnitManager
         //TODO: replace effectedTiles array in GameState with newEffectedTiles
     }
 

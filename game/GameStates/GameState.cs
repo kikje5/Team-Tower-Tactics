@@ -50,6 +50,7 @@ public class GameState : GameObjectList
     Unit[] turnOrder = new Unit[2];
     Unit[] BeginningPlayerUnits = new Unit[1];
     Unit[] SecondPlayerUnits = new Unit[1];
+    TileEffect[] tileEffects = new TileEffect[0];
     Tower[] allTowers = new Tower[2];
 
     UnitManager unitManager = new UnitManager();
@@ -149,10 +150,13 @@ public class GameState : GameObjectList
 
         setSelectedUnit(0);
 
+        //Transfers arrays from GameState to UnitManager
+        //These arrays will get updated by some special abilities
         unitManager.AllUnits = turnOrder;
         unitManager.BeginningPlayerUnits = BeginningPlayerUnits;
         unitManager.SecondPlayerUnits = SecondPlayerUnits;
         unitManager.AllTowers = allTowers;
+        unitManager.tileEffects = tileEffects;
     }
 
     private void SetStartingBoard()
