@@ -466,7 +466,10 @@ public class UnitManager
 
     private Vector2Int[] GetTilesForFlameFootTarget(Unit self, Vector2Int mousePos)
     { //returns array of tiles, each tile will gain an effect except the last one(the tile clicked with mouse) in array which is where the unit will move to
-        //It is possible to use a for loop and TileArray[i] instead of manually doing [0], [1] and [2] but that would make the code longer
+      //It is possible to use a for loop and TileArray[i] instead of manually doing [0], [1] and [2] but that would make the code longer
+
+        //TODO: optimise, use var dx = self.pos.X - mousePos.x to check where to go and which tiles to effect
+        //&& self.Position.Y == mousePos.Y is not needed, a diffrent check already makes sure the line is not diagonal
         if (self.Position.X + 2 == mousePos.X && self.Position.Y == mousePos.Y)
         {
             var TileArray = new Vector2Int[3];
