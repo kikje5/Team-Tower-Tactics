@@ -57,7 +57,7 @@ public class UnitManager
         //All units currently only have an attack range of 1
         //Sprites are null for now
         //special ability range is 1 and the ability is null for now
-        //for the cawes
+        //for the cases (old)
         // 0 = placeholder
         //1 = checkEnemy
         //2 = checkAlly
