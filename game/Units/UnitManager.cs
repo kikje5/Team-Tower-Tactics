@@ -537,45 +537,47 @@ public class UnitManager
         return null;
     }
 
-    private Vector2Int[] GetTilesForAssasinTarget(Unit self, Vector2Int mousePos) //For the tiles it attacks
+    private Vector2Int[] GetTilesForAssasinTarget(Unit self, Vector2Int mousePos) //For the diagonal tiles it attacks
     {
         var xDistance = Math.Abs(self.Position.X - mousePos.X);
         var yDistance = Math.Abs(self.Position.Y - mousePos.Y);
         if (xDistance == yDistance && xDistance <= self.UnitType.SpecialMoveRange && xDistance >= 0)
         {
+            var TileArray = new Vector2Int[3];
             if (self.Position.X < mousePos.X && self.Position.Y < mousePos.Y) //tiles are rightBelow
             {
-                var TileArray = new Vector2Int[3];
-                TileArray[0] = new Vector2Int(self.Position.X + 1, self.Position.Y + 1);
-                TileArray[1] = new Vector2Int(self.Position.X + 2, self.Position.Y + 2);
-                TileArray[2] = new Vector2Int(self.Position.X + 3, self.Position.Y + 3);
+                for (int i = 0; i < 3; i++)
+                {
+                    var xy = i + 1;
+                    TileArray[i] = new Vector2Int(self.Position.X + i, self.Position.Y + i);
+                }
                 return TileArray;
             }
 
             if (self.Position.X < mousePos.X && self.Position.Y > mousePos.Y) //tiles are rightTop
             {
-                var TileArray = new Vector2Int[3];
-                TileArray[0] = new Vector2Int(self.Position.X + 1, self.Position.Y - 1);
-                TileArray[1] = new Vector2Int(self.Position.X + 2, self.Position.Y - 2);
-                TileArray[2] = new Vector2Int(self.Position.X + 3, self.Position.Y - 3);
-                return TileArray;
+                for (int i = 0; i < 3; i++)
+                {
+                    var xy = i + 1;
+                    TileArray[i] = new Vector2Int(self.Position.X + i, self.Position.Y - i);
+                }
             }
 
             if (self.Position.X > mousePos.X && self.Position.Y < mousePos.Y) //tiles are LeftBelow
             {
-                var TileArray = new Vector2Int[3];
-                TileArray[0] = new Vector2Int(self.Position.X - 1, self.Position.Y + 1);
-                TileArray[1] = new Vector2Int(self.Position.X - 2, self.Position.Y + 2);
-                TileArray[2] = new Vector2Int(self.Position.X - 3, self.Position.Y + 3);
-                return TileArray;
+                for (int i = 0; i < 3; i++)
+                {
+                    var xy = i + 1;
+                    TileArray[i] = new Vector2Int(self.Position.X - i, self.Position.Y + i);
+                }
             }
             if (self.Position.X > mousePos.X && self.Position.Y > mousePos.Y) //tiles are LeftTop
             {
-                var TileArray = new Vector2Int[3];
-                TileArray[0] = new Vector2Int(self.Position.X - 1, self.Position.Y - 1);
-                TileArray[1] = new Vector2Int(self.Position.X - 2, self.Position.Y - 2);
-                TileArray[2] = new Vector2Int(self.Position.X - 3, self.Position.Y - 3);
-                return TileArray;
+                for (int i = 0; i < 3; i++)
+                {
+                    var xy = i + 1;
+                    TileArray[i] = new Vector2Int(self.Position.X - i, self.Position.Y - i);
+                }
             }
         }
         return null;
