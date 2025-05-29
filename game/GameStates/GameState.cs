@@ -150,6 +150,8 @@ public class GameState : GameObjectList
         setSelectedUnit(0);
 
         unitManager.AllUnits = turnOrder;
+        unitManager.BeginningPlayerUnits = BeginningPlayerUnits;
+        unitManager.SecondPlayerUnits = SecondPlayerUnits;
         unitManager.AllTowers = allTowers;
     }
 

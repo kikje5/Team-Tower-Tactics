@@ -27,6 +27,8 @@ public class UnitManager
     public UnitType GreekGod;
     public UnitType Reviver;
     public Unit[] AllUnits;
+    public Unit[] BeginningPlayerUnits;
+    public Unit[] SecondPlayerUnits;
     public Tower[] AllTowers;
 
     //public Dictionary<string, Action<GameObjectList>> SpecialKamikaze;
@@ -295,32 +297,45 @@ public class UnitManager
     {
         if (CheckIfTargetIsValidEmptyTile(self, mousePos)) //This is a double check, since the check is also preformed before sending packet
         {
-            var j = AllUnits.Length + 1; //the j var is to make the code less cluttered (AllUnits.Length + 1  or newTurnOrder.Length is long)
-            var newTurnOrder = new Unit[j]; //Makes a new array with 1 more space for the skeleton
-            for (int i = 0; i < AllUnits.Length; i++)
+            var skeleton = CreateSkeleton(self, mousePos); //Creates a skeleton with a status effect that kills it in 2 turns
+            var newTurnOrder = AddUnitToArray(AllUnits, skeleton);  //Creates a new array with the skeleton
+            if (skeleton.TeamColor == TeamColor.Blue) //Beginning player is always blue
             {
-                newTurnOrder[i] = AllUnits[i]; //Transfers the units to the new array
+                var newBeginningPlayerUnits = AddUnitToArray(BeginningPlayerUnits, skeleton); //Creates a new array with the skeleton
+                return;
             }
-            newTurnOrder[j] = new Unit(WizardSummon, mousePos);
-            newTurnOrder[j].TeamColor = self.TeamColor;
-
-            newTurnOrder[j].StatusEffectsAmount++;
-            newTurnOrder[j].CurrentStatusEffects[newTurnOrder[j].StatusEffectsAmount] = new StatusEffect(4, 2); //This will kill the skeleton in 2 turns
-            newTurnOrder[j].CurrentStatusEffects[newTurnOrder[j].StatusEffectsAmount].ApplyEffect(newTurnOrder[j]);
-            //TODO: Add skeleton to Firstplayer or second player array
-            //TODO: replace the turn order with the new one that has the skeleton
+            var newSecondPlayerUnits = AddUnitToArray(SecondPlayerUnits, skeleton); //Creates a new array with the skeleton
         }
+    }
+
+    private Unit CreateSkeleton(Unit summoner, Vector2Int pos)
+    {
+        var skeleton = new Unit(WizardSummon, pos); //this var is to make code more clear (skeleton is better than newTurnOrder[j] repeating)
+        skeleton.TeamColor = summoner.TeamColor;
+        skeleton.StatusEffectsAmount++;
+        skeleton.CurrentStatusEffects[skeleton.StatusEffectsAmount] = new StatusEffect(4, 2); //This will kill the skeleton in 2 turns when the status gets removed
+        return skeleton;
+    }
+    private Unit[] AddUnitToArray(Unit[] oldArray, Unit unitToAdd)
+    {
+        var newArray = new Unit[oldArray.Length + 1]; //makes new array with 1 extra space
+        for (int i = 0; i < oldArray.Length; i++)
+        {
+            newArray[i] = oldArray[i]; //Transfers the units to the new array
+        }
+        newArray[oldArray.Length + 1] = unitToAdd; //adds the unitToAdd in the last slot
+        return newArray;
     }
     //8 target types for confirming action
     //there will be a mouseGridPos = turnOrder[i] check before these functions are called
 
-        //1 self. it will check if the clicked unit was the unit using the ability, then the ability function itself will effect itself
-        //2 single unit target teammate. it will check if the clicked unit was an ally unit within range
-        //3 single unit target enemy. it will check if the clicked unit was an enemy unit within range
+    //1 self. it will check if the clicked unit was the unit using the ability, then the ability function itself will effect itself
+    //2 single unit target teammate. it will check if the clicked unit was an ally unit within range
+    //3 single unit target enemy. it will check if the clicked unit was an enemy unit within range
 
-        //4, 5 and 6 are unique, 4 and 5 wont have the mouseGridPos check before being called.
-        //all these check for a grid
-        //7 and checks all tiles in a 3x3 area, 7 for ally and 8 for enemy
+    //4, 5 and 6 are unique, 4 and 5 wont have the mouseGridPos check before being called.
+    //all these check for a grid
+    //7 and checks all tiles in a 3x3 area, 7 for ally and 8 for enemy
 
     private Unit CheckMouseCollisionUnits(Vector2Int mousePos)
     {
@@ -836,13 +851,12 @@ public class UnitManager
     //In GameState, there needs to be a function that when it recieves the packet raises an event for preforming the ability
 
     //Each UniTtype should have their own 2 events, so the correct SendPacket and PreformAbility funcs will be called
-    //when the send event is called, both the _selectedUnit int and the mousePos need to be brought over to the function
+    //when the send event is called, both the _selectedUnit int and the mousePos vector2int need to be brought over to the function
     //when the Recieve event is called, the datapacket needs to be brought over to the function
 
     //public void SendPacket(){} LoopTrough all Units and Towers, check if its a valid target and send a packet
     //public void RecievePacket(){} Use packet to identify the user and target, then preform the ability
     //TODO: use events for the tileOverlay
-    //TODO: fix 3x3 grid selection
 
     private void SendPacketKamikaze(Vector2Int mousePos, int selectedUnit)
     {
