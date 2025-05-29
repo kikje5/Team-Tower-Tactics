@@ -43,6 +43,12 @@ namespace Blok3Game.GameStates
 
 			foreach (var unit in _selectedUnits)
 			{
+				SpriteGameObject frame = new SpriteGameObject("Images/UI/UnitButtons/UnitFrame");
+				frame.Position = new Vector2(startX, startY);
+				frame.Origin = new Vector2(frame.Width / 2, frame.Height / 2);
+				frame.Scale = 1f;
+				Add(frame);
+
 				SpriteGameObject unitSprite = new SpriteGameObject(unit.Sprite);
 				unitSprite.Scale = 1f;
 				unitSprite.Origin = new Vector2(unitSprite.Width / 2, unitSprite.Height / 2);
@@ -51,19 +57,17 @@ namespace Blok3Game.GameStates
 				Add(unitSprite);
 				startY += spaceBetweenUnits;
 			}
-
+			// TODO tower needs a frame.
 			_myTower = new Tower(new Vector2Int(startX, startY), 3, 10, "Images/Towers/BlueTower"); // dit moet blueTower image zijn.
 			_myTower.Scale = 1f;
-			_myTower.Position = new(startX, startY);
-			_myTower.Origin = new Vector2(_myTower.Width / 2, _myTower.Height / 2);
-			// _opponentTower = new Tower(new Vector2Int (startX, startY), 3, 10, "Frame");
+			_myTower.Origin = new Vector2(_myTower.Width / 2 - 460, _myTower.Height / 2 - 50);
+			_myTower.Position = new Vector2Int(400, 500);
 			_moveObjectsToPlace.Add(_myTower);
 			Add(_myTower);
-			// _moveObjectsToPlace.Add(_opponentTower);
 
 			// add button to confirm if all units + towers are placed, when true, button pressed will start game.
 			// when go to next state, it needs to give the positions of the units + tower on the grid.
-			_continueButton = new Button(new Vector2(GameEnvironment.Screen.X - 500, GameEnvironment.Screen.Y / 2), 1f, "MenuButton");
+			_continueButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 300, GameEnvironment.Screen.Y / 2), 1f, "MenuButton");
 			_continueButton.Text = "Continue";
 			_continueButton.Clicked += (sender) =>
 			{
@@ -74,7 +78,6 @@ namespace Blok3Game.GameStates
 		}
 
 		// hier ga je de units van de zijkant van het board overzetten/ verplaatsen naar het board in de eerste 2 rijen (0 en 1) of rij 6 en 7.
-
 		public override void HandleInput(InputHelper inputHelper)
 		{
 			base.HandleInput(inputHelper);
@@ -93,6 +96,12 @@ namespace Blok3Game.GameStates
 				// toon button te voorschijn wanneer alle units en torens zijn geplaatst om de game te starten
 				_continueButton.Disabled = _moveObjectsToPlace.Count > 0;
 			}
+		}
+
+		// check if all pieces(3 chosen Units + tower) are placed in placementState
+		public void CheckIfGoToNextState()
+		{
+
 		}
 
 		// TODO: zorg dat je kan zien welke gridvelden je kan gebruiken om een unit te plaatsen
@@ -115,7 +124,7 @@ namespace Blok3Game.GameStates
 
 		public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)
 		{
-			_gameBoard.SetPosition(new Vector2Int(500, 100));
+			_gameBoard.SetPosition(new Vector2Int(500, 75));
 			_gameBoard.Draw(gameTime, spriteBatch);
 
 
