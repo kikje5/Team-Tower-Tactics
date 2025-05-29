@@ -872,6 +872,8 @@ public class UnitManager
 
     //public void SendPacket(){} LoopTrough all Units and Towers, check if its a valid target and send a packet
     //public void RecievePacket(){} Use packet to identify the user and target, then preform the ability
+    //The wizard ability needs to access and replace the turnOrder array and the Beginning/Secondplayer UnitsArray from GameState
+    //The fireFoot ability needs to access and replace an EffectedTilesArray in GameState
     //TODO: use events for the tileOverlay
 
     private void SendPacketKamikaze(Vector2Int mousePos, int selectedUnit)
