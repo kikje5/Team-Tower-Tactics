@@ -464,9 +464,9 @@ public class UnitManager
         return false;
     }
 
-    private Vector2Int[] GetTilesForFlameFootTarget(Unit self, Vector2Int mousePos) //I could use for loops equal to distance to shorten it maybe?
-    { //returns array of tiles, each tile will gain an effect except the last one in array which is where the unit will move to
-      //this is for tiles it attacks
+    private Vector2Int[] GetTilesForFlameFootTarget(Unit self, Vector2Int mousePos)
+    { //returns array of tiles, each tile will gain an effect except the last one(the tile clicked with mouse) in array which is where the unit will move to
+        //It is possible to use a for loop and TileArray[i] instead of manually doing [0], [1] and [2] but that would make the code longer
         if (self.Position.X + 2 == mousePos.X && self.Position.Y == mousePos.Y)
         {
             var TileArray = new Vector2Int[3];
