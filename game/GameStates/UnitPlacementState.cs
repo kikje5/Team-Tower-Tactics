@@ -22,6 +22,7 @@ namespace Blok3Game.GameStates
 		private Button _continueButton;
 		private UnitManager _unitManager;
 		private List<UnitType> _selectedUnits;
+		private SpriteGameObject _unitplacementTitle;
 
 		public UnitPlacementState(GameBoard gameBoard, TeamColor teamColor, List<UnitType> selectedUnits) : base()
 		{
@@ -36,9 +37,16 @@ namespace Blok3Game.GameStates
 			_selectedObject = null;
 
 
+			// TODO: add new title image for unitplacement.
+			_unitplacementTitle = new SpriteGameObject("Images/UI/Selection_Title", 0, "UnitSelectionTitle");
+			_unitplacementTitle.Scale = 0.2f;
+			_unitplacementTitle.Origin = new Vector2(_unitplacementTitle.Width / 2, _unitplacementTitle.Height / 2);
+			_unitplacementTitle.Position = new Vector2(GameEnvironment.Screen.X / 6 - 125, 30);
+			Add(_unitplacementTitle);
+
 			// tijdelijke plaats waar je de units ziet, die je gekozen heb naast het board
-			int startX = GameEnvironment.Screen.X - 500;
-			int startY = GameEnvironment.Screen.Y / 2 - 100;
+			int startX = GameEnvironment.Screen.X / 2 - 350;
+			int startY = GameEnvironment.Screen.Y / 2 + 150;
 			int spaceBetweenUnits = 100;
 
 			foreach (var unit in _selectedUnits)
@@ -46,7 +54,7 @@ namespace Blok3Game.GameStates
 				SpriteGameObject frame = new SpriteGameObject("Images/UI/UnitButtons/UnitFrame");
 				frame.Position = new Vector2(startX, startY);
 				frame.Origin = new Vector2(frame.Width / 2, frame.Height / 2);
-				frame.Scale = 1f;
+				frame.Scale = 0.7f;
 				Add(frame);
 
 				SpriteGameObject unitSprite = new SpriteGameObject(unit.Sprite);
@@ -55,26 +63,41 @@ namespace Blok3Game.GameStates
 				unitSprite.Position = new Vector2(startX, startY);
 				_moveObjectsToPlace.Add(unitSprite);
 				Add(unitSprite);
-				startY += spaceBetweenUnits;
+				startX += spaceBetweenUnits;
 			}
-			// TODO tower needs a frame.
-			_myTower = new Tower(new Vector2Int(startX, startY), 3, 10, "Images/Towers/BlueTower"); // dit moet blueTower image zijn.
-			_myTower.Scale = 1f;
-			_myTower.Origin = new Vector2(_myTower.Width / 2 - 460, _myTower.Height / 2 - 50);
-			_myTower.Position = new Vector2Int(400, 500);
-			_moveObjectsToPlace.Add(_myTower);
-			Add(_myTower);
 
-			// add button to confirm if all units + towers are placed, when true, button pressed will start game.
-			// when go to next state, it needs to give the positions of the units + tower on the grid.
-			_continueButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 300, GameEnvironment.Screen.Y / 2), 1f, "MenuButton");
-			_continueButton.Text = "Continue";
-			_continueButton.Clicked += (sender) =>
+			// add frame for tower
+				SpriteGameObject towerFrame = new SpriteGameObject("Images/UI/UnitButtons/UnitFrame");
+				towerFrame.Position = new Vector2(startX, startY);
+				towerFrame.Origin = new Vector2(towerFrame.Width / 2, towerFrame.Height / 2);
+				towerFrame.Scale = 0.7f;
+				Add(towerFrame);
+
+				SpriteGameObject towerSprite = new SpriteGameObject("Images/Towers/BlueTower");
+				towerSprite.Position = new Vector2(startX, startY);
+				towerSprite.Origin = new Vector2(towerSprite.Width / 2, towerSprite.Height / 2);
+				towerSprite.Scale = 1f;
+				_moveObjectsToPlace.Add(towerSprite);
+				Add(towerSprite);
+		}
+
+		// check if all pieces(3 chosen Units + tower) are placed in placementState
+		public void CheckIfGoToNextState()
+		{
+			if (_moveObjectsToPlace.Count == 0 & _continueButton == null)
 			{
-				GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GAME_STATE);
-			};
-			_continueButton.Disabled = true;
-			Add(_continueButton);
+				// add button to confirm if all units + towers are placed, when true, button pressed will start game.
+				// when go to next state, it needs to give the positions of the units + tower on the grid.
+				_continueButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 300, GameEnvironment.Screen.Y / 2), 1f, "MenuButton");
+				_continueButton.Text = "Continue";
+				_continueButton.Clicked += (sender) =>
+				{
+
+					GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GAME_STATE);
+				};
+				// _continueButton.Disabled = true;
+				Add(_continueButton);
+			}
 		}
 
 		// hier ga je de units van de zijkant van het board overzetten/ verplaatsen naar het board in de eerste 2 rijen (0 en 1) of rij 6 en 7.
@@ -86,22 +109,36 @@ namespace Blok3Game.GameStates
 			if (inputHelper.MouseLeftButtonPressed)
 			{
 
+				foreach (var unit in _moveObjectsToPlace)
+				{
+					if (unit is SpriteGameObject sprite)
+					{
+						if (sprite.BoundingBox.Contains(inputHelper.MousePosition))
+						{
+							_selectedObject = sprite;
+
+							break;
+						}
+					}
+				}
 			}
 
 			if (inputHelper.MouseLeftButtonReleased)
 			{
 				// wanneer linkermuisknop drukt op geldige gridboard plaats de unit op de grid/ muispositie.
-
-
+				Vector2Int gridPos = _gameBoard.ScreenPositionToGridPosition(inputHelper.MousePosition);
+				if (PlacementCheck(gridPos))
+				{
+					// _gameBoard.PlaceUnit(gridPos, _selectedObject);
+					_moveObjectsToPlace.Remove(_selectedObject);
+					_selectedObject = null;
+				}
+				CheckIfGoToNextState();
 				// toon button te voorschijn wanneer alle units en torens zijn geplaatst om de game te starten
-				_continueButton.Disabled = _moveObjectsToPlace.Count > 0;
+				// _continueButton.Disabled = _moveObjectsToPlace.Count > 0;
 			}
-		}
 
-		// check if all pieces(3 chosen Units + tower) are placed in placementState
-		public void CheckIfGoToNextState()
-		{
-
+			// TODO reset methode, als je verkeerd drukt wil je het nog opnieuw kunnen plaatsen.
 		}
 
 		// TODO: zorg dat je kan zien welke gridvelden je kan gebruiken om een unit te plaatsen
