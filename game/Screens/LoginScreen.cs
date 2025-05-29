@@ -1,9 +1,10 @@
-
 using Microsoft.Xna.Framework;
 using Blok3Game.Engine.UI;
 using Blok3Game.Engine.GameObjects;
-using Microsoft.Xna.Framework.Graphics;
-using Blok3Game.Engine.Helpers;
+using Blok3Game.Engine.JSON;
+using System;
+using Blok3Game.Engine.Settings;
+using Blok3Game.Engine;
 
 namespace Blok3Game.GameStates
 {
@@ -35,7 +36,7 @@ namespace Blok3Game.GameStates
             Add(_background);
 
             // input text at usernameBar
-            _usernameInput = new TextInput(new Vector2(GameEnvironment.Screen.X / 2 - 150, GameEnvironment.Screen.Y / 2 + 50), 0.15f);
+            _usernameInput = new TextInput(new Vector2(GameEnvironment.Screen.X / 2 - 150, GameEnvironment.Screen.Y / 2 - 50), 0.15f);
             Add(_usernameInput);
 
             // Add Label for usernameBar
@@ -51,7 +52,7 @@ namespace Blok3Game.GameStates
             Add(_backButton);
 
             // input text at passwordBar
-            _passwordInput = new TextInput(new Vector2(GameEnvironment.Screen.X / 2 - 150, GameEnvironment.Screen.Y / 2 - 50), 0.15f);
+            _passwordInput = new TextInput(new Vector2(GameEnvironment.Screen.X / 2 - 150, GameEnvironment.Screen.Y / 2 + 50), 0.15f);
             Add(_passwordInput);
 
             _passwordText = new TextGameObject("Fonts/SpriteFont", 1, "passwordLabel");
@@ -62,7 +63,25 @@ namespace Blok3Game.GameStates
 
             _submitButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 50, GameEnvironment.Screen.Y / 2 + 125), 0.4f, "MenuButton");
             _submitButton.Text = "Submit";
-            _submitButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.TITLE_SCREEN);
+            _submitButton.Clicked += (sender) =>
+            {
+                string username = _usernameInput.Text;
+                string password = _passwordInput.Text;
+                Console.WriteLine("Username: " + username);
+                Console.WriteLine("Password: " + password);
+                if (username.Length < 3 || username.Length > 20)
+                {
+                    Console.WriteLine("Username must be between 3 and 20 characters.");
+                    return;
+                }
+
+                if (password.Length < 6 || password.Length > 127)
+                {
+                    Console.WriteLine("Password must be between 6 and 127 characters.");
+                    return;
+                }
+                DatabaseAPI.Instance.LoginToUser(username, password, OnLogin);
+            };
             Add(_submitButton);
 
             _noAccountButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 50, GameEnvironment.Screen.Y / 2 + 200), 0.4f, "MenuButton");
@@ -76,6 +95,20 @@ namespace Blok3Game.GameStates
             _createAccountText.Text = "No    account?";
             Add(_createAccountText);
 
+        }
+
+        private void OnLogin(LoginToUser response)
+        {
+            if (response.LoginWasSuccessful)
+            {
+                GlobalSettingsManager.Username = response.Name;
+                GameEnvironment.GameStateManager.SwitchTo(GameStateManager.TITLE_SCREEN);
+            }
+            else
+            {
+                // Handle login failure (e.g., show an error message)
+                Console.WriteLine("Login failed: " + response.Name + " " + response.PasswordDigest);
+            }
         }
     }
 }

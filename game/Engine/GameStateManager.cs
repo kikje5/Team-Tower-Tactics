@@ -18,6 +18,7 @@ public class GameStateManager : IGameLoopObject
     public const string TITLE_SCREEN = "Title Screen";
     public const string SIGNUP = "Signup Screen";
     public const string LOGIN = "Login Screen";
+    public const string ACCOUNT_SCREEN = "Account Screen";
     public const string WIN_SCREEN = "Win Screen";
     public const string GAMEOVER_SCREEN = "GameOver Screen";
     public const string DRAW_SCREEN = "Draw Screen";

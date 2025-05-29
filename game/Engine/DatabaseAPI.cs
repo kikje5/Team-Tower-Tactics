@@ -183,6 +183,17 @@ public class DatabaseAPI
 
 	public void DeleteUser(string name, string password, Action<DeleteUser> onUserDeleted)
 	{
+		if (name.Length < 3 || name.Length > 20)
+		{
+			Console.WriteLine("Username must be between 3 and 20 characters.");
+			return;
+		}
+
+		if (password.Length < 6 || password.Length > 127)
+		{
+			Console.WriteLine("Password must be between 6 and 127 characters.");
+			return;
+		}
 		Console.WriteLine("Deleting user with name: " + name);
 		GetUserSalt(name, (GetUserSalt getUserSalt) =>
 		{
@@ -203,6 +214,11 @@ public class DatabaseAPI
 
 	private void GetUserSalt(string name, Action<GetUserSalt> onUserSaltReceived)
 	{
+		if (name.Length < 3 || name.Length > 20)
+		{
+			Console.WriteLine("Username must be between 3 and 20 characters.");
+			return;
+		}
 		Console.WriteLine("Getting user salt for user with name: " + name);
 		GetUserSalt getUserSalt = new GetUserSalt
 		{
