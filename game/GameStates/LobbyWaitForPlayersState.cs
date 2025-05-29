@@ -115,7 +115,7 @@ namespace Blok3Game.GameStates
 
         private void OnGameStartedDataReceived(StartGameData data)
         {
-            nextScreenName = GameStateManager.GAME_STATE;
+            nextScreenName = GameStateManager.UNIT_SELECT_STATE;
             Animate(AnimationState.MovingOffscreenInactive);
         }
 

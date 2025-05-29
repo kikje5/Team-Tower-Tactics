@@ -10,6 +10,7 @@ class GameMessageHandler extends MessageHandler {
     this.#handleIncomingAttackMessages(socket);
     this.#handleIncomingEndTurnMessages(socket);
     this.#handleIncomingGameResultMessages(socket);
+    this.#handleUnitsSelectedMessages(socket);
   }
 
   #handleIncomingStartGameMessages(socket) {
@@ -78,6 +79,7 @@ class GameMessageHandler extends MessageHandler {
       // sockets[1].emit("Attack", data);
     });
   }
+
   #handleIncomingEndTurnMessages(socket) {
     socket.on('EndTurn', (data) => {
       console.log('EndTurn received from:', data.TeamColor);
@@ -86,22 +88,30 @@ class GameMessageHandler extends MessageHandler {
       this._io.to(socket.roomId).emit('EndTurn', data);
     });
   }
+  #handleUnitsSelectedMessages(socket) {
+    socket.on('UnitsSelected', (data) => {
+      console.log('UnitsSelected received from:', data.TeamColor);
+
+
+     socket.emit('UnitsSelected', data);
+    });
+  }
+
   #handleIncomingGameResultMessages(socket) {
-  socket.on('GameResult', async (data) =>
-    {
+    socket.on('GameResult', async (data) => {
       const roomDbId = this._rooms[socket.roomId].dbid;
       const winner = data.win || null;
       const draw = data.draw || false;
       const gameOver = data.gameOver || false;
 
-       await this._databaseConnector.executePreparedQuery(
+      await this._databaseConnector.executePreparedQuery(
         `INSERT INTO GameResults(roomDbId, winner, draw, gameOver) VALUES(?, ?, ?, ?)`,
         [roomDbId, win, draw, gameOver]
       );
 
-        this._io.to(socket.roomId).emit('GameResult', data);
-      });
-    }
+      this._io.to(socket.roomId).emit('GameResult', data);
+    });
   }
+}
 
 module.exports = GameMessageHandler;
