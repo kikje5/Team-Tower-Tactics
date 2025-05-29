@@ -77,9 +77,9 @@ public class UnitManager
         UnitsList.Add(GreekGod);
     }
 
-    public Unit GetTargetFromPacketUnit(AttackPacket attackData) //when recieving data, uses the pos data to identify target
+    public Unit GetTargetFromPacketUnit(SpecialAbilityPacket SpecialData) //when recieving data, uses the pos data to identify target
     {
-        var TargetPosition = new Vector2(attackData.X, attackData.Y);
+        var TargetPosition = new Vector2(SpecialData.X, SpecialData.Y);
         for (var i = 0; i < AllUnits.Length; i++) //Checks for a target(unit)
         {
             if (TargetPosition.Equals(AllUnits[i].Position)) //If the unit is the target
@@ -90,9 +90,9 @@ public class UnitManager
         return null;
     }
 
-    public Tower GetTargetFromPacketTower(AttackPacket attackData) //when recieving data, uses the pos data to identify target
+    public Tower GetTargetFromPacketTower(SpecialAbilityPacket SpecialData) //when recieving data, uses the pos data to identify target
     {
-        var TargetPosition = new Vector2(attackData.X, attackData.Y);
+        var TargetPosition = new Vector2(SpecialData.X, SpecialData.Y);
         for (var i = 0; i < AllTowers.Length; i++) //Checks for a target(tower)
         {
             if (TargetPosition.Equals(AllTowers[i].Position)) //If the tower is the target
@@ -102,7 +102,9 @@ public class UnitManager
         }
         return null;
     }
-    private bool PreformAbilitySendPacketUnit(Vector2Int mousePos, Unit self)
+
+    /*
+    private bool PreformAbilitySendPacketUnit(Vector2Int mousePos, Unit self) //This is an older function
     {
         var target = CheckMouseCollisionUnits(mousePos); //sets the target
         if (target == null && (self.UnitType.CheckCase != 4 || self.UnitType.CheckCase != 5)) //If the mouse did not click a unit except case 4 and 5
@@ -192,8 +194,10 @@ public class UnitManager
         }
         return false;
     }
+    */
 
-    public void HandleAbilityData(AttackPacket attackData) //when packet is recieved, will preform ability
+    /*
+    public void HandleAbilityData(AttackPacket attackData) //when packet is recieved, will preform ability (old function)
     {
         //TODO: Identify and use the correct ability (using attackData to check the unit preforming the ability)
         var targetUnit = GetTargetFromPacketUnit(attackData);
@@ -202,6 +206,7 @@ public class UnitManager
         //KamikazeAbility(allUnits[attackData.AttackingUnitId], target); example code
     }
 
+*/
     private bool KamikazeAbility(Unit self, Unit target)
     {
         if (CheckIfTargetIsValidEnemy(self, target)) //can be removed, will be preformed somewhere else
@@ -212,6 +217,7 @@ public class UnitManager
         }
         return false;
     }
+
 
     private bool KamikazeAbility(Unit self, Tower target)
     {
@@ -589,7 +595,7 @@ public class UnitManager
         }
     }
 
-    public Vector2Int[] GetTilesOpponentUnits(Unit self)
+    public Vector2Int[] GetTilesOpponentUnits(Unit self) //for tileOverlay
     {
         List<Vector2Int> attackableSquares = new List<Vector2Int>();
         for (int i = 0; i < AllUnits.Length; i++)
@@ -602,7 +608,7 @@ public class UnitManager
         return attackableSquares.ToArray();
     }
 
-    public Vector2Int[] GetTilesOpponentTower(Unit self)
+    public Vector2Int[] GetTilesOpponentTower(Unit self) //for tileOverlay
     {
         List<Vector2Int> attackableSquares = new List<Vector2Int>();
         for (int i = 0; i < AllTowers.Length; i++)
@@ -615,7 +621,7 @@ public class UnitManager
         return attackableSquares.ToArray();
     }
 
-    public Vector2Int[] GetTilesDeadAllyUnits(Unit self)
+    public Vector2Int[] GetTilesDeadAllyUnits(Unit self) //for tileOverlay
     {
         List<Vector2Int> attackableSquares = new List<Vector2Int>();
         for (int i = 0; i < AllUnits.Length; i++)
@@ -628,14 +634,14 @@ public class UnitManager
         return attackableSquares.ToArray();
     }
 
-    public Vector2Int[] GetTilesSelf(Unit self)
+    public Vector2Int[] GetTilesSelf(Unit self) //for tileOverlay
     {
         List<Vector2Int> attackableSquares = new List<Vector2Int>();
         attackableSquares.Add(self.Position);
         return attackableSquares.ToArray();
     }
 
-    public Vector2Int[] GetTilesAroundSelf3x3(Unit self)
+    public Vector2Int[] GetTilesAroundSelf3x3(Unit self) //for tileOverlay
     {
         var TileArray = new Vector2Int[9];
         TileArray[0] = new Vector2Int(self.Position.X - 1, self.Position.Y + 1);
@@ -652,7 +658,7 @@ public class UnitManager
         return TileArray;
     }
 
-    public Vector2Int[] GetTilesGrid(Unit self, int boardSizeX, int boardSizeY)
+    public Vector2Int[] GetTilesGrid(Unit self, int boardSizeX, int boardSizeY) //for tileOverlay
     {
         List<Vector2Int> reachableSquares = new List<Vector2Int>();
         for (int x = 0; x <= boardSizeX; x++)
@@ -669,7 +675,7 @@ public class UnitManager
         return reachableSquares.ToArray();
     }
 
-    public Vector2Int[] GetTilesAssasinClick(Unit self) //this is for tiles to draw when showing targatable squares
+    public Vector2Int[] GetTilesAssasinClick(Unit self) //for tileOverlay
     {
         List<Vector2Int> reachableSquares = new List<Vector2Int>();
 
@@ -694,7 +700,7 @@ public class UnitManager
         //The reason for this is that to check all 4 tilesets for all enemy units would need to many for loops and that might cause lag
     }
 
-    public Vector2Int[] GetTilesForFlameFootClick(Unit self) //this is for tiles to draw when showing targatable squares
+    public Vector2Int[] GetTilesForFlameFootClick(Unit self) //for tileOverlay
     {
         List<Vector2Int> reachableSquares = new List<Vector2Int>();
 
@@ -732,7 +738,7 @@ public class UnitManager
 
     public void CreatePacket(bool isBeginningPlayer, int abiltyUserID, Vector2Int mousePos)
     {
-        SocketClient.Instance.SendDataPacket(new AttackPacket()
+        SocketClient.Instance.SendDataPacket(new SpecialAbilityPacket()
         {
             GameData = new GameData()
             {
@@ -789,6 +795,8 @@ public class UnitManager
     //public void SendPacket(){} LoopTrough all Units and Towers, check if its a valid target and send a packet
     //public void RecievePacket(){} Use packet to identify the user and target, then preform the ability
     //TODO: swap attackpacket with new ability packet for subscribe
+    //TODO: use events for the tileOverlay
+    //TODO: fix 3x3 grid selection
 
     public void SendPacketKamikaze(Vector2Int mousePos, int selectedUnit)
     {
@@ -816,11 +824,11 @@ public class UnitManager
         }
     }
 
-    public void RecievePacketKamikaze(AttackPacket attackPacket)
+    public void RecievePacketKamikaze(SpecialAbilityPacket specialAbilityPacket)
     {
-        var abilityUsingUnit = GetSelectedUnit(attackPacket.AttackingUnitId);
-        var targetUnit = GetTargetFromPacketUnit(attackPacket);
-        var targetTower = GetTargetFromPacketTower(attackPacket);
+        var abilityUsingUnit = GetSelectedUnit(specialAbilityPacket.AttackingUnitId);
+        var targetUnit = GetTargetFromPacketUnit(specialAbilityPacket);
+        var targetTower = GetTargetFromPacketTower(specialAbilityPacket);
 
         if (targetUnit != null)
         {
@@ -853,10 +861,10 @@ public class UnitManager
         }
     }
 
-    public void RecievePacketReviver(AttackPacket attackPacket)
+    public void RecievePacketReviver(SpecialAbilityPacket specialAbilityPacket)
     {
-        var abilityUsingUnit = GetSelectedUnit(attackPacket.AttackingUnitId);
-        var targetUnit = GetTargetFromPacketUnit(attackPacket);
+        var abilityUsingUnit = GetSelectedUnit(specialAbilityPacket.AttackingUnitId);
+        var targetUnit = GetTargetFromPacketUnit(specialAbilityPacket);
 
         if (targetUnit == null)
         {
@@ -883,10 +891,10 @@ public class UnitManager
         }
     }
 
-    public void RecievePacketKnight(AttackPacket attackPacket)
+    public void RecievePacketKnight(SpecialAbilityPacket specialAbilityPacket)
     {
-        var abilityUsingUnit = GetSelectedUnit(attackPacket.AttackingUnitId);
-        var targetUnit = GetTargetFromPacketUnit(attackPacket);
+        var abilityUsingUnit = GetSelectedUnit(specialAbilityPacket.AttackingUnitId);
+        var targetUnit = GetTargetFromPacketUnit(specialAbilityPacket);
 
         if (targetUnit == null)
         {
@@ -913,9 +921,9 @@ public class UnitManager
         }
     }
 
-    public void RecievePacketGreekGod(AttackPacket attackPacket)
+    public void RecievePacketGreekGod(SpecialAbilityPacket specialAbilityPacket)
     {
-        var abilityUsingUnit = GetSelectedUnit(attackPacket.AttackingUnitId);
+        var abilityUsingUnit = GetSelectedUnit(specialAbilityPacket.AttackingUnitId);
         GreekGodAbility(abilityUsingUnit);
     }
 
@@ -937,9 +945,9 @@ public class UnitManager
         }
     }
 
-    public void RecievePacketYeti(AttackPacket attackPacket)
+    public void RecievePacketYeti(SpecialAbilityPacket specialAbilityPacket)
     {
-        var abilityUsingUnit = GetSelectedUnit(attackPacket.AttackingUnitId);
+        var abilityUsingUnit = GetSelectedUnit(specialAbilityPacket.AttackingUnitId);
         YetiAbility(abilityUsingUnit);
     }
 
@@ -961,9 +969,9 @@ public class UnitManager
         }
     }
 
-    public void RecievePacketGolem(AttackPacket attackPacket)
+    public void RecievePacketGolem(SpecialAbilityPacket specialAbilityPacket)
     {
-        var abilityUsingUnit = GetSelectedUnit(attackPacket.AttackingUnitId);
+        var abilityUsingUnit = GetSelectedUnit(specialAbilityPacket.AttackingUnitId);
         GolemAbility(abilityUsingUnit);
     }
 
@@ -979,10 +987,10 @@ public class UnitManager
         }
     }
 
-    public void RecievePacketWizard(AttackPacket attackPacket)
+    public void RecievePacketWizard(SpecialAbilityPacket specialAbilityPacket)
     {
-        var abilityUsingUnit = GetSelectedUnit(attackPacket.AttackingUnitId);
-        var targetTile = new Vector2Int(attackPacket.X, attackPacket.Y);
+        var abilityUsingUnit = GetSelectedUnit(specialAbilityPacket.AttackingUnitId);
+        var targetTile = new Vector2Int(specialAbilityPacket.X, specialAbilityPacket.Y);
 
         WizardAbility(abilityUsingUnit, targetTile);
     }
@@ -999,10 +1007,10 @@ public class UnitManager
         }
     }
 
-    public void RecievePacketFireFoot(AttackPacket attackPacket)
+    public void RecievePacketFireFoot(SpecialAbilityPacket specialAbilityPacket)
     {
-        var abilityUsingUnit = GetSelectedUnit(attackPacket.AttackingUnitId);
-        var targetTile = new Vector2Int(attackPacket.X, attackPacket.Y);
+        var abilityUsingUnit = GetSelectedUnit(specialAbilityPacket.AttackingUnitId);
+        var targetTile = new Vector2Int(specialAbilityPacket.X, specialAbilityPacket.Y);
 
         FlameFootAbility(abilityUsingUnit, targetTile);
         //TODO: Add return tiles to an array
@@ -1034,10 +1042,10 @@ public class UnitManager
         }
     }
 
-    public void RecievePacketAssasin(AttackPacket attackPacket)
+    public void RecievePacketAssasin(SpecialAbilityPacket specialAbilityPacket)
     {
-        var abilityUsingUnit = GetSelectedUnit(attackPacket.AttackingUnitId);
-        var mousePos = new Vector2Int(attackPacket.X, attackPacket.Y);
+        var abilityUsingUnit = GetSelectedUnit(specialAbilityPacket.AttackingUnitId);
+        var mousePos = new Vector2Int(specialAbilityPacket.X, specialAbilityPacket.Y);
 
         AssasinAbility(abilityUsingUnit, mousePos);
     }
