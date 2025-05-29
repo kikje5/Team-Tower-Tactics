@@ -14,8 +14,8 @@ namespace BaseProject
     public class Game : GameEnvironment
     {
         private TeamColor _teamColor;
-    	private GameBoard _gameBoard;
-		private List<UnitType> selectedUnits;
+        private GameBoard _gameBoard;
+        private List<UnitType> selectedUnits;
 
         protected override void LoadContent()
         {
@@ -36,7 +36,7 @@ namespace BaseProject
             GameStateManager.AddGameState(GameStateManager.LOBBY_CREATE_GAME_STATE, new LobbyCreateGameState());
             GameStateManager.AddGameState(GameStateManager.LOBBY_JOIN_GAME_STATE, new LobbyJoinGameState());
             GameStateManager.AddGameState(GameStateManager.LOBBY_WAIT_FOR_PLAYERS_STATE, new LobbyWaitForPlayersState());
-            GameStateManager.AddGameState(GameStateManager.UNIT_SELECT_STATE, new UnitSelectionState());
+            GameStateManager.AddGameState(GameStateManager.UNIT_SELECT_STATE, new UnitSelectionState(_gameBoard, _teamColor));
             GameStateManager.AddGameState(GameStateManager.UNIT_PLACE_STATE, new UnitPlacementState(_gameBoard, _teamColor, selectedUnits));
             GameStateManager.AddGameState(GameStateManager.GAME_STATE, new GameState());
 
@@ -52,7 +52,7 @@ namespace BaseProject
             GameStateManager.AddGameState(GameStateManager.SETTINGS_SCREEN, new SettingsScreen());
 
 
-            GameStateManager.SwitchTo(GameStateManager.TITLE_SCREEN); 
+            GameStateManager.SwitchTo(GameStateManager.TITLE_SCREEN);
 
             // GameStateManager.SwitchTo(GameStateManager.LOBBY_JOIN_OR_CREATE_STATE);
 

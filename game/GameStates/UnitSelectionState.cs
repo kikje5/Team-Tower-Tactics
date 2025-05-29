@@ -10,6 +10,7 @@ using System.Runtime.CompilerServices;
 using System.Timers;
 using System.Diagnostics;
 using System;
+using Blok3Game.Board;
 
 
 
@@ -38,14 +39,19 @@ namespace Blok3Game.GameStates
 		private SpriteGameObject _wizardFrame;
 
 
-
 		List<SpriteGameObject> teamFrames = new List<SpriteGameObject>();
 		private List<UnitType> _selectedList = new List<UnitType>();
 		public List<UnitType> SelectedUnits => _selectedList;
 		List<bool> frameUsed = new List<bool> { false, false, false };
 
-		public UnitSelectionState() : base()
+		private GameBoard _gameBoard;
+		private TeamColor _teamColor;
+
+		public UnitSelectionState(GameBoard gameBoard, TeamColor teamColor) : base()
 		{
+
+			_gameBoard = gameBoard;
+			_teamColor = teamColor;
 
 			SocketClient.Instance.SubscribeToDataPacket<UnitsSelectedPacket>(HandleUnitsSelectedMessages);
 
@@ -97,7 +103,7 @@ namespace Blok3Game.GameStates
 			_wizardFrame.Scale = 2f;
 
 
-			// continue button 
+			// continue button
 
 			Button continueButton = new Button(new Vector2(GameEnvironment.Screen.X - 250, GameEnvironment.Screen.Y / 2), 1f, "MenuButton");
 			continueButton.Text = "Continue";
@@ -105,6 +111,7 @@ namespace Blok3Game.GameStates
 			{
 				if (_selectedList.Count > 2)
 				{
+					var UnitPlacementState = new UnitPlacementState(_gameBoard, _teamColor, _selectedList);
 					GameEnvironment.GameStateManager.SwitchTo(GameStateManager.UNIT_PLACE_STATE);
 				}
 			};
@@ -274,6 +281,3 @@ namespace Blok3Game.GameStates
 		}
 	}
 }
-
-
-
