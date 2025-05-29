@@ -853,7 +853,7 @@ public class UnitManager
         return true;
     }
 
-    private Unit GetSelectedUnit(int selectedUnit)
+    private Unit GetSelectedUnit(int selectedUnit) //Gets selected Unit based on _selectedUnit
     {
         return AllUnits[selectedUnit];
     }
@@ -1097,6 +1097,10 @@ public class UnitManager
         var targetTile = new Vector2Int(specialAbilityPacket.X, specialAbilityPacket.Y);
 
         var fireTilesArray = FlameFootAbility(abilityUsingUnit, targetTile);
+        if (fireTilesArray == null)
+        {
+            return;
+        }
         var newEffectedTiles = AddTilesToArray(tileEffects, fireTilesArray);
         tileEffects = newEffectedTiles; //Replaces tileEffects array in UnitManager
         //TODO: replace effectedTiles array in GameState with newEffectedTiles
