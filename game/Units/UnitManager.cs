@@ -879,9 +879,11 @@ public class UnitManager
     //public void SendPacket(){} LoopTrough all Units and Towers, check if its a valid target and sends a packet
     //public void RecievePacket(){} Use packet to identify the user and target, then preforms the ability
 
-    //The wizard ability needs to access and replace the turnOrder array and the Beginning/Secondplayer UnitsArray from GameState
-    //The fireFoot ability needs to access and replace an EffectedTilesArray in GameState
+    //The wizard ability needs to access and replace the turnOrder array and the Beginning/Secondplayer Units array from GameState
+    //The fireFoot ability needs to access and replace the EffectedTiles array from GameState
     //I think this can be done by preforming 'unitManager.gameState = this' in the GameState and making get/set functions but i am not sure if this is how it works
+    //For now, the version of the arrays at the start of the match get copied into the unitManager, the abilities only update these copies.
+    //Either the original arrays in GameState need to get updated aswell, or the abilities need to use directly accessed arrays from GameState using 'unitManager.gameState = this'
     //TODO: use events for the tileOverlay
 
     private void SendPacketKamikaze(Vector2Int mousePos, int selectedUnit)
