@@ -465,10 +465,57 @@ public class UnitManager
     }
 
     private Vector2Int[] GetTilesForFlameFootTarget(Unit self, Vector2Int mousePos)
-    { //returns array of tiles, each tile will gain an effect except the last one(the tile clicked with mouse) in array which is where the unit will move to
-      //It is possible to use a for loop and TileArray[i] instead of manually doing [0], [1] and [2] but that would make the code longer
+    {   //returns array of tiles, each tile will gain an effect except the last one(the tile clicked with mouse) in array which is where the unit will move to
+        //older version of this function's code is commented below this function
+        //the flameFoot can not go diagonal, an earlier preformed check will make sure either dy or dx is 0, (if one of those is 0, it means the line is not diagonal)
+        var dy = mousePos.Y - self.Position.Y; //Vertical distance
+        var dx = mousePos.X - self.Position.X; //Horizontal distance
+        var multiplier = 0;
 
-        //TODO: optimise, use var dx = self.pos.X - mousePos.x to check where to go and which tiles to effect
+        if (dx != 0) //Travels Horizontal
+        {
+            var arrayLengthX = 1 + Math.Abs(dx);
+            var TileArray = new Vector2Int[arrayLengthX];
+            if (dx < 0) //going left
+            {
+                multiplier = -1;
+            }
+            else //going right
+            {
+                multiplier = 1;
+            }
+
+            for (int i = 0; i < arrayLengthX; i++)
+            {
+                TileArray[i] = new Vector2Int(self.Position.X + (i * multiplier), self.Position.Y);
+            }
+            return TileArray;
+        }
+
+        if (dy != 0)
+        {
+            //Travels vertical
+            var arrayLengthY = 1 + Math.Abs(dy);
+            var TileArray = new Vector2Int[arrayLengthY];
+            if (dy < 0) //going up
+            {
+                multiplier = -1;
+            }
+            else //going down
+            {
+                multiplier = 1;
+            }
+
+            for (int i = 0; i < arrayLengthY; i++)
+            {
+                TileArray[i] = new Vector2Int(self.Position.X + (i * multiplier), self.Position.Y);
+            }
+            return TileArray;
+        }
+        return null;
+    }
+
+        /* Old method of this function
         //&& self.Position.Y == mousePos.Y is not needed, a diffrent check already makes sure the line is not diagonal
         if (self.Position.X + 2 == mousePos.X && self.Position.Y == mousePos.Y)
         {
@@ -539,6 +586,7 @@ public class UnitManager
         }
         return null;
     }
+    */
 
     private Vector2Int[] GetTilesForAssasinTarget(Unit self, Vector2Int mousePos) //For the diagonal tiles it attacks
     {
