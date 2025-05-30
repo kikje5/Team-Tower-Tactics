@@ -235,7 +235,7 @@ public class GameState : GameObjectList
     {
         base.Draw(gameTime, spriteBatch);
         DrawUI(spriteBatch);
-        if (InfoBox != null)
+        if (InfoBox != null && (turnState == TurnStates.OpponentsTurn || turnState == TurnStates.MyTurn))
         {
             InfoBox.Draw(gameTime, spriteBatch);
         }
