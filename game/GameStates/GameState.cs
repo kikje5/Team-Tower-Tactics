@@ -12,6 +12,7 @@ using Blok3Game.Engine.JSON;
 using Blok3Game.Engine.SocketIOClient;
 using System.Timers;
 using System.Diagnostics;
+using Microsoft.Xna.Framework.Input;
 
 namespace Blok3Game.GameStates;
 
@@ -200,7 +201,7 @@ public class GameState : GameObjectList
             CheckWinConditions(allUnits, allTowers[1], allTowers[0], allUnits[_selectedUnit].TeamColor);
         }
 
-        SetCurrentUnitStatsBox();
+        //SetCurrentUnitStatsBox();
     }
 
     public override void HandleInput(InputHelper inputHelper)
@@ -222,6 +223,7 @@ public class GameState : GameObjectList
                 AttackTower();
             }
         }
+        SetCurrentUnitStatsBox(inputHelper);
     }
 
     public override void Reset()
@@ -684,7 +686,7 @@ public class GameState : GameObjectList
         return false;
     }
 
-    public void SetCurrentUnitStatsBox()
+    public void SetCurrentUnitStatsBox(InputHelper inputHelper)
     {
         for (var i = 0; i < turnOrder.Length; i++)
         {
@@ -697,7 +699,7 @@ public class GameState : GameObjectList
                     turnOrder[i].UnitType.Damage,
                     turnOrder[i].UnitType.Defense,
                     turnOrder[i].UnitType.SpecialActionUses,
-                    turnOrder[i].GlobalPosition //Not sure if GlobalPosition works
+                    inputHelper.MousePosition
                 );
                 return;
             }

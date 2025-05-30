@@ -15,8 +15,8 @@ public class UnitInfoBox
     private int _damageInfo;
     private int _defenceInfo;
     private int _specialUsesInfo;
-    private int _width = 50;
-    private int _height = 50;
+    private int _width = 90;
+    private int _height = 75;
     private Vector2 _position;
     private Rectangle _box;
     public UnitInfoBox(
@@ -34,7 +34,7 @@ public class UnitInfoBox
         _defenceInfo = defenceInfo;
         _specialUsesInfo = specialUsesInfo;
         _position = position;
-        _box = new Rectangle((int)_position.X, (int)_position.Y, _width, _height);
+        _box = new Rectangle((int)_position.X - _width/2, (int)_position.Y - _height, _width, _height);
 
         _healtInfoText = new TextGameObject("Fonts/SpriteFont", 1, "usernameLabel"); //placeHolder
         _healtInfoText.Position = new Vector2(_box.X, _box.Y); //TODO: move text
@@ -42,19 +42,19 @@ public class UnitInfoBox
         _healtInfoText.Text = "hp:" + _currentHPInfo + "/" + _maxHPInfo;
 
         _damageInfoText = new TextGameObject("Fonts/SpriteFont", 1, "usernameLabel"); //placeHolder
-        _damageInfoText.Position = new Vector2(_box.X, _box.Y + 10); //TODO: move text
+        _damageInfoText.Position = new Vector2(_box.X, _box.Y + 20); //TODO: move text
         _damageInfoText.Color = Color.White;
         _damageInfoText.Text = "dmg:" + _damageInfo;
 
         _defenceInfoText = new TextGameObject("Fonts/SpriteFont", 1, "usernameLabel"); //placeHolder
-        _defenceInfoText.Position = new Vector2(_box.X, _box.Y + 20); //TODO: move text
+        _defenceInfoText.Position = new Vector2(_box.X, _box.Y + 40); //TODO: move text
         _defenceInfoText.Color = Color.White;
         _defenceInfoText.Text = "def:" + _defenceInfo;
 
         _specialUsesInfoText = new TextGameObject("Fonts/SpriteFont", 1, "usernameLabel"); //placeHolder
-		_specialUsesInfoText.Position = new Vector2(_box.X, _box.Y + 30); //TODO: move text
+		_specialUsesInfoText.Position = new Vector2(_box.X, _box.Y + 60); //TODO: move text
 		_specialUsesInfoText.Color = Color.White;
-		_specialUsesInfoText.Text = "uses:" + _specialUsesInfo;
+		_specialUsesInfoText.Text = "special uses:" + _specialUsesInfo;
     }
 
     public void Draw(GameTime gameTime, SpriteBatch spriteBatch)
