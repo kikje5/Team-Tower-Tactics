@@ -34,7 +34,7 @@ public class UnitInfoBox
         _defenceInfo = defenceInfo;
         _specialUsesInfo = specialUsesInfo;
         _position = position;
-        _box = new Rectangle((int)_position.X - _width/2, (int)_position.Y - _height, _width, _height);
+        _box = new Rectangle((int)_position.X + 5 - _width/4, (int)_position.Y - _height - 10, _width, _height); //the -10 is for a nicer pos. +5 is to make it look more centered
 
         _healtInfoText = new TextGameObject("Fonts/SpriteFont", 1, "usernameLabel"); //placeHolder
         _healtInfoText.Position = new Vector2(_box.X, _box.Y); //TODO: move text
