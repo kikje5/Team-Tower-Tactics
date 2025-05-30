@@ -199,6 +199,8 @@ public class GameState : GameObjectList
             allUnits[1] = SecondPlayerUnits[0];
             CheckWinConditions(allUnits, allTowers[1], allTowers[0], allUnits[_selectedUnit].TeamColor);
         }
+
+        //SHOW STATS
     }
 
     public override void HandleInput(InputHelper inputHelper)
@@ -676,5 +678,16 @@ public class GameState : GameObjectList
             GameEnvironment.GameStateManager.SwitchTo(GameStateManager.DRAW_SCREEN);
         }
         return false;
+    }
+
+    public void ShowUnitStats()
+    {
+        for (var i = 0; i < turnOrder.Length; i++)
+        {
+            if (mouseGridPos.Equals(turnOrder[i].Position))
+            {
+                //Draw info
+            }
+        }
     }
 }
