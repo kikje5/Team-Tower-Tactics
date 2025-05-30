@@ -68,7 +68,7 @@ public class GameState : GameObjectList
     private static readonly Texture2D SelectedUnitOverlay = GameEnvironment.AssetManager.GetSprite("Images/Tiles/TileOverlaySelectedUnit");
     private static readonly Texture2D AttackableTilesOverlay = GameEnvironment.AssetManager.GetSprite("Images/Tiles/TileOverlayAttack");
     private static readonly Texture2D MoveableTilesOverlay = GameEnvironment.AssetManager.GetSprite("Images/Tiles/TileOverlayMovement");
-
+    public UnitInfoBox InfoBox;
     public GameState() : base()
     {
         SocketClient.Instance.SubscribeToDataPacket<MovementData>(HandleMovementData);
@@ -200,7 +200,7 @@ public class GameState : GameObjectList
             CheckWinConditions(allUnits, allTowers[1], allTowers[0], allUnits[_selectedUnit].TeamColor);
         }
 
-        //SHOW STATS
+        SetCurrentUnitStatsBox();
     }
 
     public override void HandleInput(InputHelper inputHelper)
@@ -235,6 +235,10 @@ public class GameState : GameObjectList
     {
         base.Draw(gameTime, spriteBatch);
         DrawUI(spriteBatch);
+        if (InfoBox != null)
+        {
+            InfoBox.Draw(gameTime, spriteBatch);
+        }
     }
 
     void DrawUI(SpriteBatch spriteBatch)
@@ -680,14 +684,24 @@ public class GameState : GameObjectList
         return false;
     }
 
-    public void ShowUnitStats()
+    public void SetCurrentUnitStatsBox()
     {
         for (var i = 0; i < turnOrder.Length; i++)
         {
             if (mouseGridPos.Equals(turnOrder[i].Position))
             {
-                //Draw info
+                InfoBox = new UnitInfoBox
+                (
+                    turnOrder[i].CurrentHealth,
+                    turnOrder[i].UnitType.MaxHealth,
+                    turnOrder[i].UnitType.Damage,
+                    turnOrder[i].UnitType.Defense,
+                    turnOrder[i].UnitType.SpecialActionUses,
+                    turnOrder[i].GlobalPosition //Not sure if GlobalPosition works
+                );
+                return;
             }
         }
+        InfoBox = null;
     }
 }
