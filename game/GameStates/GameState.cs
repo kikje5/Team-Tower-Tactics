@@ -795,7 +795,8 @@ public class GameState : GameObjectList
         {
             if (mouseGridPos.Equals(turnOrder[i].Position))
             {
-                // if(InfoBox != null){ return; } //this fixes the box moving, but also makes the box sometimes cover the unit
+                var screenMinusBoard = new Vector2Int(GameEnvironment.Screen) - _gameBoard.BoardSize * _gameBoard.TileSize;
+                Vector2 pos = (screenMinusBoard - new Vector2Int(screenMinusBoard.Y / 2, screenMinusBoard.Y / 4) + new Vector2Int(turnOrder[i].Position.X * 52, turnOrder[i].Position.Y * 52)).ToVector2(); //52 is tileSize
                 InfoBox = new UnitInfoBox
                 (
                     turnOrder[i].CurrentHealth,
@@ -803,8 +804,7 @@ public class GameState : GameObjectList
                     turnOrder[i].UnitType.Damage,
                     turnOrder[i].UnitType.Defense,
                     turnOrder[i].UnitType.SpecialActionUses,
-                    inputHelper.MousePosition //Can not get the vector2 pos needed for text, so uses the mouse pos
-                    //downside: box moves with mouse
+                    pos
                 );
                 return;
             }
