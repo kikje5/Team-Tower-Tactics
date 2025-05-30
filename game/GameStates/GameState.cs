@@ -294,6 +294,8 @@ public class GameState : GameObjectList
         {
             EndTurn();
         }
+
+        //SHOW STATS
     }
 
     //* IGameLoopObject functions
@@ -781,5 +783,16 @@ public class GameState : GameObjectList
             GameEnvironment.GameStateManager.SwitchTo(GameStateManager.DRAW_SCREEN);
         }
         return false;
+    }
+
+    public void ShowUnitStats()
+    {
+        for (var i = 0; i < turnOrder.Length; i++)
+        {
+            if (mouseGridPos.Equals(turnOrder[i].Position))
+            {
+                //Draw info
+            }
+        }
     }
 }
