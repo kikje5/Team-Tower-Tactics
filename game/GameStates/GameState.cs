@@ -10,7 +10,7 @@ using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
 using System.Timers;
 using System.Diagnostics;
-using System.Linq;
+using Microsoft.Xna.Framework.Input;
 
 namespace Blok3Game.GameStates;
 
@@ -292,7 +292,7 @@ public class GameState : GameObjectList
             EndTurn();
         }
 
-        SetCurrentUnitStatsBox();
+        //SetCurrentUnitStatsBox();
     }
 
     //* IGameLoopObject functions
@@ -316,6 +316,7 @@ public class GameState : GameObjectList
                 AttackTower();
             }
         }
+        SetCurrentUnitStatsBox(inputHelper);
     }
 
     public override void Reset()
@@ -788,7 +789,7 @@ public class GameState : GameObjectList
         return false;
     }
 
-    public void SetCurrentUnitStatsBox()
+    public void SetCurrentUnitStatsBox(InputHelper inputHelper)
     {
         for (var i = 0; i < turnOrder.Length; i++)
         {
@@ -801,7 +802,7 @@ public class GameState : GameObjectList
                     turnOrder[i].UnitType.Damage,
                     turnOrder[i].UnitType.Defense,
                     turnOrder[i].UnitType.SpecialActionUses,
-                    turnOrder[i].GlobalPosition //Not sure if GlobalPosition works
+                    inputHelper.MousePosition
                 );
                 return;
             }
