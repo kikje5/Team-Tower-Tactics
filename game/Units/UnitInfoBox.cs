@@ -1,0 +1,68 @@
+
+using Blok3Game.Engine.GameObjects;
+using Blok3Game.Engine.Helpers;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+
+public class UnitInfoBox
+{
+    private TextGameObject _healtInfoText;
+    private TextGameObject _damageInfoText;
+    private TextGameObject _defenceInfoText;
+    private TextGameObject _specialUsesInfoText;
+    private int _currentHPInfo;
+    private int _maxHPInfo;
+    private int _damageInfo;
+    private int _defenceInfo;
+    private int _specialUsesInfo;
+    private int _width = 50;
+    private int _height = 50;
+    private Vector2 _position;
+    private Rectangle _box;
+    public UnitInfoBox(
+    int currentHPInfo,
+    int maxHPInfo,
+    int damageInfo,
+    int defenceInfo,
+    int specialUsesInfo,
+    Vector2 position
+    )
+    {
+        _currentHPInfo = currentHPInfo;
+        _maxHPInfo = maxHPInfo;
+        _damageInfo = damageInfo;
+        _defenceInfo = defenceInfo;
+        _specialUsesInfo = specialUsesInfo;
+        _position = position;
+        _box = new Rectangle((int)_position.X, (int)_position.Y, _width, _height);
+
+        _healtInfoText = new TextGameObject("Fonts/SpriteFont", 1, "usernameLabel"); //placeHolder
+        _healtInfoText.Position = new Vector2(_box.X, _box.Y); //TODO: move text
+        _healtInfoText.Color = Color.White;
+        _healtInfoText.Text = "hp:" + _currentHPInfo + "/" + _maxHPInfo;
+
+        _damageInfoText = new TextGameObject("Fonts/SpriteFont", 1, "usernameLabel"); //placeHolder
+        _damageInfoText.Position = new Vector2(_box.X, _box.Y + 10); //TODO: move text
+        _damageInfoText.Color = Color.White;
+        _damageInfoText.Text = "dmg:" + _damageInfo;
+
+        _defenceInfoText = new TextGameObject("Fonts/SpriteFont", 1, "usernameLabel"); //placeHolder
+        _defenceInfoText.Position = new Vector2(_box.X, _box.Y + 20); //TODO: move text
+        _defenceInfoText.Color = Color.White;
+        _defenceInfoText.Text = "def:" + _defenceInfo;
+
+        _specialUsesInfoText = new TextGameObject("Fonts/SpriteFont", 1, "usernameLabel"); //placeHolder
+		_specialUsesInfoText.Position = new Vector2(_box.X, _box.Y + 30); //TODO: move text
+		_specialUsesInfoText.Color = Color.White;
+		_specialUsesInfoText.Text = "uses:" + _specialUsesInfo;
+    }
+
+    public void Draw(GameTime gameTime, SpriteBatch spriteBatch)
+    {
+        DrawingHelper.DrawRectangle(_box, spriteBatch, Color.Gray);
+        _healtInfoText.Draw(gameTime, spriteBatch);
+        _damageInfoText.Draw(gameTime, spriteBatch);
+        _defenceInfoText.Draw(gameTime, spriteBatch);
+        _specialUsesInfoText.Draw(gameTime, spriteBatch);
+    }
+}
