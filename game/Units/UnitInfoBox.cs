@@ -19,6 +19,7 @@ public class UnitInfoBox
     private int _height = 100;
     private Vector2 _position;
     private Rectangle _box;
+    private Texture2D _texture;
     public UnitInfoBox(
     int currentHPInfo,
     int maxHPInfo,
@@ -34,7 +35,7 @@ public class UnitInfoBox
         _defenceInfo = defenceInfo;
         _specialUsesInfo = specialUsesInfo;
         _position = position;
-        _box = new Rectangle((int)_position.X + 5 - _width/4, (int)_position.Y - _height - 10, _width, _height); //the -10 is for a nicer pos. +5 is to make it look more centered
+        _box = new Rectangle((int)_position.X + 5 - _width / 4, (int)_position.Y - _height - 10, _width, _height); //the -10 is for a nicer pos. +5 is to make it look more centered
 
         _healtInfoText = new TextGameObject("Fonts/SpriteFont", 1, "usernameLabel"); //placeHolder
         _healtInfoText.Position = new Vector2(_box.X + 5, _box.Y + 10); //TODO: move text
@@ -52,14 +53,19 @@ public class UnitInfoBox
         _defenceInfoText.Text = "def:" + _defenceInfo;
 
         _specialUsesInfoText = new TextGameObject("Fonts/SpriteFont", 1, "usernameLabel"); //placeHolder
-		_specialUsesInfoText.Position = new Vector2(_box.X + 5, _box.Y + 70); //TODO: move text
-		_specialUsesInfoText.Color = Color.White;
-		_specialUsesInfoText.Text = "special uses:" + _specialUsesInfo;
+        _specialUsesInfoText.Position = new Vector2(_box.X + 5, _box.Y + 70); //TODO: move text
+        _specialUsesInfoText.Color = Color.White;
+        _specialUsesInfoText.Text = "special uses:" + _specialUsesInfo;
+
+        GraphicsDevice graphicsDevice = GameEnvironment.instance.GraphicsDevice;
+        _texture = new Texture2D(graphicsDevice, 1, 1);
+        _texture.SetData(new[] { Color.Gray });
     }
 
     public void Draw(GameTime gameTime, SpriteBatch spriteBatch)
     {
-        DrawingHelper.DrawRectangle(_box, spriteBatch, Color.Gray);
+        //DrawingHelper.DrawRectangle(_box, spriteBatch, Color.Gray); //Without fill
+        spriteBatch.Draw(_texture, _box, Color.Gray); //With fill
         _healtInfoText.Draw(gameTime, spriteBatch);
         _damageInfoText.Draw(gameTime, spriteBatch);
         _defenceInfoText.Draw(gameTime, spriteBatch);
