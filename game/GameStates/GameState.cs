@@ -795,6 +795,7 @@ public class GameState : GameObjectList
         {
             if (mouseGridPos.Equals(turnOrder[i].Position))
             {
+                // if(InfoBox != null){ return; } //this fixes the box moving, but also makes the box sometimes cover the unit
                 InfoBox = new UnitInfoBox
                 (
                     turnOrder[i].CurrentHealth,
@@ -802,7 +803,8 @@ public class GameState : GameObjectList
                     turnOrder[i].UnitType.Damage,
                     turnOrder[i].UnitType.Defense,
                     turnOrder[i].UnitType.SpecialActionUses,
-                    inputHelper.MousePosition
+                    inputHelper.MousePosition //Can not get the vector2 pos needed for text, so uses the mouse pos
+                    //downside: box moves with mouse
                 );
                 return;
             }
