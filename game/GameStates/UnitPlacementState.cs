@@ -8,6 +8,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Blok3Game.Engine.Helpers;
 using Microsoft.Xna.Framework;
 using Blok3Game.Engine.UI;
+using System.Runtime.CompilerServices;
 
 namespace Blok3Game.GameStates
 {
@@ -23,6 +24,7 @@ namespace Blok3Game.GameStates
 		private UnitManager _unitManager;
 		private List<UnitType> _selectedUnits;
 		private SpriteGameObject _unitplacementTitle;
+		private Dictionary<Vector2Int, SpriteGameObject> _placedObjects = new Dictionary<Vector2Int, SpriteGameObject>();
 
 		public UnitPlacementState(GameBoard gameBoard, TeamColor teamColor, List<UnitType> selectedUnits) : base()
 		{
@@ -67,18 +69,18 @@ namespace Blok3Game.GameStates
 			}
 
 			// add frame for tower
-				SpriteGameObject towerFrame = new SpriteGameObject("Images/UI/UnitButtons/UnitFrame");
-				towerFrame.Position = new Vector2(startX, startY);
-				towerFrame.Origin = new Vector2(towerFrame.Width / 2, towerFrame.Height / 2);
-				towerFrame.Scale = 0.7f;
-				Add(towerFrame);
+			SpriteGameObject towerFrame = new SpriteGameObject("Images/UI/UnitButtons/UnitFrame");
+			towerFrame.Position = new Vector2(startX, startY);
+			towerFrame.Origin = new Vector2(towerFrame.Width / 2, towerFrame.Height / 2);
+			towerFrame.Scale = 0.7f;
+			Add(towerFrame);
 
-				SpriteGameObject towerSprite = new SpriteGameObject("Images/Towers/BlueTower");
-				towerSprite.Position = new Vector2(startX, startY);
-				towerSprite.Origin = new Vector2(towerSprite.Width / 2, towerSprite.Height / 2);
-				towerSprite.Scale = 1f;
-				_moveObjectsToPlace.Add(towerSprite);
-				Add(towerSprite);
+			SpriteGameObject towerSprite = new SpriteGameObject("Images/Towers/BlueTower");
+			towerSprite.Position = new Vector2(startX, startY);
+			towerSprite.Origin = new Vector2(towerSprite.Width / 2, towerSprite.Height / 2);
+			towerSprite.Scale = 1f;
+			_moveObjectsToPlace.Add(towerSprite);
+			Add(towerSprite);
 		}
 
 		// check if all pieces(3 chosen Units + tower) are placed in placementState
@@ -111,39 +113,52 @@ namespace Blok3Game.GameStates
 
 				foreach (var unit in _moveObjectsToPlace)
 				{
-					if (unit is SpriteGameObject sprite)
 					{
-						if (sprite.BoundingBox.Contains(inputHelper.MousePosition))
+						if (unit.BoundingBox.Contains(inputHelper.MousePosition))
 						{
-							_selectedObject = sprite;
-
+							_selectedObject = unit;
+							Console.WriteLine("Objects zijn geselecteerd!");
 							break;
 						}
 					}
 				}
 			}
 
-			if (inputHelper.MouseLeftButtonReleased)
+			if (inputHelper.MouseLeftButtonReleased && _selectedObject != null)
 			{
 				// wanneer linkermuisknop drukt op geldige gridboard plaats de unit op de grid/ muispositie.
 				Vector2Int gridPos = _gameBoard.ScreenPositionToGridPosition(inputHelper.MousePosition);
-				if (PlacementCheck(gridPos))
+
+				if (gridPos.X >= 0 && gridPos.Y >= 0 &&
+					gridPos.X < _gameBoard.BoardSize.X &&
+					gridPos.Y < _gameBoard.BoardSize.Y &&
+					PlacementCheck(gridPos) && !CheckIfNotAtSameTile(gridPos))
 				{
-					// _gameBoard.PlaceUnit(gridPos, _selectedObject);
+					Vector2Int screenPos = _gameBoard.GridPositionToScreenPosition(gridPos);
+					Vector2 placePosition = new Vector2(
+					screenPos.X + _gameBoard.TileSize / 2f
+					, screenPos.Y + _gameBoard.TileSize / 2f);
+
+					_selectedObject.Position = placePosition;
+					_placedObjects.Add(gridPos, _selectedObject);
 					_moveObjectsToPlace.Remove(_selectedObject);
 					_selectedObject = null;
+
+					// check if not 2 pieces are on same tile.
+					CheckIfGoToNextState();
+
 				}
-				CheckIfGoToNextState();
-				// toon button te voorschijn wanneer alle units en torens zijn geplaatst om de game te starten
-				// _continueButton.Disabled = _moveObjectsToPlace.Count > 0;
 			}
-
-			// TODO reset methode, als je verkeerd drukt wil je het nog opnieuw kunnen plaatsen.
 		}
-
 		// TODO: zorg dat je kan zien welke gridvelden je kan gebruiken om een unit te plaatsen
 		// , dus je kan als je team blauw bent je stukken in rijen 0 en 1 plaatsen en als rood zijnde kan je je stukken in 6 en 7 plaatsen.
 
+		public bool CheckIfNotAtSameTile(Vector2Int gridPos)
+		{
+			return _placedObjects.ContainsKey(gridPos);
+		}
+
+		// check were you can place the pieces, depends which teamcolor you have.
 		public bool PlacementCheck(Vector2Int gridpos)
 		{
 			if (_teamColor == TeamColor.Blue)
