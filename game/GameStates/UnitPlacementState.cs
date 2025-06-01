@@ -24,6 +24,8 @@ namespace Blok3Game.GameStates
 		private UnitManager _unitManager;
 		private List<UnitType> _selectedUnits;
 		private SpriteGameObject _unitplacementTitle;
+
+		private Texture2D _tileOverlayTexture;
 		private Dictionary<Vector2Int, SpriteGameObject> _placedObjects = new Dictionary<Vector2Int, SpriteGameObject>();
 
 		public UnitPlacementState(GameBoard gameBoard, TeamColor teamColor, List<UnitType> selectedUnits) : base()
@@ -37,6 +39,8 @@ namespace Blok3Game.GameStates
 
 			_unitManager = new UnitManager();
 			_selectedObject = null;
+
+			_tileOverlayTexture = GameEnvironment.instance.Content.Load<Texture2D>("Images/Tiles/tileOverlayMovement");
 
 
 			// TODO: add new title image for unitplacement.
@@ -101,6 +105,29 @@ namespace Blok3Game.GameStates
 				Add(_continueButton);
 			}
 		}
+		// TODO: zorg dat je kan zien welke gridvelden je kan gebruiken om een unit te plaatsen
+		// , dus je kan als je team blauw bent je stukken in rijen 0 en 1 plaatsen en als rood zijnde kan je je stukken in 6 en 7 plaatsen.
+
+		public bool CheckIfNotAtSameTile(Vector2Int gridPos)
+		{
+			return _placedObjects.ContainsKey(gridPos);
+		}
+
+		// check were you can place the pieces, depends which teamcolor you have.
+		public bool PlacementCheck(Vector2Int gridpos)
+		{
+			if (_teamColor == TeamColor.Blue)
+			{
+				return gridpos.Y == 0 || gridpos.Y == 1;
+
+			}
+			else if (_teamColor == TeamColor.Red)
+			{
+				return gridpos.Y == 6 || gridpos.Y == 7;
+
+			}
+			return false;
+		}
 
 		// hier ga je de units van de zijkant van het board overzetten/ verplaatsen naar het board in de eerste 2 rijen (0 en 1) of rij 6 en 7.
 		public override void HandleInput(InputHelper inputHelper)
@@ -150,29 +177,6 @@ namespace Blok3Game.GameStates
 				}
 			}
 		}
-		// TODO: zorg dat je kan zien welke gridvelden je kan gebruiken om een unit te plaatsen
-		// , dus je kan als je team blauw bent je stukken in rijen 0 en 1 plaatsen en als rood zijnde kan je je stukken in 6 en 7 plaatsen.
-
-		public bool CheckIfNotAtSameTile(Vector2Int gridPos)
-		{
-			return _placedObjects.ContainsKey(gridPos);
-		}
-
-		// check were you can place the pieces, depends which teamcolor you have.
-		public bool PlacementCheck(Vector2Int gridpos)
-		{
-			if (_teamColor == TeamColor.Blue)
-			{
-				return gridpos.Y == 0 || gridpos.Y == 1;
-
-			}
-			else if (_teamColor == TeamColor.Red)
-			{
-				return gridpos.Y == 6 || gridpos.Y == 7;
-
-			}
-			return false;
-		}
 
 		public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)
 		{
@@ -189,29 +193,18 @@ namespace Blok3Game.GameStates
 				{
 					for (int x = 0; x < _gameBoard.BoardSize.X; x++)
 					{
-						Vector2Int gridpos = new Vector2Int(x, y);
-
-						if (PlacementCheck(gridpos))
+						if (PlacementCheck(new Vector2Int(x, y)) && _selectedObject != null)
 						{
-							Color highlightColor;
-							if (_teamColor == TeamColor.Blue)
-							{
-								highlightColor = Color.Blue;
-							}
-							else
-							{
-								highlightColor = Color.Red;
-							}
-							// 	Vector2Int screenPos = GridPositionToScreenPosition(gridPosition);
+							Vector2Int posInt = _gameBoard.GridPositionToScreenPosition(new Vector2Int(x, y));
+							Rectangle rect = new Rectangle(posInt.X, posInt.Y, _gameBoard.TileSize, _gameBoard.TileSize);
 
-							// 	spriteBatch.Draw(GameEnvironment.AssetManager.GetSprite("Images/Tiles/TileOverlayMovement"),
-							// 	_gameBoard.GetCellBounds(gridpos),
-							// 	highlightColor * 0.3f);
-							// }
+
+							spriteBatch.Draw(_tileOverlayTexture, rect, Color.White * 1f);
+
 						}
+					}
 					}
 				}
 			}
 		}
 	}
-}
