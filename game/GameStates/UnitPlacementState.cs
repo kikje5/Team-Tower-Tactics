@@ -8,7 +8,6 @@ using Microsoft.Xna.Framework.Graphics;
 using Blok3Game.Engine.Helpers;
 using Microsoft.Xna.Framework;
 using Blok3Game.Engine.UI;
-using System.Runtime.CompilerServices;
 
 namespace Blok3Game.GameStates
 {
@@ -19,12 +18,10 @@ namespace Blok3Game.GameStates
 		private GameBoard _gameBoard;
 		private List<SpriteGameObject> _moveObjectsToPlace;
 		private SpriteGameObject _selectedObject;
-		private Tower _myTower;
 		private Button _continueButton;
 		private UnitManager _unitManager;
 		private List<UnitType> _selectedUnits;
 		private SpriteGameObject _unitplacementTitle;
-
 		private Texture2D _tileOverlayTexture;
 		private Dictionary<Vector2Int, SpriteGameObject> _placedObjects = new Dictionary<Vector2Int, SpriteGameObject>();
 
@@ -44,10 +41,10 @@ namespace Blok3Game.GameStates
 
 
 			// TODO: add new title image for unitplacement.
-			_unitplacementTitle = new SpriteGameObject("Images/UI/Selection_Title", 0, "UnitSelectionTitle");
-			_unitplacementTitle.Scale = 0.2f;
+			_unitplacementTitle = new SpriteGameObject("Images/UI/Title_PlacementScreen", 0, "UnitPlacementScreen");
+			_unitplacementTitle.Scale = 0.4f;
 			_unitplacementTitle.Origin = new Vector2(_unitplacementTitle.Width / 2, _unitplacementTitle.Height / 2);
-			_unitplacementTitle.Position = new Vector2(GameEnvironment.Screen.X / 6 - 125, 30);
+			_unitplacementTitle.Position = new Vector2(GameEnvironment.Screen.X / 6 - 150, 120);
 			Add(_unitplacementTitle);
 
 			// tijdelijke plaats waar je de units ziet, die je gekozen heb naast het board
