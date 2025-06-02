@@ -309,7 +309,7 @@ public class GameState : GameObjectList
             _newTurnOrder = false;
         }
         base.Update(gameTime);
-        if (turnTimeElapsed.ElapsedMilliseconds >= 12000) //120000 milliseconds = 2 minutes
+        if (turnTimeElapsed.ElapsedMilliseconds >= 120000) //120000 milliseconds = 2 minutes
         {
             EndTurn();
             Unit[] allUnits = new Unit[2];
