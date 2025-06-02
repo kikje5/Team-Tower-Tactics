@@ -60,6 +60,8 @@ public class GameState : GameObjectList
     Button AttackButton;
     Button EndTurnButton;
     private Rectangle _transparentSquare;
+    private Color _transparentSquareColor;
+    private Texture2D _textureTransparentSquare;
     private TextGameObject _noValidMoveTargetText;
     private TextGameObject _noValidAttackTargetText;
     private bool _noValidMoveTarget = false;
@@ -137,6 +139,21 @@ public class GameState : GameObjectList
         Add(turnOrderBar);
 
         turnTimeElapsed.Start();
+
+        _transparentSquare = new Rectangle(-100, 0, 10000, 10000);
+        _transparentSquareColor = new Color(0, 0, 0, 0.5f);
+        _textureTransparentSquare = new Texture2D(GameEnvironment.instance.GraphicsDevice, 1, 1);
+        _textureTransparentSquare.SetData(new[] { _transparentSquareColor });
+
+        _noValidMoveTargetText = new TextGameObject("Fonts/SpriteFont", 1, "usernameLabel"); //placeHolder
+        _noValidMoveTargetText.Position = new Vector2(GameEnvironment.Screen.X / 2, GameEnvironment.Screen.Y / 2);
+        _noValidMoveTargetText.Color = Color.White;
+        _noValidMoveTargetText.Text = "You can not move anywhere";
+
+        _noValidAttackTargetText = new TextGameObject("Fonts/SpriteFont", 1, "usernameLabel"); //placeHolder
+        _noValidAttackTargetText.Position = new Vector2(GameEnvironment.Screen.X / 2, GameEnvironment.Screen.Y / 2);
+        _noValidAttackTargetText.Color = Color.White;
+        _noValidAttackTargetText.Text = "You can not attack anything";
     }
 
     //* Starting functions
@@ -159,17 +176,6 @@ public class GameState : GameObjectList
         SortTurnOrder(turnOrder);
         _newTurnOrder = true;
         setSelectedUnit(0);
-
-        _transparentSquare = new Rectangle(GameEnvironment.Screen.X / 2, GameEnvironment.Screen.Y / 2, 1000, 1000);
-        _noValidMoveTargetText = new TextGameObject("Fonts/SpriteFont", 1, "usernameLabel"); //placeHolder
-        _noValidMoveTargetText.Position = new Vector2(GameEnvironment.Screen.X / 2, GameEnvironment.Screen.Y / 2);
-        _noValidMoveTargetText.Color = Color.White;
-        _noValidMoveTargetText.Text = "You can not move anywhere";
-
-        _noValidMoveTargetText = new TextGameObject("Fonts/SpriteFont", 1, "usernameLabel"); //placeHolder
-        _noValidMoveTargetText.Position = new Vector2(GameEnvironment.Screen.X / 2, GameEnvironment.Screen.Y / 2);
-        _noValidMoveTargetText.Color = Color.White;
-        _noValidMoveTargetText.Text = "You can not attack anything";
     }
 
     private void SetStartingBoard()
@@ -207,7 +213,7 @@ public class GameState : GameObjectList
             _newTurnOrder = false;
         }
         base.Update(gameTime);
-        if (turnTimeElapsed.ElapsedMilliseconds >= 120000) //120000 milliseconds = 2 minutes
+        if (turnTimeElapsed.ElapsedMilliseconds >= 12000) //120000 milliseconds = 2 minutes
         {
             EndTurn();
             Unit[] allUnits = new Unit[2];
@@ -259,12 +265,14 @@ public class GameState : GameObjectList
 
         if (turnState == TurnStates.UnitAttacking && _noValidAttackTarget)
         {
-            //
+            spriteBatch.Draw(_textureTransparentSquare, _transparentSquare, _transparentSquareColor);
+            _noValidAttackTargetText.Draw(gameTime, spriteBatch);
         }
 
         if (turnState == TurnStates.UnitMoving && _noValidMoveTarget)
         {
-            //
+            spriteBatch.Draw(_textureTransparentSquare, _transparentSquare, _transparentSquareColor);
+            _noValidMoveTargetText.Draw(gameTime, spriteBatch);
         }
     }
 
