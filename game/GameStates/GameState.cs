@@ -58,6 +58,8 @@ public class GameState : GameObjectList
     Button MoveButton;
     Button AttackButton;
     Button EndTurnButton;
+    private Rectangle _transparentSquare;
+    private TextGameObject _noValidTargetText;
 
     TurnOrderBar turnOrderBar;
     private bool _newTurnOrder = false;
@@ -249,6 +251,12 @@ public class GameState : GameObjectList
         SortTurnOrder(turnOrder);
         _newTurnOrder = true;
         setSelectedUnit(0);
+
+        _transparentSquare = new Rectangle(GameEnvironment.Screen.X / 2, GameEnvironment.Screen.Y / 2, 1000, 1000);
+        _noValidTargetText = new TextGameObject("Fonts/SpriteFont", 1, "usernameLabel"); //placeHolder
+        _noValidTargetText.Position = new Vector2(GameEnvironment.Screen.X / 2, GameEnvironment.Screen.Y / 2);
+        _noValidTargetText.Color = Color.White;
+        _noValidTargetText.Text = "placeHolder";
     }
 
     // In case we still need this or use this for testing.
