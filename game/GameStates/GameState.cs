@@ -60,11 +60,13 @@ public class GameState : GameObjectList
     Button AttackButton;
     Button EndTurnButton;
     private Rectangle _transparentSquare;
-    private TextGameObject _noValidTargetText;
+    private TextGameObject _noValidMoveTargetText;
+    private TextGameObject _noValidAttackTargetText;
+    private bool _noValidMoveTarget = false;
 
     TurnOrderBar turnOrderBar;
     private bool _newTurnOrder = false;
-
+    private bool _noValidAttackTarget = false;
     Rectangle[] _moveableTiles;
     Rectangle[] _attackableTiles;
 
@@ -159,10 +161,15 @@ public class GameState : GameObjectList
         setSelectedUnit(0);
 
         _transparentSquare = new Rectangle(GameEnvironment.Screen.X / 2, GameEnvironment.Screen.Y / 2, 1000, 1000);
-        _noValidTargetText = new TextGameObject("Fonts/SpriteFont", 1, "usernameLabel"); //placeHolder
-        _noValidTargetText.Position = new Vector2(GameEnvironment.Screen.X / 2, GameEnvironment.Screen.Y / 2);
-        _noValidTargetText.Color = Color.White;
-        _noValidTargetText.Text = "placeHolder";
+        _noValidMoveTargetText = new TextGameObject("Fonts/SpriteFont", 1, "usernameLabel"); //placeHolder
+        _noValidMoveTargetText.Position = new Vector2(GameEnvironment.Screen.X / 2, GameEnvironment.Screen.Y / 2);
+        _noValidMoveTargetText.Color = Color.White;
+        _noValidMoveTargetText.Text = "You can not move anywhere";
+
+        _noValidMoveTargetText = new TextGameObject("Fonts/SpriteFont", 1, "usernameLabel"); //placeHolder
+        _noValidMoveTargetText.Position = new Vector2(GameEnvironment.Screen.X / 2, GameEnvironment.Screen.Y / 2);
+        _noValidMoveTargetText.Color = Color.White;
+        _noValidMoveTargetText.Text = "You can not attack anything";
     }
 
     private void SetStartingBoard()
@@ -248,6 +255,16 @@ public class GameState : GameObjectList
         if (InfoBox != null && (turnState == TurnStates.OpponentsTurn || turnState == TurnStates.MyTurn))
         {
             InfoBox.Draw(gameTime, spriteBatch);
+        }
+
+        if (turnState == TurnStates.UnitAttacking && _noValidAttackTarget)
+        {
+            //
+        }
+
+        if (turnState == TurnStates.UnitMoving && _noValidMoveTarget)
+        {
+            //
         }
     }
 
@@ -454,6 +471,15 @@ public class GameState : GameObjectList
             moveableTiles.Add(tileRectangle);
         }
         _moveableTiles = moveableTiles.ToArray();
+
+        if (_moveableTiles.Length == 0) //No tiles that can be moved to
+        {
+            _noValidMoveTarget = true;
+        }
+        else
+        {
+            _noValidMoveTarget = false;
+        }
     }
 
     private void SetAttackableTiles()
@@ -471,6 +497,15 @@ public class GameState : GameObjectList
             attackableTiles.Add(tileRectangle);
         }
         _attackableTiles = attackableTiles.ToArray();
+
+        if (_attackableTiles.Length == 0) //No tiles that can be attacked
+        {
+            _noValidAttackTarget = true;
+        }
+        else
+        {
+            _noValidAttackTarget = false;
+        }
     }
 
 
