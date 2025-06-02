@@ -192,7 +192,7 @@ public class GameState : GameObjectList
             _newTurnOrder = false;
         }
         base.Update(gameTime);
-        if (turnTimeElapsed.ElapsedMilliseconds >= 120000) //120000 milliseconds = 2 minutes
+        if (turnTimeElapsed.ElapsedMilliseconds >= 12000) //120000 milliseconds = 2 minutes
         {
             EndTurn();
             Unit[] allUnits = new Unit[2];
@@ -441,6 +441,10 @@ public class GameState : GameObjectList
             {
                 continue;
             }
+            if (tile.X < 0 || tile.X >= _gameBoard.BoardSize.X || tile.Y < 0 || tile.Y >= _gameBoard.BoardSize.Y)
+            {
+                continue;
+            }
             Vector2Int tileScreenPosition = _gameBoard.GridPositionToScreenPosition(tile);
             Rectangle tileRectangle = new Rectangle(tileScreenPosition.X, tileScreenPosition.Y, MoveableTilesOverlay.Width, MoveableTilesOverlay.Height);
             moveableTiles.Add(tileRectangle);
@@ -455,6 +459,10 @@ public class GameState : GameObjectList
         foreach (Vector2Int tile in reachableTiles)
         {
             if (turnOrder[_selectedUnit].Position.Equals(tile))
+            {
+                continue;
+            }
+            if (tile.X < 0 || tile.X >= _gameBoard.BoardSize.X || tile.Y < 0 || tile.Y >= _gameBoard.BoardSize.Y)
             {
                 continue;
             }
