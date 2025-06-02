@@ -61,6 +61,7 @@ public class GameState : GameObjectList
     private Rectangle _transparentSquare;
     private Color _transparentSquareColor;
     private Texture2D _textureTransparentSquare;
+    SpriteFont spriteFont = GameEnvironment.AssetManager.Content.Load<SpriteFont>("Fonts/SpriteFont");
     private TextGameObject _noValidMoveTargetText;
     private TextGameObject _noValidAttackTargetText;
     private bool _noValidMoveTarget = false;
@@ -157,6 +158,7 @@ public class GameState : GameObjectList
         _noValidAttackTargetText.Position = new Vector2(GameEnvironment.Screen.X / 2, GameEnvironment.Screen.Y / 2);
         _noValidAttackTargetText.Color = Color.White;
         _noValidAttackTargetText.Text = "You can not attack anything";
+
     }
 
     public void SetupGame(List<PlacedGamePieces> placedPieces, BoardState boardState)
@@ -364,13 +366,15 @@ public class GameState : GameObjectList
         if (turnState == TurnStates.UnitAttacking && _noValidAttackTarget)
         {
             spriteBatch.Draw(_textureTransparentSquare, _transparentSquare, _transparentSquareColor);
-            _noValidAttackTargetText.Draw(gameTime, spriteBatch);
+            // _noValidAttackTargetText.Draw(gameTime, spriteBatch);
+            spriteBatch.DrawString(spriteFont, "You can not attack anything", new Vector2(GameEnvironment.Screen.X / 2 - 100, GameEnvironment.Screen.Y / 2), Color.White, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
         }
 
         if (turnState == TurnStates.UnitMoving && _noValidMoveTarget)
         {
             spriteBatch.Draw(_textureTransparentSquare, _transparentSquare, _transparentSquareColor);
-            _noValidMoveTargetText.Draw(gameTime, spriteBatch);
+            //_noValidMoveTargetText.Draw(gameTime, spriteBatch);
+            spriteBatch.DrawString(spriteFont, "You can not move anywhere", new Vector2(GameEnvironment.Screen.X / 2 - 100, GameEnvironment.Screen.Y / 2), Color.White, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
         }
     }
 
