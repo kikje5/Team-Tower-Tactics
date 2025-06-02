@@ -144,7 +144,7 @@ public class GameState : GameObjectList
 
         turnTimeElapsed.Start();
 
-        _transparentSquare = new Rectangle(-100, 0, 10000, 10000);
+        _transparentSquare = new Rectangle(0, 0, 1000, 1000);
         _transparentSquareColor = new Color(0, 0, 0, 0.5f);
         _textureTransparentSquare = new Texture2D(GameEnvironment.instance.GraphicsDevice, 1, 1);
         _textureTransparentSquare.SetData(new[] { _transparentSquareColor });
