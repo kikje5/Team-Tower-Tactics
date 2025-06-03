@@ -243,6 +243,7 @@ public class GameState : GameObjectList
             InfoBox.Draw(gameTime, spriteBatch);
         }
 
+        //Half of turn time has passed warning
         if (turnTimeElapsed.ElapsedMilliseconds >= 60000 && turnTimeElapsed.ElapsedMilliseconds <= 70000) //after 1 min for 10 seconds long
         {
             if (turnState == TurnStates.OpponentsTurn)
@@ -256,6 +257,7 @@ public class GameState : GameObjectList
                 spriteBatch.DrawString(spriteFont, "before your turn ends", new Vector2(50, 80), Color.Red, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
             }
 
+        //10 seconds of turn time left countdown
         }
         if (turnTimeElapsed.ElapsedMilliseconds >= 109000) //is 11 seconds left but shows 10 sec left (starting at 10 seconds left would start the counter at 9)
         {
