@@ -52,6 +52,7 @@ public class Unit : SpriteGameObject
             {
                 sprite = AliveSprite; //Refreshes current sprite after team color is assigned (only if the unit is alive)
             }
+            //TODO: test
         }
     }
     public SpriteSheet AliveSprite;
