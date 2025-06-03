@@ -16,12 +16,12 @@ public class Tower : SpriteGameObject
     public int Defence;
     public bool IsAlive = true;
     public TeamColor TeamColor;
-    private Vector2Int _position;
-    public Vector2Int Position
-    {
-        get {return _position; }
-        set {_position = value;}
-    }
+   private Vector2Int _gridPosition;
+public Vector2Int GridPosition
+{
+    get { return _gridPosition; }
+    set { _gridPosition = value; }
+}
     public int TowerMaxHP
     {
         get {return _towerMaxHP; }
@@ -32,9 +32,9 @@ public class Tower : SpriteGameObject
         get {return _towerCurrentHP; }
         set {_towerCurrentHP = value;}
     }
-    public Tower(Vector2Int position, int towerHP, int defence, string towerSprite) : base(towerSprite)
+    public Tower(Vector2Int gridPosition, int towerHP, int defence, string towerSprite) : base(towerSprite)
     {
-        _position = position;
+        GridPosition = gridPosition;
         _towerMaxHP = towerHP;
         _towerCurrentHP = towerHP;
         Defence = defence;
@@ -45,7 +45,6 @@ public class Tower : SpriteGameObject
     {
         base.Draw(gameTime, spriteBatch);
     }
-
 }
 
 // TODO: try fixing tower position to grid

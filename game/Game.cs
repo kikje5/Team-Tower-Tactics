@@ -15,6 +15,7 @@ namespace BaseProject
     {
         private TeamColor _teamColor;
         private GameBoard _gameBoard;
+        private BoardState _boardState;
         private List<UnitType> selectedUnits;
 
         protected override void LoadContent()
@@ -24,11 +25,9 @@ namespace BaseProject
             screen = new Point(960, 540);
             ApplyResolutionSettings(false, true);
 
-
-            _teamColor = TeamColor.Red;  // Of de standaard kleur die je wil gebruiken
             selectedUnits = new List<UnitType>();
-            BoardState startingBoardState = new BoardState();
-            _gameBoard = new GameBoard(startingBoardState);
+            _boardState = new BoardState();
+            _gameBoard = new GameBoard(_boardState);
 
             //AssetManager.AudioManager.PlaySong("main_menu", true);
 
@@ -36,8 +35,8 @@ namespace BaseProject
             GameStateManager.AddGameState(GameStateManager.LOBBY_CREATE_GAME_STATE, new LobbyCreateGameState());
             GameStateManager.AddGameState(GameStateManager.LOBBY_JOIN_GAME_STATE, new LobbyJoinGameState());
             GameStateManager.AddGameState(GameStateManager.LOBBY_WAIT_FOR_PLAYERS_STATE, new LobbyWaitForPlayersState());
-            GameStateManager.AddGameState(GameStateManager.UNIT_SELECT_STATE, new UnitSelectionState(_gameBoard, _teamColor));
-            GameStateManager.AddGameState(GameStateManager.UNIT_PLACE_STATE, new UnitPlacementState(_gameBoard, _teamColor, selectedUnits));
+            GameStateManager.AddGameState(GameStateManager.UNIT_SELECT_STATE, new UnitSelectionState(_gameBoard, _teamColor, _boardState));
+            GameStateManager.AddGameState(GameStateManager.UNIT_PLACE_STATE, new UnitPlacementState(_gameBoard, _teamColor, selectedUnits, _boardState));
             GameStateManager.AddGameState(GameStateManager.GAME_STATE, new GameState());
 
             GameStateManager.AddGameState(GameStateManager.TITLE_SCREEN, new TitleScreen());

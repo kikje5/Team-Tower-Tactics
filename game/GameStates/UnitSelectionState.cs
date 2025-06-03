@@ -46,12 +46,14 @@ namespace Blok3Game.GameStates
 
 		private GameBoard _gameBoard;
 		private TeamColor _teamColor;
+		private BoardState _boardState;
 
-		public UnitSelectionState(GameBoard gameBoard, TeamColor teamColor) : base()
+		public UnitSelectionState(GameBoard gameBoard, TeamColor teamColor, BoardState boardState) : base()
 		{
 
 			_gameBoard = gameBoard;
 			_teamColor = teamColor;
+			_boardState = boardState;
 
 			SocketClient.Instance.SubscribeToDataPacket<UnitsSelectedPacket>(HandleUnitsSelectedMessages);
 
@@ -111,7 +113,7 @@ namespace Blok3Game.GameStates
 			{
 				if (_selectedList.Count > 2)
 				{
-					var UnitPlacementState = new UnitPlacementState(_gameBoard, _teamColor, _selectedList);
+					var UnitPlacementState = new UnitPlacementState(_gameBoard, _teamColor, _selectedList, _boardState);
 					GameEnvironment.GameStateManager.AddGameState(GameStateManager.UNIT_PLACE_STATE, UnitPlacementState);
 					GameEnvironment.GameStateManager.SwitchTo(GameStateManager.UNIT_PLACE_STATE);
 				}
