@@ -52,7 +52,7 @@ public class Unit : SpriteGameObject
     public SpriteSheet AliveSprite;
     public Texture2D DeadSprite;
     //TODO: add array status effects
-    public Unit(UnitType unitType, Vector2Int position) : base(unitType.Sprite, 0, "", 0, false)
+    public Unit(UnitType unitType, Vector2Int position) : base(unitType.BlueSprite, 0, "", 0, false) //blue is default
     {
         UnitType = unitType;
         CurrentHealth = unitType.MaxHealth;
