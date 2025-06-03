@@ -380,7 +380,7 @@ public class GameState : GameObjectList
             }
         }
         turnState = TurnStates.MyTurn;
-        setSelectedUnit(currentTurnInCycle);
+        //setSelectedUnit(currentTurnInCycle); I dont think it should preform this here...
         return false;
     }
 
