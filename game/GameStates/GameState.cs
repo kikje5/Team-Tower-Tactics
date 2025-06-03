@@ -299,7 +299,7 @@ public class GameState : GameObjectList
     {
         for (var i = 0; i < currentUnitAmount; i++)
         {
-            if (turnOrder[i].IsAlive && turnOrder[i].Position.Equals(mouseGridPos))
+            if (turnOrder[i].Position.Equals(mouseGridPos))
             {
                 turnState = TurnStates.MyTurn;
                 return false;
@@ -308,7 +308,7 @@ public class GameState : GameObjectList
 
         for (var i = 0; i < 2; i++)
         {
-            if (allTowers[i].IsAlive && allTowers[i].Position.Equals(mouseGridPos))
+            if (allTowers[i].Position.Equals(mouseGridPos))
             {
                 turnState = TurnStates.MyTurn;
                 return false;
