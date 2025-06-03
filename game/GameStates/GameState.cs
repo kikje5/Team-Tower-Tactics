@@ -264,7 +264,6 @@ public class GameState : GameObjectList
             string text = "" + TurnEndCountDownLast10Seconds(turnTimeElapsed.ElapsedMilliseconds, 120000);
             spriteBatch.DrawString(spriteFont, text, new Vector2(70, 262), Color.Red, 0f, new Vector2(0, 0), new Vector2(3, 3), 0, 1f);
         }
-        spriteBatch.DrawString(spriteFont, "" + turnState, new Vector2(70, 262), Color.Red, 0f, new Vector2(0, 0), new Vector2(3, 3), 0, 1f);
     }
 
     void DrawUI(SpriteBatch spriteBatch)
@@ -315,20 +314,25 @@ public class GameState : GameObjectList
                 return false;
             }
         }
-        //TODO: Add an if statement to check CheckIfMovementTargetIsValid (to see if the target space is in movement reach)
-        SocketClient.Instance.SendDataPacket(new MovementData()
+
+        if (turnOrder[_selectedUnit].CheckIfMovementTargetIsValid(mouseGridPos))
         {
-            GameData = new GameData()
+            SocketClient.Instance.SendDataPacket(new MovementData()
             {
-                RoomId = SocketClient.Instance.RoomId,
-                IsBeginningPlayer = _isBeginningPlayer
-            },
-            UnitId = _selectedUnit,
-            X = mouseGridPos.X,
-            Y = mouseGridPos.Y
-        });
+                GameData = new GameData()
+                {
+                    RoomId = SocketClient.Instance.RoomId,
+                    IsBeginningPlayer = _isBeginningPlayer
+                },
+                UnitId = _selectedUnit,
+                X = mouseGridPos.X,
+                Y = mouseGridPos.Y
+            });
+            turnState = TurnStates.MyTurn;
+            return true;
+        }
         turnState = TurnStates.MyTurn;
-        return true;
+        return false;
     }
 
     private void HandleMovementData(MovementData movementData)
@@ -403,6 +407,7 @@ public class GameState : GameObjectList
                     });
 
                     Console.Write("Tower hit" + allTowers[i].TowerCurrentHP);
+                    turnState = TurnStates.MyTurn;
                     return true;
                 }
             }
