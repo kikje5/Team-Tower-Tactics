@@ -363,7 +363,6 @@ public class GameState : GameObjectList
         }
         spriteBatch.DrawString(spriteFont, "" + turnState, new Vector2(70, 262), Color.Red, 0f, new Vector2(0, 0), new Vector2(3, 3), 0, 1f);
     }
-    }
 
     void DrawUI(SpriteBatch spriteBatch)
     {
@@ -425,6 +424,7 @@ public class GameState : GameObjectList
             X = mouseGridPos.X,
             Y = mouseGridPos.Y
         });
+        turnState = TurnStates.MyTurn;
         return true;
     }
 
@@ -432,7 +432,7 @@ public class GameState : GameObjectList
     {
         Vector2Int newPosition = new Vector2Int(movementData.X, movementData.Y);
         turnOrder[movementData.UnitId].Move(newPosition);
-        turnState = TurnStates.MyTurn;
+        //turnState = TurnStates.MyTurn;
         moveUsedThisTurn = true;
         UpdateSelectedUnitRectangle();
         SetReachableTiles();
@@ -470,6 +470,7 @@ public class GameState : GameObjectList
                     });
 
                     Console.Write("Enemy hit");
+                    turnState = TurnStates.MyTurn;
                     return true;
                 }
             }
@@ -510,7 +511,7 @@ public class GameState : GameObjectList
 
     public void EndAttackAction()
     {
-        turnState = TurnStates.MyTurn;
+        //turnState = TurnStates.MyTurn;
         actionUsedThisTurn = true;
     }
 
