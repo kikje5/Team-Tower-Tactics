@@ -354,13 +354,15 @@ public class GameState : GameObjectList
                 spriteBatch.DrawString(spriteFont, "before your turn ends", new Vector2(50, 80), Color.Red, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
             }
 
-        //10 seconds of turn time left countdown
+            //10 seconds of turn time left countdown
         }
         if (turnTimeElapsed.ElapsedMilliseconds >= 109000) //is 11 seconds left but shows 10 sec left (starting at 10 seconds left would start the counter at 9)
         {
             string text = "" + TurnEndCountDownLast10Seconds(turnTimeElapsed.ElapsedMilliseconds, 120000);
             spriteBatch.DrawString(spriteFont, text, new Vector2(70, 262), Color.Red, 0f, new Vector2(0, 0), new Vector2(3, 3), 0, 1f);
         }
+        spriteBatch.DrawString(spriteFont, "" + turnState, new Vector2(70, 262), Color.Red, 0f, new Vector2(0, 0), new Vector2(3, 3), 0, 1f);
+    }
     }
 
     void DrawUI(SpriteBatch spriteBatch)
