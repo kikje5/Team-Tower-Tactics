@@ -341,9 +341,16 @@ public class GameState : GameObjectList
         }
         if (turnTimeElapsed.ElapsedMilliseconds >= 60000 && turnTimeElapsed.ElapsedMilliseconds <= 70000) //after 1 min for 10 seconds long
         {
-            //warn
-            spriteBatch.DrawString(spriteFont, "You have 1 minute", new Vector2(75, 50), Color.Red, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
-            spriteBatch.DrawString(spriteFont, "before your turn ends", new Vector2(50, 80), Color.Red, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
+            if (turnState == TurnStates.OpponentsTurn)
+            {
+                spriteBatch.DrawString(spriteFont, "Your opponent has 1 minute", new Vector2(50, 50), Color.Red, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
+                spriteBatch.DrawString(spriteFont, "before their turn ends", new Vector2(75, 80), Color.Red, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
+            }
+            else
+            {
+                spriteBatch.DrawString(spriteFont, "You have 1 minute", new Vector2(75, 50), Color.Red, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
+                spriteBatch.DrawString(spriteFont, "before your turn ends", new Vector2(50, 80), Color.Red, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
+            }
         }
     }
 
