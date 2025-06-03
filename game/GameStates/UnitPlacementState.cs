@@ -16,6 +16,7 @@ namespace Blok3Game.GameStates
 		// variabelen
 		private TeamColor _teamColor;
 		private GameBoard _gameBoard;
+		private BoardState _boardState;
 		private List<SpriteGameObject> _moveObjectsToPlace;
 		private SpriteGameObject _selectedObject;
 		private Button _continueButton;
@@ -24,12 +25,16 @@ namespace Blok3Game.GameStates
 		private SpriteGameObject _unitplacementTitle;
 		private Texture2D _tileOverlayTexture;
 		private Dictionary<Vector2Int, SpriteGameObject> _placedObjects = new Dictionary<Vector2Int, SpriteGameObject>();
+		private List<PlacedGamePieces> _placedGamePieces = new List<PlacedGamePieces>();
+		private bool _towerPlaced = false;
+		private Vector2Int _towerPosition;
 
-		public UnitPlacementState(GameBoard gameBoard, TeamColor teamColor, List<UnitType> selectedUnits) : base()
+		public UnitPlacementState(GameBoard gameBoard, TeamColor teamColor, List<UnitType> selectedUnits, BoardState boardState) : base()
 		{
 			// constructor
 			_gameBoard = gameBoard;
 			_teamColor = teamColor;
+			_boardState = boardState;
 			_moveObjectsToPlace = new List<SpriteGameObject>();
 
 			_selectedUnits = selectedUnits;
@@ -61,6 +66,7 @@ namespace Blok3Game.GameStates
 				Add(frame);
 
 				SpriteGameObject unitSprite = new SpriteGameObject(unit.Sprite);
+				unitSprite.SpriteName = unit.Sprite;
 				unitSprite.Scale = 1f;
 				unitSprite.Origin = new Vector2(unitSprite.Width / 2, unitSprite.Height / 2);
 				unitSprite.Position = new Vector2(startX, startY);
@@ -77,33 +83,77 @@ namespace Blok3Game.GameStates
 			Add(towerFrame);
 
 			SpriteGameObject towerSprite = new SpriteGameObject("Images/Towers/BlueTower");
+			towerSprite.SpriteName = "Images/Towers/BlueTower";
 			towerSprite.Position = new Vector2(startX, startY);
 			towerSprite.Origin = new Vector2(towerSprite.Width / 2, towerSprite.Height / 2);
 			towerSprite.Scale = 1f;
 			_moveObjectsToPlace.Add(towerSprite);
 			Add(towerSprite);
+
+			// PlaceTower(new Vector2Int(1, 0), TeamColor.Blue);   // Blauwe toren linksboven
+
+			// PlaceUnit(new Vector2Int(0, 0), _unitManager.Yeti, TeamColor.Red);
+			// PlaceUnit(new Vector2Int(1, 0), _unitManager.KnightGuy, TeamColor.Red);
+			// PlaceUnit(new Vector2Int(2, 0), _unitManager.Kamikaze, TeamColor.Red);
+		}
+
+		private void PlaceUnit(Vector2Int gridPosition, UnitType unitType, TeamColor team)
+		{
+			  Console.WriteLine($"Placing unit {unitType.Sprite} at {gridPosition} for team {team}");
+			_placedGamePieces.Add(new PlacedGamePieces
+			{
+				SpriteName = unitType.Sprite,
+				GridPosition = gridPosition,
+				IsTower = false,
+				UnitType = unitType,
+				Team = team
+			});
+		}
+
+		private void PlaceTower(Vector2Int towerPosition, TeamColor team)
+		{
+			string towerSprite;
+
+			if (team == TeamColor.Blue)
+			{
+				towerSprite = "Images/Towers/BlueTower";
+			}
+			else
+			{
+				towerSprite = "Images/Towers/RedTower";
+			}
+			_placedGamePieces.Add(new PlacedGamePieces
+			{
+				SpriteName = towerSprite,
+				GridPosition = towerPosition,
+				IsTower = true,
+				UnitType = null,
+				Team = team
+			});
+
+			_towerPlaced = true;
+			_towerPosition = towerPosition;
 		}
 
 		// check if all pieces(3 chosen Units + tower) are placed in placementState
 		public void CheckIfGoToNextState()
 		{
-			if (_moveObjectsToPlace.Count == 0 & _continueButton == null)
+			if (_moveObjectsToPlace.Count == 0 && _towerPlaced)
 			{
-				// add button to confirm if all units + towers are placed, when true, button pressed will start game.
-				// when go to next state, it needs to give the positions of the units + tower on the grid.
-				_continueButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 300, GameEnvironment.Screen.Y / 2), 1f, "MenuButton");
-				_continueButton.Text = "Continue";
-				_continueButton.Clicked += (sender) =>
+				if (_continueButton == null)
 				{
-
-					GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GAME_STATE);
-				};
-				// _continueButton.Disabled = true;
-				Add(_continueButton);
+					_continueButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 300, GameEnvironment.Screen.Y / 2), 1f, "MenuButton");
+					_continueButton.Text = "Continue";
+					_continueButton.Clicked += (sender) =>
+					{
+						var gameState = (GameState)GameEnvironment.GameStateManager.GetGameState(GameStateManager.GAME_STATE);
+						gameState.SetupGame(_placedGamePieces, _boardState);
+						GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GAME_STATE);
+					};
+					Add(_continueButton);
+				}
 			}
 		}
-		// TODO: zorg dat je kan zien welke gridvelden je kan gebruiken om een unit te plaatsen
-		// , dus je kan als je team blauw bent je stukken in rijen 0 en 1 plaatsen en als rood zijnde kan je je stukken in 6 en 7 plaatsen.
 
 		public bool CheckIfNotAtSameTile(Vector2Int gridPos)
 		{
@@ -131,7 +181,7 @@ namespace Blok3Game.GameStates
 		{
 			base.HandleInput(inputHelper);
 
-			// select unit + tower + see where you can place these on the gridboard?
+			// select unit or tower to see where you can place these on the gridboard?
 			if (inputHelper.MouseLeftButtonPressed)
 			{
 
@@ -165,24 +215,35 @@ namespace Blok3Game.GameStates
 
 					_selectedObject.Position = placePosition;
 					_placedObjects.Add(gridPos, _selectedObject);
+
+					if (_selectedObject.SpriteName != null && _selectedObject.SpriteName != "" && _selectedObject.SpriteName.Contains("Tower"))
+					{
+						PlaceTower(gridPos, _teamColor);
+					}
+					else
+					{
+						foreach (var unitType in _selectedUnits)
+						{
+							if (unitType.Sprite == _selectedObject.SpriteName)
+							{
+								PlaceUnit(gridPos, unitType, _teamColor);
+								break;
+							}
+						}
+					}
 					_moveObjectsToPlace.Remove(_selectedObject);
 					_selectedObject = null;
-
-					// check if not 2 pieces are on same tile.
+					// check if all pieces are placed + go to next state.
 					CheckIfGoToNextState();
-
 				}
 			}
 		}
-
 		public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)
 		{
 			_gameBoard.SetPosition(new Vector2Int(500, 75));
 			_gameBoard.Draw(gameTime, spriteBatch);
 
-
 			base.Draw(gameTime, spriteBatch);
-
 
 			if (_selectedObject != null)
 			{
@@ -195,13 +256,11 @@ namespace Blok3Game.GameStates
 							Vector2Int posInt = _gameBoard.GridPositionToScreenPosition(new Vector2Int(x, y));
 							Rectangle rect = new Rectangle(posInt.X, posInt.Y, _gameBoard.TileSize, _gameBoard.TileSize);
 
-
 							spriteBatch.Draw(_tileOverlayTexture, rect, Color.White * 1f);
-
 						}
-					}
 					}
 				}
 			}
 		}
 	}
+}

@@ -10,6 +10,7 @@ using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
 using System.Timers;
 using System.Diagnostics;
+using System.Linq;
 
 namespace Blok3Game.GameStates;
 
@@ -45,7 +46,7 @@ public class GameState : GameObjectList
     the Timer only lets us activate a function when it reaches 0, the Stopwatch lets us use an if statement to activate functions at seperate moments
     And we can use the timeElapsed as to show the remaining turnTime (timeLeft = maxTurnTime - turnTimeElapsed.ElapsedMilliseconds*/
     bool actionUsedThisTurn = false;
-    int currentUnitAmount = 2;
+    int currentUnitAmount = 6;
     Unit[] turnOrder = new Unit[2];
     Unit[] BeginningPlayerUnits = new Unit[1];
     Unit[] SecondPlayerUnits = new Unit[1];
@@ -67,6 +68,9 @@ public class GameState : GameObjectList
     private static readonly Texture2D SelectedUnitOverlay = GameEnvironment.AssetManager.GetSprite("Images/Tiles/TileOverlaySelectedUnit");
     private static readonly Texture2D AttackableTilesOverlay = GameEnvironment.AssetManager.GetSprite("Images/Tiles/TileOverlayAttack");
     private static readonly Texture2D MoveableTilesOverlay = GameEnvironment.AssetManager.GetSprite("Images/Tiles/TileOverlayMovement");
+
+    private List<PlacedGamePieces> _placedGamePieces;
+    private BoardState _boardState;
 
     public GameState() : base()
     {
@@ -118,12 +122,7 @@ public class GameState : GameObjectList
 
         _gameBoard = new GameBoard(startingBoardState);
 
-        allUnits[0] = myUnits[0];
-        //allUnits[1] = myUnits[1];
-        //allUnits[2] = myUnits[2];
-        allUnits[1] = opponentUnits[0];
-        //allUnits[4] = opponentUnits[1];
-        //allUnits[5] = opponentUnits[2];
+        // SetStartingBoard();
 
         Vector2Int ScreenMinusBoard = new Vector2Int(GameEnvironment.Screen) - _gameBoard.BoardSize * _gameBoard.TileSize;
         Vector2Int newBoardPosition = ScreenMinusBoard - new Vector2Int(ScreenMinusBoard.Y / 2, ScreenMinusBoard.Y / 4);
@@ -133,12 +132,83 @@ public class GameState : GameObjectList
 
         int unitArraySize = currentUnitAmount;
 
-        setSelectedUnit(currentTurnInCycle);
+        // setSelectedUnit(currentTurnInCycle);
 
         turnOrderBar = new TurnOrderBar(new Vector2(newBoardPosition.X, 8));
         Add(turnOrderBar);
 
         turnTimeElapsed.Start();
+    }
+
+    public void SetupGame(List<PlacedGamePieces> placedPieces, BoardState boardState)
+    {
+        _placedGamePieces = placedPieces;
+        _boardState = boardState;
+
+        List<Unit> beginningUnits = new List<Unit>();
+        List<Unit> secondUnits = new List<Unit>();
+        Tower beginningTower = null;
+        Tower secondTower = null;
+
+        foreach (var placedPiece in _placedGamePieces)
+        {
+            if (placedPiece.IsTower)
+            {
+                Tower tower = new Tower(placedPiece.GridPosition, 15, 0, placedPiece.SpriteName);
+                ColorAssignment(tower, placedPiece.Team);
+
+                if (placedPiece.Team == TeamColor.Blue)
+                    beginningTower = tower;
+                if (placedPiece.Team == TeamColor.Red)
+                    secondTower = tower;
+            }
+            else
+            {
+                Unit unit = new Unit(placedPiece.UnitType, placedPiece.GridPosition);
+                ColorAssignment(unit, placedPiece.Team);
+
+                if (placedPiece.Team == TeamColor.Blue)
+                    beginningUnits.Add(unit);
+                if (placedPiece.Team == TeamColor.Red)
+                    secondUnits.Add(unit);
+            }
+        }
+
+        BeginningPlayerUnits = beginningUnits.ToArray();
+        SecondPlayerUnits = secondUnits.ToArray();
+
+        if (allTowers == null || allTowers.Length != 2)
+        {
+            allTowers = new Tower[2];
+        }
+
+        allTowers[0] = beginningTower;
+        allTowers[1] = secondTower;
+
+        BoardState startingBoardState = new BoardState(BeginningPlayerUnits, SecondPlayerUnits, beginningTower, secondTower);
+        _gameBoard.SetStartingBoardState(startingBoardState);
+
+        List<Unit> turnList = new List<Unit>();
+
+        // Voeg units van beide spelers toe, als ze bestaan
+        foreach (var unit in BeginningPlayerUnits)
+        {
+            if (unit != null)
+                turnList.Add(unit);
+        }
+
+        foreach (var unit in SecondPlayerUnits)
+        {
+            if (unit != null)
+                turnList.Add(unit);
+        }
+        // change List to Array.
+        turnOrder = turnList.ToArray();
+
+        _newTurnOrder = true;
+
+        if (turnOrder.Length > 0)
+            setSelectedUnit(0);
     }
 
     //* Starting functions
@@ -163,30 +233,6 @@ public class GameState : GameObjectList
         setSelectedUnit(0);
     }
 
-    private void SetStartingBoard()
-    {
-        Tower beginningPlayerTower = new Tower(new Vector2Int(1, 1), 15, 0, "Images/Towers/BlueTower");
-        Tower secondPlayerTower = new Tower(new Vector2Int(6, 6), 15, 0, "Images/Towers/RedTower");
-
-        BeginningPlayerUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(4, 1)); //testing for knight guy :D
-        SecondPlayerUnits[0] = new Unit(unitManager.KnightGuy, new Vector2Int(5, 6));
-
-        turnOrder[0] = BeginningPlayerUnits[0];
-        turnOrder[1] = SecondPlayerUnits[0];
-
-        allTowers[0] = beginningPlayerTower;
-        allTowers[1] = secondPlayerTower;
-
-        ColorAssignment(BeginningPlayerUnits, TeamColor.Blue);
-        ColorAssignment(SecondPlayerUnits, TeamColor.Red);
-        ColorAssignment(beginningPlayerTower, TeamColor.Blue);
-        ColorAssignment(secondPlayerTower, TeamColor.Red);
-
-        BoardState startingBoardState = new BoardState(BeginningPlayerUnits, SecondPlayerUnits, beginningPlayerTower, secondPlayerTower);
-
-        _gameBoard.SetStartingBoardState(startingBoardState);
-    }
-
     //* IGameLoopObject functions
 
     public override void Update(GameTime gameTime)
@@ -201,10 +247,6 @@ public class GameState : GameObjectList
         if (turnTimeElapsed.ElapsedMilliseconds >= 12000) //12000 milliseconds = 2 minutes
         {
             EndTurn();
-            Unit[] allUnits = new Unit[2];
-            allUnits[0] = BeginningPlayerUnits[0];
-            allUnits[1] = SecondPlayerUnits[0];
-            CheckWinConditions(allUnits, allTowers[1], allTowers[0], allUnits[_selectedUnit].TeamColor);
         }
     }
 
@@ -233,7 +275,7 @@ public class GameState : GameObjectList
 
     public override void Reset()
     {
-        SetStartingBoard();
+        // SetStartingBoard();
     }
 
     //* Draw functions
@@ -394,13 +436,12 @@ public class GameState : GameObjectList
     private bool setSelectedUnit(int unitToSelect)
     {
         Console.WriteLine("trying to select unit: " + unitToSelect);
-        if (unitToSelect < 0 || unitToSelect > turnOrder.Length)
+        if (unitToSelect < 0 || unitToSelect >= turnOrder.Length)
         {
             return false;
         }
 
         _selectedUnit = unitToSelect;
-
         UpdateSelectedUnitRectangle();
 
         SetReachableTiles();
@@ -429,7 +470,6 @@ public class GameState : GameObjectList
             SelectedUnitOverlay.Width,
             SelectedUnitOverlay.Height);
     }
-
     private void SetReachableTiles()
     {
         Vector2Int[] reachableTiles = _gameBoard.GetReachableSquares(turnOrder[_selectedUnit].Position, turnOrder[_selectedUnit].UnitType.Movement);
@@ -464,13 +504,16 @@ public class GameState : GameObjectList
         _attackableTiles = attackableTiles.ToArray();
     }
 
-
     public void ColorAssignment(Unit[] targetUnitArray, TeamColor teamColor)
     {
-        for (var i = 0; i < 1; i++) //1 should be 3, but right now we are testing with 2 units on the board
+        for (var i = 0; i < targetUnitArray.Length; i++) //1 should be 3, but right now we are testing with 2 units on the board
         {
             targetUnitArray[i].TeamColor = teamColor;
         }
+    }
+    public void ColorAssignment(Unit targetUnit, TeamColor teamColor)
+    {
+        targetUnit.TeamColor = teamColor;
     }
 
     public void ColorAssignment(Tower targetTower, TeamColor teamColor)
@@ -519,14 +562,13 @@ public class GameState : GameObjectList
         moveUsedThisTurn = false;
         turnTimeElapsed.Restart();
 
-        Unit[] allUnits = new Unit[2];
-        allUnits[0] = BeginningPlayerUnits[0];
-        allUnits[1] = SecondPlayerUnits[0];
+        List<Unit> allUnitsList = new List<Unit>();
+        allUnitsList.AddRange(BeginningPlayerUnits);
+        allUnitsList.AddRange(SecondPlayerUnits);
+        Unit[] allUnits = allUnitsList.Where(u => u != null).ToArray();
         CheckWinConditions(allUnits, allTowers[1], allTowers[0], allUnits[_selectedUnit].TeamColor);
         NextTurn();
     }
-
-
     public void NextTurn()
     //If the currentTurnInCycle equals 6, it means all units(0 to 5) took their turn
     //This functions sets the currentTurnInCycle back to 0 when this happens to start a new cycle
@@ -598,6 +640,16 @@ public class GameState : GameObjectList
     }
     public bool CheckWinConditions(Unit[] allUnits, Tower opponentTower, Tower myTower, TeamColor playerTeam)
     {
+        if (opponentTower == null)
+        {
+            Console.WriteLine("CheckWinconditions: opponentTower is null!");
+            return false;
+        }
+        if (myTower == null)
+        {
+            Console.WriteLine("CheckWinconditions: opponentTower is null!");
+            return false;
+        }
 
         // Red losses.
         if (opponentTower.TowerCurrentHP <= 0)
