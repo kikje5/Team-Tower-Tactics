@@ -20,7 +20,8 @@ public class UnitType
     public UnitType
     (
     string name,
-    string sprite,
+    string blueSprite,
+    string redSprite,
     UnitCoreClass unitCoreClass,
     int damage,
     int health,
@@ -33,7 +34,7 @@ public class UnitType
     )
     {
         Name = name;
-        Sprite = sprite;
+        Sprite = blueSprite; //default
         UnitCoreClass = unitCoreClass;
         Damage = damage;
         MaxHealth = health;
