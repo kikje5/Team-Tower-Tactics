@@ -433,6 +433,8 @@ public class GameState : GameObjectList
         turnState = TurnStates.MyTurn;
         moveUsedThisTurn = true;
         UpdateSelectedUnitRectangle();
+        SetReachableTiles();
+        SetAttackableTiles();
     }
 
     //* Attack functions
