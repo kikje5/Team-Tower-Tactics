@@ -69,6 +69,7 @@ public class GameState : GameObjectList
     private static readonly Texture2D AttackableTilesOverlay = GameEnvironment.AssetManager.GetSprite("Images/Tiles/TileOverlayAttack");
     private static readonly Texture2D MoveableTilesOverlay = GameEnvironment.AssetManager.GetSprite("Images/Tiles/TileOverlayMovement");
     public UnitInfoBox InfoBox;
+    SpriteFont spriteFont = GameEnvironment.AssetManager.Content.Load<SpriteFont>("Fonts/SpriteFont");
     public GameState() : base()
     {
         SocketClient.Instance.SubscribeToDataPacket<MovementData>(HandleMovementData);
@@ -288,9 +289,13 @@ public class GameState : GameObjectList
         }
         base.Update(gameTime);
         if (turnTimeElapsed.ElapsedMilliseconds >= 120000) //120000 milliseconds = 2 minutes
-        {
-            EndTurn();
-        }
+            {
+                EndTurn();
+                Unit[] allUnits = new Unit[2];
+                allUnits[0] = BeginningPlayerUnits[0];
+                allUnits[1] = SecondPlayerUnits[0];
+                CheckWinConditions(allUnits, allTowers[1], allTowers[0], allUnits[_selectedUnit].TeamColor);
+            }
 
         //SetCurrentUnitStatsBox();
     }
@@ -333,6 +338,12 @@ public class GameState : GameObjectList
         if (InfoBox != null && (turnState == TurnStates.OpponentsTurn || turnState == TurnStates.MyTurn))
         {
             InfoBox.Draw(gameTime, spriteBatch);
+        }
+        if (turnTimeElapsed.ElapsedMilliseconds >= 60000 && turnTimeElapsed.ElapsedMilliseconds <= 70000) //after 1 min for 10 seconds long
+        {
+            //warn
+            spriteBatch.DrawString(spriteFont, "You have 1 minute", new Vector2(75, 50), Color.Red, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
+            spriteBatch.DrawString(spriteFont, "before your turn ends", new Vector2(50, 80), Color.Red, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
         }
     }
 
