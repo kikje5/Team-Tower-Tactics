@@ -70,6 +70,7 @@ public class GameState : GameObjectList
     private static readonly Texture2D AttackableTilesOverlay = GameEnvironment.AssetManager.GetSprite("Images/Tiles/TileOverlayAttack");
     private static readonly Texture2D MoveableTilesOverlay = GameEnvironment.AssetManager.GetSprite("Images/Tiles/TileOverlayMovement");
     public UnitInfoBox InfoBox;
+    SpriteFont spriteFont = GameEnvironment.AssetManager.Content.Load<SpriteFont>("Fonts/SpriteFont");
     public GameState() : base()
     {
         SocketClient.Instance.SubscribeToDataPacket<MovementData>(HandleMovementData);
@@ -240,6 +241,28 @@ public class GameState : GameObjectList
         if (InfoBox != null && (turnState == TurnStates.OpponentsTurn || turnState == TurnStates.MyTurn))
         {
             InfoBox.Draw(gameTime, spriteBatch);
+        }
+
+        //Half of turn time has passed warning
+        if (turnTimeElapsed.ElapsedMilliseconds >= 60000 && turnTimeElapsed.ElapsedMilliseconds <= 70000) //after 1 min for 10 seconds long
+        {
+            if (turnState == TurnStates.OpponentsTurn)
+            {
+                spriteBatch.DrawString(spriteFont, "Your opponent has 1 minute", new Vector2(50, 50), Color.Red, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
+                spriteBatch.DrawString(spriteFont, "before their turn ends", new Vector2(75, 80), Color.Red, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
+            }
+            else
+            {
+                spriteBatch.DrawString(spriteFont, "You have 1 minute", new Vector2(75, 50), Color.Red, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
+                spriteBatch.DrawString(spriteFont, "before your turn ends", new Vector2(50, 80), Color.Red, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
+            }
+
+        //10 seconds of turn time left countdown
+        }
+        if (turnTimeElapsed.ElapsedMilliseconds >= 109000) //is 11 seconds left but shows 10 sec left (starting at 10 seconds left would start the counter at 9)
+        {
+            string text = "" + TurnEndCountDownLast10Seconds(turnTimeElapsed.ElapsedMilliseconds, 120000);
+            spriteBatch.DrawString(spriteFont, text, new Vector2(70, 262), Color.Red, 0f, new Vector2(0, 0), new Vector2(3, 3), 0, 1f);
         }
     }
 
@@ -707,5 +730,10 @@ public class GameState : GameObjectList
             }
         }
         InfoBox = null;
+    }
+
+    private int TurnEndCountDownLast10Seconds(long seconds, long maxTime)
+    {
+        return (int)((maxTime - seconds) / 1000);
     }
 }
