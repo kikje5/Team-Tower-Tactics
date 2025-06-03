@@ -194,13 +194,13 @@ public class GameState : GameObjectList
         }
         base.Update(gameTime);
         if (turnTimeElapsed.ElapsedMilliseconds >= 120000) //120000 milliseconds = 2 minutes
-            {
-                EndTurn();
-                Unit[] allUnits = new Unit[2];
-                allUnits[0] = BeginningPlayerUnits[0];
-                allUnits[1] = SecondPlayerUnits[0];
-                CheckWinConditions(allUnits, allTowers[1], allTowers[0], allUnits[_selectedUnit].TeamColor);
-            }
+        {
+            EndTurn();
+            Unit[] allUnits = new Unit[2];
+            allUnits[0] = BeginningPlayerUnits[0];
+            allUnits[1] = SecondPlayerUnits[0];
+            CheckWinConditions(allUnits, allTowers[1], allTowers[0], allUnits[_selectedUnit].TeamColor);
+        }
 
         //SetCurrentUnitStatsBox();
     }
@@ -254,6 +254,12 @@ public class GameState : GameObjectList
                 spriteBatch.DrawString(spriteFont, "You have 1 minute", new Vector2(75, 50), Color.Red, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
                 spriteBatch.DrawString(spriteFont, "before your turn ends", new Vector2(50, 80), Color.Red, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
             }
+        }
+        if (turnTimeElapsed.ElapsedMilliseconds >= 109000) //is 11 seconds left but shows 10 sec left (starting at 10 seconds left would start the counter at 9)
+        {
+            //
+            string text = "" + TurnEndCountDownLast10Seconds(turnTimeElapsed.ElapsedMilliseconds, 120000);
+            spriteBatch.DrawString(spriteFont, text, new Vector2(50, 80), Color.Red, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
         }
     }
 
@@ -721,5 +727,10 @@ public class GameState : GameObjectList
             }
         }
         InfoBox = null;
+    }
+
+    private int TurnEndCountDownLast10Seconds(long seconds, long maxTime)
+    {
+        return (int)((maxTime - seconds) / 1000);
     }
 }
