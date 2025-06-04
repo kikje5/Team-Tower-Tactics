@@ -150,7 +150,7 @@ public class GameState : GameObjectList
         turnOrderBar = new TurnOrderBar(new Vector2(newBoardPosition.X, 8));
         Add(turnOrderBar);
 
-        turnTimeElapsed.Start();
+        turnTimeElapsed.Stop();
 
         _transparentSquare = new Rectangle(0, 0, 1000, 1000);
         _transparentSquareColor = new Color(0, 0, 0, 0.5f);
@@ -280,6 +280,7 @@ public class GameState : GameObjectList
         SortTurnOrder(turnOrder);
         _newTurnOrder = true;
         setSelectedUnit(0);
+        turnTimeElapsed.Start();
     }
 
     // In case we still need this or use this for testing.
