@@ -29,6 +29,7 @@ namespace Blok3Game.GameStates
 
 
 		private SpriteGameObject _selectionTitle;
+		private SpriteGameObject _selectionBackground;
 		private bool _kamikazeSelected = false;
 		private bool _bansheeSelected = false;
 		private bool _knightSelected = false;
@@ -65,6 +66,10 @@ namespace Blok3Game.GameStates
 			_selectionTitle.Position = new Vector2(GameEnvironment.Screen.X / 4, 17);
 			Add(_selectionTitle);
 
+			_selectionBackground = new SpriteGameObject("Images/UI/Selection_Background", 0, "UnitSelectionBackground");
+			_selectionBackground.Scale = 1f;
+			Add(_selectionBackground);
+
 			// team frames
 			for (int i = 0; i < 3; i++)
 			{
@@ -87,7 +92,13 @@ namespace Blok3Game.GameStates
 			_knightFrame.Scale = 2f;
 			_knightInfo = new TextGameObject("Fonts/SpriteFont", 1, "text");
 			_knightInfo.Position = new Vector2(GameEnvironment.Screen.X / 9 * 1, 400);
-			UnitTextInfo(knightGuy, _knightInfo);
+			_knightInfo.Text = "Knight"+ "\n" +
+						"Damage: " + knightGuy.Damage + "\n" +
+						"Health: " + knightGuy.MaxHealth + "\n" +
+						"Initiative: " + knightGuy.Initiative + "\n" +
+						"Movement: " + knightGuy.Movement + "\n" +
+						"Attack Range: " + knightGuy.AttackRange;
+			Add(_knightInfo);
 
 
 			UnitType Yeti = _unitManager.Yeti;
@@ -138,7 +149,7 @@ namespace Blok3Game.GameStates
 
 
 			// defence units
-			Button KnightButton = new Button(new Vector2(GameEnvironment.Screen.X / 9 * 1,_framePositionY), 1f, "UnitButtons/Knight_Button@1x4");
+			Button KnightButton = new Button(new Vector2(GameEnvironment.Screen.X / 9 * 1, _framePositionY), 1f, "UnitButtons/Knight_Button@1x4");
 			KnightButton.Text = " ";
 			KnightButton.Clicked += (sender) =>
 			{
@@ -172,7 +183,7 @@ namespace Blok3Game.GameStates
 			};
 
 			// attack units
-			Button KamikazeButton = new Button(new Vector2(GameEnvironment.Screen.X / 9 * 5,_framePositionY), 1f, "UnitButtons/Kamikaze_Button@1x4");
+			Button KamikazeButton = new Button(new Vector2(GameEnvironment.Screen.X / 9 * 5, _framePositionY), 1f, "UnitButtons/Kamikaze_Button@1x4");
 			KamikazeButton.Text = " ";
 			KamikazeButton.Clicked += (sender) =>
 			{
@@ -189,7 +200,7 @@ namespace Blok3Game.GameStates
 				}
 			};
 
-			Button BansheeButton = new Button(new Vector2(GameEnvironment.Screen.X / 9 * 6,_framePositionY), 1f, "UnitButtons/Banshee_Button@1x4");
+			Button BansheeButton = new Button(new Vector2(GameEnvironment.Screen.X / 9 * 6, _framePositionY), 1f, "UnitButtons/Banshee_Button@1x4");
 			BansheeButton.Text = " ";
 			BansheeButton.Clicked += (sender) =>
 			{
@@ -207,7 +218,7 @@ namespace Blok3Game.GameStates
 			};
 
 			// suport units
-			Button WizardButton = new Button(new Vector2(GameEnvironment.Screen.X / 9 * 8,_framePositionY), 1f, "UnitButtons/Wizard_Button@1x4");
+			Button WizardButton = new Button(new Vector2(GameEnvironment.Screen.X / 9 * 8, _framePositionY), 1f, "UnitButtons/Wizard_Button@1x4");
 			WizardButton.Text = " ";
 			WizardButton.Clicked += (sender) =>
 			{
@@ -244,7 +255,7 @@ namespace Blok3Game.GameStates
 			// locaal switch but keeping the data packet for future use
 		}
 
-		private void UnitTextInfo(UnitType unit, TextGameObject text)
+		public virtual void UnitTextInfo(UnitType unit, TextGameObject text)
 		{
 			text.Text = unit.Name + "\n" +
 						"Damage: " + unit.Damage + "\n" +
@@ -252,7 +263,7 @@ namespace Blok3Game.GameStates
 						"Initiative: " + unit.Initiative + "\n" +
 						"Movement: " + unit.Movement + "\n" +
 						"Attack Range: " + unit.AttackRange;
-						Add(text);
+			Add(text);
 		}
 
 		private void selectUnit(UnitType unit, SpriteGameObject unitFrame)
