@@ -6,6 +6,6 @@ public class TowerPlacementPakket : DataPacket
 
     public TowerPlacementPakket()
     {
-        EventName = "towerIsPlaced";
+        EventName = "TowerIsPlaced";
     }
 }
