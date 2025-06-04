@@ -47,12 +47,17 @@ public class Unit : SpriteGameObject
         {
             _teamColor = value;
             DeadSprite = GraveStoneTextureGenerator.GenerateGraveStoneTexture(AliveSprite.Sprite, _teamColor == TeamColor.Blue ? Color.Blue : Color.Red);
+            AliveSprite = SetSpriteColor(_teamColor);
+            if (IsAlive) //Incase a unit's team is set while it is dead to prevent the wrong dead/alive sprite from being applied
+            {
+                sprite = AliveSprite; //Refreshes current sprite after team color is assigned (only if the unit is alive)
+            }
         }
     }
     public SpriteSheet AliveSprite;
     public Texture2D DeadSprite;
     //TODO: add array status effects
-    public Unit(UnitType unitType, Vector2Int position) : base(unitType.Sprite, 0, "", 0, false)
+    public Unit(UnitType unitType, Vector2Int position) : base(unitType.BlueSprite, 0, "", 0, false) //blue is default
     {
         UnitType = unitType;
         CurrentHealth = unitType.MaxHealth;
@@ -153,5 +158,17 @@ public class Unit : SpriteGameObject
     public void SpriteChanger(Texture2D newSprite)
     {
         sprite = new SpriteSheet(newSprite);
+    }
+
+    private SpriteSheet SetSpriteColor(TeamColor _teamColor)
+    {
+        if (_teamColor == TeamColor.Blue)
+        {
+            return new SpriteSheet(UnitType.BlueSprite);
+        }
+        else
+        {
+            return new SpriteSheet(UnitType.RedSprite);
+        }
     }
 }
