@@ -52,13 +52,6 @@
 /processorParam:TextureFormat=Compressed
 /build:Fonts/SpriteFont@20px.spritefont
 
-#begin Fonts/SpriteFont@2px.spritefont
-/importer:FontDescriptionImporter
-/processor:FontDescriptionProcessor
-/processorParam:PremultiplyAlpha=True
-/processorParam:TextureFormat=Compressed
-/build:Fonts/SpriteFont@2px.spritefont
-
 #begin Images/Tiles/DarkGrayTile.png
 /importer:TextureImporter
 /processor:TextureProcessor
