@@ -1,0 +1,12 @@
+using System.Collections.Generic;
+using Blok3Game.Engine.JSON;
+
+public class UnitPlacementPakket : DataPacket
+{
+    public List<PlacedGamePieces> Units { get; set; }
+
+    public UnitPlacementPakket()
+    {
+        EventName = "UnitIsPlaced";
+    }
+}
