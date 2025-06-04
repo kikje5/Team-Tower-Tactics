@@ -59,10 +59,17 @@ public class GameState : GameObjectList
     Button MoveButton;
     Button AttackButton;
     Button EndTurnButton;
+    private Rectangle _transparentSquare;
+    private Color _transparentSquareColor;
+    private Texture2D _textureTransparentSquare;
+    SpriteFont spriteFont = GameEnvironment.AssetManager.Content.Load<SpriteFont>("Fonts/SpriteFont");
+    private TextGameObject _noValidMoveTargetText;
+    private TextGameObject _noValidAttackTargetText;
+    private bool _noValidMoveTarget = false;
 
     TurnOrderBar turnOrderBar;
     private bool _newTurnOrder = false;
-
+    private bool _noValidAttackTarget = false;
     Rectangle[] _moveableTiles;
     Rectangle[] _attackableTiles;
 
@@ -134,6 +141,22 @@ public class GameState : GameObjectList
         Add(turnOrderBar);
 
         turnTimeElapsed.Start();
+
+        _transparentSquare = new Rectangle(0, 0, 1000, 1000);
+        _transparentSquareColor = new Color(0, 0, 0, 0.5f);
+        _textureTransparentSquare = new Texture2D(GameEnvironment.instance.GraphicsDevice, 1, 1);
+        _textureTransparentSquare.SetData(new[] { _transparentSquareColor });
+
+        _noValidMoveTargetText = new TextGameObject("Fonts/SpriteFont", 1, "usernameLabel"); //placeHolder
+        _noValidMoveTargetText.Position = new Vector2(GameEnvironment.Screen.X / 2, GameEnvironment.Screen.Y / 2);
+        _noValidMoveTargetText.Color = Color.White;
+        _noValidMoveTargetText.Text = "You can not move anywhere";
+
+        _noValidAttackTargetText = new TextGameObject("Fonts/SpriteFont", 1, "usernameLabel"); //placeHolder
+        _noValidAttackTargetText.Position = new Vector2(GameEnvironment.Screen.X / 2, GameEnvironment.Screen.Y / 2);
+        _noValidAttackTargetText.Color = Color.White;
+        _noValidAttackTargetText.Text = "You can not attack anything";
+
     }
 
     //* Starting functions
@@ -243,6 +266,19 @@ public class GameState : GameObjectList
             InfoBox.Draw(gameTime, spriteBatch);
         }
 
+        if (turnState == TurnStates.UnitAttacking && _noValidAttackTarget)
+        {
+            spriteBatch.Draw(_textureTransparentSquare, _transparentSquare, _transparentSquareColor);
+            // _noValidAttackTargetText.Draw(gameTime, spriteBatch);
+            spriteBatch.DrawString(spriteFont, "You can not attack anything", new Vector2(GameEnvironment.Screen.X / 2 - 100, GameEnvironment.Screen.Y / 2), Color.White, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
+        }
+
+        if (turnState == TurnStates.UnitMoving && _noValidMoveTarget)
+        {
+            spriteBatch.Draw(_textureTransparentSquare, _transparentSquare, _transparentSquareColor);
+            //_noValidMoveTargetText.Draw(gameTime, spriteBatch);
+            spriteBatch.DrawString(spriteFont, "You can not move anywhere", new Vector2(GameEnvironment.Screen.X / 2 - 100, GameEnvironment.Screen.Y / 2), Color.White, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
+        }
         //Half of turn time has passed warning
         if (turnTimeElapsed.ElapsedMilliseconds >= 60000 && turnTimeElapsed.ElapsedMilliseconds <= 70000) //after 1 min for 10 seconds long
         {
@@ -263,6 +299,7 @@ public class GameState : GameObjectList
         {
             string text = "" + TurnEndCountDownLast10Seconds(turnTimeElapsed.ElapsedMilliseconds, 120000);
             spriteBatch.DrawString(spriteFont, text, new Vector2(70, 262), Color.Red, 0f, new Vector2(0, 0), new Vector2(3, 3), 0, 1f);
+
         }
     }
 
@@ -483,6 +520,15 @@ public class GameState : GameObjectList
             moveableTiles.Add(tileRectangle);
         }
         _moveableTiles = moveableTiles.ToArray();
+
+        if (_moveableTiles.Length == 0) //No tiles that can be moved to
+        {
+            _noValidMoveTarget = true;
+        }
+        else
+        {
+            _noValidMoveTarget = false;
+        }
     }
 
     private void SetAttackableTiles()
@@ -504,6 +550,15 @@ public class GameState : GameObjectList
             attackableTiles.Add(tileRectangle);
         }
         _attackableTiles = attackableTiles.ToArray();
+
+        if (_attackableTiles.Length == 0) //No tiles that can be attacked
+        {
+            _noValidAttackTarget = true;
+        }
+        else
+        {
+            _noValidAttackTarget = false;
+        }
     }
 
 
