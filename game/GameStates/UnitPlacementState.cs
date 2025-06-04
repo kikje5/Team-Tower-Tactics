@@ -86,8 +86,17 @@ namespace Blok3Game.GameStates
 			towerFrame.Scale = 0.7f;
 			Add(towerFrame);
 
-			SpriteGameObject towerSprite = new SpriteGameObject("Images/Towers/BlueTower");
-			towerSprite.SpriteName = "Images/Towers/BlueTower";
+			var towerSpriteString = "";
+			if (_teamColor == TeamColor.Red)
+			{
+				towerSpriteString = "Images/Towers/RedTower";
+			}
+			else
+			{
+				towerSpriteString = "Images/Towers/BlueTower";
+			}
+			SpriteGameObject towerSprite = new SpriteGameObject(towerSpriteString);
+			towerSprite.SpriteName = towerSpriteString;
 			towerSprite.Position = new Vector2(startX, startY);
 			towerSprite.Origin = new Vector2(towerSprite.Width / 2, towerSprite.Height / 2);
 			towerSprite.Scale = 1f;
