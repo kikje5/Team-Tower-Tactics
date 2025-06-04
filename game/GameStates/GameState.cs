@@ -147,6 +147,7 @@ public class GameState : GameObjectList
 
         List<Unit> beginningUnits = new List<Unit>();
         List<Unit> secondUnits = new List<Unit>();
+
         Tower beginningTower = null;
         Tower secondTower = null;
 
@@ -158,9 +159,14 @@ public class GameState : GameObjectList
                 ColorAssignment(tower, placedPiece.Team);
 
                 if (placedPiece.Team == TeamColor.Blue)
+                {
                     beginningTower = tower;
-                if (placedPiece.Team == TeamColor.Red)
+                }
+
+                else if (placedPiece.Team == TeamColor.Red)
+                {
                     secondTower = tower;
+                }
             }
             else
             {
@@ -168,9 +174,13 @@ public class GameState : GameObjectList
                 ColorAssignment(unit, placedPiece.Team);
 
                 if (placedPiece.Team == TeamColor.Blue)
+                {
                     beginningUnits.Add(unit);
-                if (placedPiece.Team == TeamColor.Red)
+                }
+                else if (placedPiece.Team == TeamColor.Red)
+                {
                     secondUnits.Add(unit);
+                }
             }
         }
 
@@ -190,25 +200,35 @@ public class GameState : GameObjectList
 
         List<Unit> turnList = new List<Unit>();
 
-        // Voeg units van beide spelers toe, als ze bestaan
+        // Add units of both players.
         foreach (var unit in BeginningPlayerUnits)
         {
             if (unit != null)
+            {
                 turnList.Add(unit);
+            }
         }
 
         foreach (var unit in SecondPlayerUnits)
         {
             if (unit != null)
+            {
                 turnList.Add(unit);
+            }
         }
-        // change List to Array.
-        turnOrder = turnList.ToArray();
+
+        turnOrder = new Unit[turnList.Count];
+        for (int i = 0; i < turnList.Count; i++)
+        {
+            turnOrder[i] = turnList[i];
+        }
 
         _newTurnOrder = true;
 
         if (turnOrder.Length > 0)
+        {
             setSelectedUnit(0);
+        }
     }
 
     //* Starting functions

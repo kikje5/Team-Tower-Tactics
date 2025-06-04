@@ -8,6 +8,8 @@ using Microsoft.Xna.Framework.Graphics;
 using Blok3Game.Engine.Helpers;
 using Microsoft.Xna.Framework;
 using Blok3Game.Engine.UI;
+using Blok3Game.Engine.SocketIOClient;
+using Blok3Game.Engine.JSON;
 
 namespace Blok3Game.GameStates
 {
@@ -28,6 +30,7 @@ namespace Blok3Game.GameStates
 		private List<PlacedGamePieces> _placedGamePieces = new List<PlacedGamePieces>();
 		private bool _towerPlaced = false;
 		private Vector2Int _towerPosition;
+		private bool _isBeginningPlayer;
 
 		public UnitPlacementState(GameBoard gameBoard, TeamColor teamColor, List<UnitType> selectedUnits, BoardState boardState) : base()
 		{
@@ -35,6 +38,7 @@ namespace Blok3Game.GameStates
 			_gameBoard = gameBoard;
 			_teamColor = teamColor;
 			_boardState = boardState;
+
 			_moveObjectsToPlace = new List<SpriteGameObject>();
 
 			_selectedUnits = selectedUnits;
@@ -146,6 +150,31 @@ namespace Blok3Game.GameStates
 					_continueButton.Text = "Continue";
 					_continueButton.Clicked += (sender) =>
 					{
+
+						var tower = _placedGamePieces.Find(piece => piece.IsTower);
+
+						SocketClient.Instance.SendDataPacket(new TowerPlacementPakket()
+						{
+
+							GameData = new GameData()
+							{
+								RoomId = SocketClient.Instance.RoomId,
+								IsBeginningPlayer = _isBeginningPlayer
+							},
+							Tower = tower
+						});
+						var units = _placedGamePieces.FindAll(peice => !peice.IsTower);
+
+						SocketClient.Instance.SendDataPacket(new UnitPlacementPakket()
+						{
+							GameData = new GameData()
+							{
+								RoomId = SocketClient.Instance.RoomId,
+								IsBeginningPlayer = _isBeginningPlayer
+							},
+							Units = units
+						});
+
 						var gameState = (GameState)GameEnvironment.GameStateManager.GetGameState(GameStateManager.GAME_STATE);
 						gameState.SetupGame(_placedGamePieces, _boardState);
 						GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GAME_STATE);
