@@ -257,7 +257,7 @@ public class GameState : GameObjectList
                 spriteBatch.DrawString(spriteFont, "before your turn ends", new Vector2(50, 80), Color.Red, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
             }
 
-        //10 seconds of turn time left countdown
+            //10 seconds of turn time left countdown
         }
         if (turnTimeElapsed.ElapsedMilliseconds >= 109000) //is 11 seconds left but shows 10 sec left (starting at 10 seconds left would start the counter at 9)
         {
@@ -299,7 +299,7 @@ public class GameState : GameObjectList
     {
         for (var i = 0; i < currentUnitAmount; i++)
         {
-            if (turnOrder[i].IsAlive && turnOrder[i].Position.Equals(mouseGridPos))
+            if (turnOrder[i].Position.Equals(mouseGridPos))
             {
                 turnState = TurnStates.MyTurn;
                 return false;
@@ -308,32 +308,38 @@ public class GameState : GameObjectList
 
         for (var i = 0; i < 2; i++)
         {
-            if (allTowers[i].IsAlive && allTowers[i].Position.Equals(mouseGridPos))
+            if (allTowers[i].Position.Equals(mouseGridPos))
             {
                 turnState = TurnStates.MyTurn;
                 return false;
             }
         }
-        //TODO: Add an if statement to check CheckIfMovementTargetIsValid (to see if the target space is in movement reach)
-        SocketClient.Instance.SendDataPacket(new MovementData()
+
+        if (turnOrder[_selectedUnit].CheckIfMovementTargetIsValid(mouseGridPos))
         {
-            GameData = new GameData()
+            SocketClient.Instance.SendDataPacket(new MovementData()
             {
-                RoomId = SocketClient.Instance.RoomId,
-                IsBeginningPlayer = _isBeginningPlayer
-            },
-            UnitId = _selectedUnit,
-            X = mouseGridPos.X,
-            Y = mouseGridPos.Y
-        });
-        return true;
+                GameData = new GameData()
+                {
+                    RoomId = SocketClient.Instance.RoomId,
+                    IsBeginningPlayer = _isBeginningPlayer
+                },
+                UnitId = _selectedUnit,
+                X = mouseGridPos.X,
+                Y = mouseGridPos.Y
+            });
+            turnState = TurnStates.MyTurn;
+            return true;
+        }
+        turnState = TurnStates.MyTurn;
+        return false;
     }
 
     private void HandleMovementData(MovementData movementData)
     {
         Vector2Int newPosition = new Vector2Int(movementData.X, movementData.Y);
         turnOrder[movementData.UnitId].Move(newPosition);
-        turnState = TurnStates.MyTurn;
+        //turnState = TurnStates.MyTurn;
         moveUsedThisTurn = true;
         UpdateSelectedUnitRectangle();
         SetReachableTiles();
@@ -371,6 +377,7 @@ public class GameState : GameObjectList
                     });
 
                     Console.Write("Enemy hit");
+                    turnState = TurnStates.MyTurn;
                     return true;
                 }
             }
@@ -400,6 +407,7 @@ public class GameState : GameObjectList
                     });
 
                     Console.Write("Tower hit" + allTowers[i].TowerCurrentHP);
+                    turnState = TurnStates.MyTurn;
                     return true;
                 }
             }
@@ -411,7 +419,7 @@ public class GameState : GameObjectList
 
     public void EndAttackAction()
     {
-        turnState = TurnStates.MyTurn;
+        //turnState = TurnStates.MyTurn;
         actionUsedThisTurn = true;
     }
 
