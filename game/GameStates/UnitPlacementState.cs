@@ -69,8 +69,8 @@ namespace Blok3Game.GameStates
 				frame.Scale = 0.7f;
 				Add(frame);
 
-				SpriteGameObject unitSprite = new SpriteGameObject(unit.Sprite);
-				unitSprite.SpriteName = unit.Sprite;
+				SpriteGameObject unitSprite = new SpriteGameObject(unit.BlueSprite);
+				unitSprite.SpriteName = unit.BlueSprite;
 				unitSprite.Scale = 1f;
 				unitSprite.Origin = new Vector2(unitSprite.Width / 2, unitSprite.Height / 2);
 				unitSprite.Position = new Vector2(startX, startY);
@@ -106,7 +106,7 @@ namespace Blok3Game.GameStates
 
 			_placedGamePieces.Add(new PlacedGamePieces
 			{
-				SpriteName = unitType.Sprite,
+				SpriteName = GetColorSprite(team, unitType),
 				GridPosition = gridPosition,
 				IsTower = false,
 				UnitType = unitType,
@@ -253,7 +253,7 @@ namespace Blok3Game.GameStates
 					{
 						foreach (var unitType in _selectedUnits)
 						{
-							if (unitType.Sprite == _selectedObject.SpriteName)
+							if (unitType.BlueSprite == _selectedObject.SpriteName)
 							{
 								PlaceUnit(gridPos, unitType, _teamColor);
 								break;
@@ -290,6 +290,15 @@ namespace Blok3Game.GameStates
 					}
 				}
 			}
+		}
+
+		private string GetColorSprite(TeamColor team, UnitType unitType)
+		{
+			if (team == TeamColor.Red)
+			{
+				return unitType.RedSprite;
+			}
+			return unitType.BlueSprite;
 		}
 	}
 }
