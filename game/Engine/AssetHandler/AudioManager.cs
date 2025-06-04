@@ -23,11 +23,11 @@ namespace Blok3Game.Engine.AssetHandler
 
         public float MusicVolume
         {
-            get => GlobalSettingsManager.Settings.MusicVolume * 0.01f * GlobalSettingsManager.Settings.MasterVolume * 0.01f;
+            get => GlobalSettingsManager.Settings.MusicVolume * 0.01f * GlobalSettingsManager.MasterVolume * 0.01f;
         }
         public float EffectVolume
         {
-            get => GlobalSettingsManager.Settings.SfxVolume * 0.01f * GlobalSettingsManager.Settings.MasterVolume * 0.01f;
+            get => GlobalSettingsManager.Settings.SfxVolume * 0.01f * GlobalSettingsManager.MasterVolume * 0.01f;
         }
 
         /// <summary>

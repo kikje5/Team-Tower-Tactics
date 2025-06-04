@@ -13,6 +13,8 @@ using Blok3Game.Engine.SocketIOClient;
 using System.Timers;
 using System.Diagnostics;
 using System.Linq;
+using Microsoft.Xna.Framework.Input;
+
 
 namespace Blok3Game.GameStates;
 
@@ -60,10 +62,17 @@ public class GameState : GameObjectList
     Button MoveButton;
     Button AttackButton;
     Button EndTurnButton;
+    private Rectangle _transparentSquare;
+    private Color _transparentSquareColor;
+    private Texture2D _textureTransparentSquare;
+    SpriteFont spriteFont = GameEnvironment.AssetManager.Content.Load<SpriteFont>("Fonts/SpriteFont");
+    private TextGameObject _noValidMoveTargetText;
+    private TextGameObject _noValidAttackTargetText;
+    private bool _noValidMoveTarget = false;
 
     TurnOrderBar turnOrderBar;
     private bool _newTurnOrder = false;
-
+    private bool _noValidAttackTarget = false;
     Rectangle[] _moveableTiles;
     Rectangle[] _attackableTiles;
 
@@ -71,8 +80,13 @@ public class GameState : GameObjectList
     private static readonly Texture2D AttackableTilesOverlay = GameEnvironment.AssetManager.GetSprite("Images/Tiles/TileOverlayAttack");
     private static readonly Texture2D MoveableTilesOverlay = GameEnvironment.AssetManager.GetSprite("Images/Tiles/TileOverlayMovement");
 
+
     private List<PlacedGamePieces> _placedGamePieces;
     private BoardState _boardState;
+
+
+    public UnitInfoBox InfoBox;
+    //SpriteFont spriteFont = GameEnvironment.AssetManager.Content.Load<SpriteFont>("Fonts/SpriteFont");
 
     public GameState() : base()
     {
@@ -137,6 +151,22 @@ public class GameState : GameObjectList
         Add(turnOrderBar);
 
         turnTimeElapsed.Start();
+
+        _transparentSquare = new Rectangle(0, 0, 1000, 1000);
+        _transparentSquareColor = new Color(0, 0, 0, 0.5f);
+        _textureTransparentSquare = new Texture2D(GameEnvironment.instance.GraphicsDevice, 1, 1);
+        _textureTransparentSquare.SetData(new[] { _transparentSquareColor });
+
+        _noValidMoveTargetText = new TextGameObject("Fonts/SpriteFont", 1, "usernameLabel"); //placeHolder
+        _noValidMoveTargetText.Position = new Vector2(GameEnvironment.Screen.X / 2, GameEnvironment.Screen.Y / 2);
+        _noValidMoveTargetText.Color = Color.White;
+        _noValidMoveTargetText.Text = "You can not move anywhere";
+
+        _noValidAttackTargetText = new TextGameObject("Fonts/SpriteFont", 1, "usernameLabel"); //placeHolder
+        _noValidAttackTargetText.Position = new Vector2(GameEnvironment.Screen.X / 2, GameEnvironment.Screen.Y / 2);
+        _noValidAttackTargetText.Color = Color.White;
+        _noValidAttackTargetText.Text = "You can not attack anything";
+
     }
 
     public void SetupGame(List<PlacedGamePieces> placedPieces, BoardState boardState)
@@ -289,10 +319,12 @@ public class GameState : GameObjectList
             _newTurnOrder = false;
         }
         base.Update(gameTime);
-        if (turnTimeElapsed.ElapsedMilliseconds >= 12000) //12000 milliseconds = 2 minutes
+        if (turnTimeElapsed.ElapsedMilliseconds >= 120000) //120000 milliseconds = 2 minutes
         {
             EndTurn();
         }
+
+        //SetCurrentUnitStatsBox();
     }
 
     public override void HandleInput(InputHelper inputHelper)
@@ -314,6 +346,7 @@ public class GameState : GameObjectList
                 AttackTower();
             }
         }
+        SetCurrentUnitStatsBox(inputHelper);
     }
 
     public override void Reset()
@@ -327,6 +360,46 @@ public class GameState : GameObjectList
     {
         base.Draw(gameTime, spriteBatch);
         DrawUI(spriteBatch);
+        if (InfoBox != null && (turnState == TurnStates.OpponentsTurn || turnState == TurnStates.MyTurn))
+        {
+            InfoBox.Draw(gameTime, spriteBatch);
+        }
+
+        if (turnState == TurnStates.UnitAttacking && _noValidAttackTarget)
+        {
+            spriteBatch.Draw(_textureTransparentSquare, _transparentSquare, _transparentSquareColor);
+            // _noValidAttackTargetText.Draw(gameTime, spriteBatch);
+            spriteBatch.DrawString(spriteFont, "You can not attack anything", new Vector2(GameEnvironment.Screen.X / 2 - 100, GameEnvironment.Screen.Y / 2), Color.White, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
+        }
+
+        if (turnState == TurnStates.UnitMoving && _noValidMoveTarget)
+        {
+            spriteBatch.Draw(_textureTransparentSquare, _transparentSquare, _transparentSquareColor);
+            //_noValidMoveTargetText.Draw(gameTime, spriteBatch);
+            spriteBatch.DrawString(spriteFont, "You can not move anywhere", new Vector2(GameEnvironment.Screen.X / 2 - 100, GameEnvironment.Screen.Y / 2), Color.White, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
+        }
+        //Half of turn time has passed warning
+        if (turnTimeElapsed.ElapsedMilliseconds >= 60000 && turnTimeElapsed.ElapsedMilliseconds <= 70000) //after 1 min for 10 seconds long
+        {
+            if (turnState == TurnStates.OpponentsTurn)
+            {
+                spriteBatch.DrawString(spriteFont, "Your opponent has 1 minute", new Vector2(50, 50), Color.Red, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
+                spriteBatch.DrawString(spriteFont, "before their turn ends", new Vector2(75, 80), Color.Red, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
+            }
+            else
+            {
+                spriteBatch.DrawString(spriteFont, "You have 1 minute", new Vector2(75, 50), Color.Red, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
+                spriteBatch.DrawString(spriteFont, "before your turn ends", new Vector2(50, 80), Color.Red, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
+            }
+
+            //10 seconds of turn time left countdown
+        }
+        if (turnTimeElapsed.ElapsedMilliseconds >= 109000) //is 11 seconds left but shows 10 sec left (starting at 10 seconds left would start the counter at 9)
+        {
+            string text = "" + TurnEndCountDownLast10Seconds(turnTimeElapsed.ElapsedMilliseconds, 120000);
+            spriteBatch.DrawString(spriteFont, text, new Vector2(70, 262), Color.Red, 0f, new Vector2(0, 0), new Vector2(3, 3), 0, 1f);
+
+        }
     }
 
     void DrawUI(SpriteBatch spriteBatch)
@@ -362,7 +435,7 @@ public class GameState : GameObjectList
     {
         for (var i = 0; i < currentUnitAmount; i++)
         {
-            if (turnOrder[i].IsAlive && turnOrder[i].Position.Equals(mouseGridPos))
+            if (turnOrder[i].Position.Equals(mouseGridPos))
             {
                 turnState = TurnStates.MyTurn;
                 return false;
@@ -371,34 +444,42 @@ public class GameState : GameObjectList
 
         for (var i = 0; i < 2; i++)
         {
-            if (allTowers[i].IsAlive && allTowers[i].Position.Equals(mouseGridPos))
+            if (allTowers[i].Position.Equals(mouseGridPos))
             {
                 turnState = TurnStates.MyTurn;
                 return false;
             }
         }
-        //TODO: Add an if statement to check CheckIfMovementTargetIsValid (to see if the target space is in movement reach)
-        SocketClient.Instance.SendDataPacket(new MovementData()
+
+        if (turnOrder[_selectedUnit].CheckIfMovementTargetIsValid(mouseGridPos))
         {
-            GameData = new GameData()
+            SocketClient.Instance.SendDataPacket(new MovementData()
             {
-                RoomId = SocketClient.Instance.RoomId,
-                IsBeginningPlayer = _isBeginningPlayer
-            },
-            UnitId = _selectedUnit,
-            X = mouseGridPos.X,
-            Y = mouseGridPos.Y
-        });
-        return true;
+                GameData = new GameData()
+                {
+                    RoomId = SocketClient.Instance.RoomId,
+                    IsBeginningPlayer = _isBeginningPlayer
+                },
+                UnitId = _selectedUnit,
+                X = mouseGridPos.X,
+                Y = mouseGridPos.Y
+            });
+            turnState = TurnStates.MyTurn;
+            return true;
+        }
+        turnState = TurnStates.MyTurn;
+        return false;
     }
 
     private void HandleMovementData(MovementData movementData)
     {
         Vector2Int newPosition = new Vector2Int(movementData.X, movementData.Y);
         turnOrder[movementData.UnitId].Move(newPosition);
-        turnState = TurnStates.MyTurn;
+        //turnState = TurnStates.MyTurn;
         moveUsedThisTurn = true;
         UpdateSelectedUnitRectangle();
+        SetReachableTiles();
+        SetAttackableTiles();
     }
 
     //* Attack functions
@@ -432,6 +513,7 @@ public class GameState : GameObjectList
                     });
 
                     Console.Write("Enemy hit");
+                    turnState = TurnStates.MyTurn;
                     return true;
                 }
             }
@@ -461,18 +543,19 @@ public class GameState : GameObjectList
                     });
 
                     Console.Write("Tower hit" + allTowers[i].TowerCurrentHP);
+                    turnState = TurnStates.MyTurn;
                     return true;
                 }
             }
         }
         turnState = TurnStates.MyTurn;
-        setSelectedUnit(currentTurnInCycle);
+        //setSelectedUnit(currentTurnInCycle); I dont think it should preform this here...
         return false;
     }
 
     public void EndAttackAction()
     {
-        turnState = TurnStates.MyTurn;
+        //turnState = TurnStates.MyTurn;
         actionUsedThisTurn = true;
     }
 
@@ -525,11 +608,24 @@ public class GameState : GameObjectList
             {
                 continue;
             }
+            if (tile.X < 0 || tile.X >= _gameBoard.BoardSize.X || tile.Y < 0 || tile.Y >= _gameBoard.BoardSize.Y)
+            {
+                continue;
+            }
             Vector2Int tileScreenPosition = _gameBoard.GridPositionToScreenPosition(tile);
             Rectangle tileRectangle = new Rectangle(tileScreenPosition.X, tileScreenPosition.Y, MoveableTilesOverlay.Width, MoveableTilesOverlay.Height);
             moveableTiles.Add(tileRectangle);
         }
         _moveableTiles = moveableTiles.ToArray();
+
+        if (_moveableTiles.Length == 0) //No tiles that can be moved to
+        {
+            _noValidMoveTarget = true;
+        }
+        else
+        {
+            _noValidMoveTarget = false;
+        }
     }
 
     private void SetAttackableTiles()
@@ -542,11 +638,24 @@ public class GameState : GameObjectList
             {
                 continue;
             }
+            if (tile.X < 0 || tile.X >= _gameBoard.BoardSize.X || tile.Y < 0 || tile.Y >= _gameBoard.BoardSize.Y)
+            {
+                continue;
+            }
             Vector2Int tileScreenPosition = _gameBoard.GridPositionToScreenPosition(tile);
             Rectangle tileRectangle = new Rectangle(tileScreenPosition.X, tileScreenPosition.Y, MoveableTilesOverlay.Width, MoveableTilesOverlay.Height);
             attackableTiles.Add(tileRectangle);
         }
         _attackableTiles = attackableTiles.ToArray();
+
+        if (_attackableTiles.Length == 0) //No tiles that can be attacked
+        {
+            _noValidAttackTarget = true;
+        }
+        else
+        {
+            _noValidAttackTarget = false;
+        }
     }
 
     public void ColorAssignment(Unit[] targetUnitArray, TeamColor teamColor)
@@ -780,5 +889,33 @@ public class GameState : GameObjectList
             GameEnvironment.GameStateManager.SwitchTo(GameStateManager.DRAW_SCREEN);
         }
         return false;
+    }
+
+    public void SetCurrentUnitStatsBox(InputHelper inputHelper)
+    {
+        for (var i = 0; i < turnOrder.Length; i++)
+        {
+            if (mouseGridPos.Equals(turnOrder[i].Position))
+            {
+                var screenMinusBoard = new Vector2Int(GameEnvironment.Screen) - _gameBoard.BoardSize * _gameBoard.TileSize;
+                Vector2 pos = (screenMinusBoard - new Vector2Int(screenMinusBoard.Y / 2, screenMinusBoard.Y / 4) + new Vector2Int(turnOrder[i].Position.X * 52, turnOrder[i].Position.Y * 52)).ToVector2(); //52 is tileSize
+                InfoBox = new UnitInfoBox
+                (
+                    turnOrder[i].CurrentHealth,
+                    turnOrder[i].UnitType.MaxHealth,
+                    turnOrder[i].UnitType.Damage,
+                    turnOrder[i].UnitType.Defense,
+                    turnOrder[i].UnitType.SpecialActionUses,
+                    pos
+                );
+                return;
+            }
+        }
+        InfoBox = null;
+    }
+
+    private int TurnEndCountDownLast10Seconds(long seconds, long maxTime)
+    {
+        return (int)((maxTime - seconds) / 1000);
     }
 }
