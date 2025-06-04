@@ -79,8 +79,6 @@ namespace Blok3Game.GameStates
 
 			// unit buttons
 			_unitManager = new UnitManager();
-			InputHelper inputHelper = new InputHelper();
-
 
 			// adding sprite frames for the units
 			UnitType knightGuy = _unitManager.KnightGuy;
