@@ -6,6 +6,8 @@ using Blok3Game.Units;
 using Blok3Game.Engine.JSON;
 using Blok3Game.Engine.SocketIOClient;
 using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
+
 using System.Runtime.CompilerServices;
 using System.Timers;
 using System.Diagnostics;
@@ -32,10 +34,12 @@ namespace Blok3Game.GameStates
 		private bool _wizardSelected = false;
 		private bool _yetiSelected = false;
 		private SpriteGameObject _knightFrame;
+		private TextGameObject _knightInfo;
 		private SpriteGameObject _yetiFrame;
 		private SpriteGameObject _kamikazeFrame;
 		private SpriteGameObject _bansheeFrame;
 		private SpriteGameObject _wizardFrame;
+
 
 
 
@@ -129,6 +133,20 @@ namespace Blok3Game.GameStates
 
 				}
 			};
+			//KnightButton.HandleInput(new InputHelper());
+
+
+			_knightInfo = new TextGameObject("Fonts/SpriteFont", 1, "text");
+			_knightInfo.Position = new Vector2(GameEnvironment.Screen.X / 12 * 1, GameEnvironment.Screen.Y / 3 * 2);
+			_knightInfo.Text = _unitManager.KnightGuy.Name + "\n" +
+				"Damage: " + _unitManager.KnightGuy.Damage + "\n" +
+				"Health: " + _unitManager.KnightGuy.MaxHealth + "\n" +
+				"Initiative: " + _unitManager.KnightGuy.Initiative + "\n" +
+				"Movement: " + _unitManager.KnightGuy.Movement + "\n" +
+				"Attack Range: " + _unitManager.KnightGuy.AttackRange;
+			Add(_knightInfo);
+
+
 
 			Button YetiButton = new Button(new Vector2(GameEnvironment.Screen.X / 12 * 2, GameEnvironment.Screen.Y / 3 * 2), 1f, "UnitButtons/Yeti_Button@1x4");
 			YetiButton.Text = " ";
@@ -209,6 +227,8 @@ namespace Blok3Game.GameStates
 			Add(BansheeButton);
 
 			Add(WizardButton);
+
+
 
 
 
