@@ -1,12 +1,295 @@
+using System;
+using System.Collections.Generic;
 using Blok3Game.Engine.GameObjects;
+using Blok3Game.Board;
+using Blok3Game.Engine;
+using Blok3Game.Units;
+using Microsoft.Xna.Framework.Graphics;
+using Blok3Game.Engine.Helpers;
+using Microsoft.Xna.Framework;
+using Blok3Game.Engine.UI;
+using Blok3Game.Engine.SocketIOClient;
+using Blok3Game.Engine.JSON;
 
 namespace Blok3Game.GameStates
 {
 	public class UnitPlacementState : GameObjectList
 	{
-		public UnitPlacementState() : base()
+		// variabelen
+		private TeamColor _teamColor;
+		private GameBoard _gameBoard;
+		private BoardState _boardState;
+		private List<SpriteGameObject> _moveObjectsToPlace;
+		private SpriteGameObject _selectedObject;
+		private Button _continueButton;
+		private UnitManager _unitManager;
+		private List<UnitType> _selectedUnits;
+		private SpriteGameObject _unitplacementTitle;
+		private Texture2D _tileOverlayTexture;
+		private Dictionary<Vector2Int, SpriteGameObject> _placedObjects = new Dictionary<Vector2Int, SpriteGameObject>();
+		private List<PlacedGamePieces> _placedGamePieces = new List<PlacedGamePieces>();
+		private bool _towerPlaced = false;
+		private Vector2Int _towerPosition;
+		private bool _isBeginningPlayer;
+
+		public UnitPlacementState(GameBoard gameBoard, TeamColor teamColor, List<UnitType> selectedUnits, BoardState boardState) : base()
 		{
-			//TODO: Make Unit Placement Screen
+			// constructor
+			_gameBoard = gameBoard;
+			_teamColor = teamColor;
+			_boardState = boardState;
+
+			_moveObjectsToPlace = new List<SpriteGameObject>();
+
+			_selectedUnits = selectedUnits;
+
+			_unitManager = new UnitManager();
+			_selectedObject = null;
+
+			_tileOverlayTexture = GameEnvironment.instance.Content.Load<Texture2D>("Images/Tiles/tileOverlayMovement");
+
+
+			// TODO: add new title image for unitplacement.
+			_unitplacementTitle = new SpriteGameObject("Images/UI/Title_PlacementScreen", 0, "UnitPlacementScreen");
+			_unitplacementTitle.Scale = 0.4f;
+			_unitplacementTitle.Origin = new Vector2(_unitplacementTitle.Width / 2, _unitplacementTitle.Height / 2);
+			_unitplacementTitle.Position = new Vector2(GameEnvironment.Screen.X / 6 - 150, 120);
+			Add(_unitplacementTitle);
+
+			// place units + tower next to board
+			int startX = GameEnvironment.Screen.X / 2 - 350;
+			int startY = GameEnvironment.Screen.Y / 2 + 150;
+			int spaceBetweenUnits = 100;
+
+			foreach (var unit in _selectedUnits)
+			{
+				SpriteGameObject frame = new SpriteGameObject("Images/UI/UnitButtons/UnitFrame");
+				frame.Position = new Vector2(startX, startY);
+				frame.Origin = new Vector2(frame.Width / 2, frame.Height / 2);
+				frame.Scale = 0.7f;
+				Add(frame);
+
+				SpriteGameObject unitSprite = new SpriteGameObject(unit.Sprite);
+				unitSprite.SpriteName = unit.Sprite;
+				unitSprite.Scale = 1f;
+				unitSprite.Origin = new Vector2(unitSprite.Width / 2, unitSprite.Height / 2);
+				unitSprite.Position = new Vector2(startX, startY);
+				_moveObjectsToPlace.Add(unitSprite);
+				Add(unitSprite);
+				startX += spaceBetweenUnits;
+			}
+
+			// add frame for tower
+			SpriteGameObject towerFrame = new SpriteGameObject("Images/UI/UnitButtons/UnitFrame");
+			towerFrame.Position = new Vector2(startX, startY);
+			towerFrame.Origin = new Vector2(towerFrame.Width / 2, towerFrame.Height / 2);
+			towerFrame.Scale = 0.7f;
+			Add(towerFrame);
+
+			SpriteGameObject towerSprite = new SpriteGameObject("Images/Towers/BlueTower");
+			towerSprite.SpriteName = "Images/Towers/BlueTower";
+			towerSprite.Position = new Vector2(startX, startY);
+			towerSprite.Origin = new Vector2(towerSprite.Width / 2, towerSprite.Height / 2);
+			towerSprite.Scale = 1f;
+			_moveObjectsToPlace.Add(towerSprite);
+			Add(towerSprite);
+
+			// PlaceTower(new Vector2Int(1, 0), TeamColor.Blue);   // Blauwe toren linksboven
+
+			// PlaceUnit(new Vector2Int(0, 0), _unitManager.Yeti, TeamColor.Red);
+			// PlaceUnit(new Vector2Int(1, 0), _unitManager.KnightGuy, TeamColor.Red);
+			// PlaceUnit(new Vector2Int(2, 0), _unitManager.Kamikaze, TeamColor.Red);
+		}
+
+		private void PlaceUnit(Vector2Int gridPosition, UnitType unitType, TeamColor team)
+		{
+
+			_placedGamePieces.Add(new PlacedGamePieces
+			{
+				SpriteName = unitType.Sprite,
+				GridPosition = gridPosition,
+				IsTower = false,
+				UnitType = unitType,
+				Team = team
+			});
+		}
+
+		private void PlaceTower(Vector2Int towerPosition, TeamColor team)
+		{
+			string towerSprite;
+
+			if (team == TeamColor.Blue)
+			{
+				towerSprite = "Images/Towers/BlueTower";
+			}
+			else
+			{
+				towerSprite = "Images/Towers/RedTower";
+			}
+			_placedGamePieces.Add(new PlacedGamePieces
+			{
+				SpriteName = towerSprite,
+				GridPosition = towerPosition,
+				IsTower = true,
+				UnitType = null,
+				Team = team
+			});
+
+			_towerPlaced = true;
+			_towerPosition = towerPosition;
+		}
+
+		// check if all pieces(3 chosen Units + tower) are placed in placementState
+		public void CheckIfGoToNextState()
+		{
+			if (_moveObjectsToPlace.Count == 0 && _towerPlaced)
+			{
+				if (_continueButton == null)
+				{
+					_continueButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 300, GameEnvironment.Screen.Y / 2), 1f, "MenuButton");
+					_continueButton.Text = "Continue";
+					_continueButton.Clicked += (sender) =>
+					{
+
+						var tower = _placedGamePieces.Find(piece => piece.IsTower);
+
+						SocketClient.Instance.SendDataPacket(new TowerPlacementPakket()
+						{
+
+							GameData = new GameData()
+							{
+								RoomId = SocketClient.Instance.RoomId,
+								IsBeginningPlayer = _isBeginningPlayer
+							},
+							Tower = tower
+						});
+						var units = _placedGamePieces.FindAll(peice => !peice.IsTower);
+
+						SocketClient.Instance.SendDataPacket(new UnitPlacementPakket()
+						{
+							GameData = new GameData()
+							{
+								RoomId = SocketClient.Instance.RoomId,
+								IsBeginningPlayer = _isBeginningPlayer
+							},
+							Units = units
+						});
+
+						var gameState = (GameState)GameEnvironment.GameStateManager.GetGameState(GameStateManager.GAME_STATE);
+						gameState.SetupGame(_placedGamePieces, _boardState);
+						GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GAME_STATE);
+					};
+					Add(_continueButton);
+				}
+			}
+		}
+		// Can't place mulitple objects at same position/ tile.
+		public bool CheckIfNotAtSameTile(Vector2Int gridPos)
+		{
+			return _placedObjects.ContainsKey(gridPos);
+		}
+
+		// check were you can place the pieces, depends which teamcolor you have.
+		public bool PlacementCheck(Vector2Int gridpos)
+		{
+			if (_teamColor == TeamColor.Blue)
+			{
+				return gridpos.Y == 0 || gridpos.Y == 1;
+
+			}
+			else if (_teamColor == TeamColor.Red)
+			{
+				return gridpos.Y == 6 || gridpos.Y == 7;
+
+			}
+			return false;
+		}
+
+
+		public override void HandleInput(InputHelper inputHelper)
+		{
+			base.HandleInput(inputHelper);
+
+			// select unit or tower to see where you can place these on the gridboard?
+			if (inputHelper.MouseLeftButtonPressed)
+			{
+
+				foreach (var unit in _moveObjectsToPlace)
+				{
+					{
+						if (unit.BoundingBox.Contains(inputHelper.MousePosition))
+						{
+							_selectedObject = unit;
+							Console.WriteLine("Objects zijn geselecteerd!");
+							break;
+						}
+					}
+				}
+			}
+
+			if (inputHelper.MouseLeftButtonReleased && _selectedObject != null)
+			{
+				// Gridposition to screenposition, and place object.
+				Vector2Int gridPos = _gameBoard.ScreenPositionToGridPosition(inputHelper.MousePosition);
+
+				if (gridPos.X >= 0 && gridPos.Y >= 0 &&
+					gridPos.X < _gameBoard.BoardSize.X &&
+					gridPos.Y < _gameBoard.BoardSize.Y &&
+					PlacementCheck(gridPos) && !CheckIfNotAtSameTile(gridPos))
+				{
+					Vector2Int screenPos = _gameBoard.GridPositionToScreenPosition(gridPos);
+					Vector2 placePosition = new Vector2(
+					screenPos.X + _gameBoard.TileSize / 2f
+					, screenPos.Y + _gameBoard.TileSize / 2f);
+
+					_selectedObject.Position = placePosition;
+					_placedObjects.Add(gridPos, _selectedObject);
+
+					if (_selectedObject.SpriteName != null && _selectedObject.SpriteName != "" && _selectedObject.SpriteName.Contains("Tower"))
+					{
+						PlaceTower(gridPos, _teamColor);
+					}
+					else
+					{
+						foreach (var unitType in _selectedUnits)
+						{
+							if (unitType.Sprite == _selectedObject.SpriteName)
+							{
+								PlaceUnit(gridPos, unitType, _teamColor);
+								break;
+							}
+						}
+					}
+					_moveObjectsToPlace.Remove(_selectedObject);
+					_selectedObject = null;
+					// check if all pieces are placed + go to next state.
+					CheckIfGoToNextState();
+				}
+			}
+		}
+		public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)
+		{
+			_gameBoard.SetPosition(new Vector2Int(500, 75));
+			_gameBoard.Draw(gameTime, spriteBatch);
+
+			base.Draw(gameTime, spriteBatch);
+
+			if (_selectedObject != null)
+			{
+				for (int y = 0; y < _gameBoard.BoardSize.Y; y++)
+				{
+					for (int x = 0; x < _gameBoard.BoardSize.X; x++)
+					{
+						if (PlacementCheck(new Vector2Int(x, y)) && _selectedObject != null)
+						{
+							Vector2Int posInt = _gameBoard.GridPositionToScreenPosition(new Vector2Int(x, y));
+							Rectangle rect = new Rectangle(posInt.X, posInt.Y, _gameBoard.TileSize, _gameBoard.TileSize);
+
+							spriteBatch.Draw(_tileOverlayTexture, rect, Color.White * 1f);
+						}
+					}
+				}
+			}
 		}
 	}
 }

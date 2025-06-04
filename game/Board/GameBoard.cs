@@ -110,7 +110,7 @@ public class GameBoard : GameObject
 			return;
 		}
 		Texture2D sprite = tower.Sprite.Sprite;
-		Vector2Int gridPosition = tower.Position;
+		Vector2Int gridPosition = tower.GridPosition;
 		Vector2Int screenPosition = GridPositionToScreenPosition(gridPosition) + _unitTileOffset;
 		Rectangle unitRectangle = new Rectangle(screenPosition.X, screenPosition.Y, _unitSize, _unitSize);
 
@@ -181,13 +181,13 @@ public class GameBoard : GameObject
 		for (int i = 0; i < reachableSquares.Count; i++)
 		{
 			Vector2Int gridPosition = reachableSquares[i];
-			if (gridPosition.Equals(opponentTower.Position))
+			if (opponentTower != null && gridPosition.Equals(opponentTower.Position))
 			{
 				attackableSquares.Add(gridPosition);
 			}
-			for (int j = 0; j < 1/*opponentUnits.Length*/; j++)
+			for (int j = 0; j < opponentUnits.Length; j++)
 			{
-				if (gridPosition.Equals(opponentUnits[j].Position))
+				if (opponentTower != null && gridPosition.Equals(opponentUnits[j].Position))
 				{
 					attackableSquares.Add(gridPosition);
 				}
@@ -210,7 +210,7 @@ public class GameBoard : GameObject
 	{
 		Unit[] opponentUnits = _boardState.SecondPlayerUnits;
 
-		for (int i = 0; i < 1/*opponentUnits.Length*/; i++)
+		for (int i = 0; i < opponentUnits.Length; i++)
 		{
 			if (opponentUnits[i].Position.Equals(position))
 			{
@@ -225,7 +225,7 @@ public class GameBoard : GameObject
 	{
 		Unit[] myUnits = _boardState.BeginningPlayerUnits;
 
-		for (int i = 0; i < 1/*myUnits.Length*/; i++)
+		for (int i = 0; i < myUnits.Length; i++)
 		{
 			if (myUnits[i].Position.Equals(position))
 			{
@@ -236,14 +236,12 @@ public class GameBoard : GameObject
 		return false;
 	}
 
-
-
 	public bool IsSquareOccupiedByTower(Vector2Int position)
 	{
 		Tower myTower = _boardState.BeginningPlayerTower;
 		Tower opponentTower = _boardState.SecondPlayerTower;
 
-		if (myTower.Position.Equals(position) || opponentTower.Position.Equals(position))
+		if ((myTower != null && myTower.Position.Equals(position)) || (opponentTower != null && opponentTower.Position.Equals(position)))
 		{
 			return true;
 		}
