@@ -11,6 +11,8 @@ class GameMessageHandler extends MessageHandler {
     this.#handleIncomingEndTurnMessages(socket);
     this.#handleIncomingGameResultMessages(socket);
     this.#handleUnitsSelectedMessages(socket);
+    this.#handleIncomingTowerPlacementMessages(socket);
+    this.#handleIncomingUnitPlacementMessages(socket);
   }
 
   #handleIncomingStartGameMessages(socket) {
@@ -114,6 +116,22 @@ class GameMessageHandler extends MessageHandler {
       );
 
       this._io.to(socket.roomId).emit('GameResult', data);
+    });
+  }
+
+    #handleIncomingTowerPlacementMessages(socket) {
+    socket.on('TowerIsPlaced', (data) => {
+      console.log("Tower placeing is received:", data);
+
+      this._io.to(socket.roomId).emit("TowerIsPlaced", data);
+    });
+  }
+
+    #handleIncomingUnitPlacementMessages(socket) {
+    socket.on('UnitIsPlaced', (data) => {
+      console.log("Unit placeing is received:", data);
+
+      this._io.to(socket.roomId).emit("UnitIsPlaced", data);
     });
   }
 }
