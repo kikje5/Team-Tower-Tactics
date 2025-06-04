@@ -52,7 +52,7 @@ namespace Blok3Game.GameStates
 			_unitplacementTitle.Position = new Vector2(GameEnvironment.Screen.X / 6 - 150, 120);
 			Add(_unitplacementTitle);
 
-			// tijdelijke plaats waar je de units ziet, die je gekozen heb naast het board
+			// place units + tower next to board
 			int startX = GameEnvironment.Screen.X / 2 - 350;
 			int startY = GameEnvironment.Screen.Y / 2 + 150;
 			int spaceBetweenUnits = 100;
@@ -99,7 +99,7 @@ namespace Blok3Game.GameStates
 
 		private void PlaceUnit(Vector2Int gridPosition, UnitType unitType, TeamColor team)
 		{
-			  Console.WriteLine($"Placing unit {unitType.Sprite} at {gridPosition} for team {team}");
+
 			_placedGamePieces.Add(new PlacedGamePieces
 			{
 				SpriteName = unitType.Sprite,
@@ -154,7 +154,7 @@ namespace Blok3Game.GameStates
 				}
 			}
 		}
-
+		// Can't place mulitple objects at same position/ tile.
 		public bool CheckIfNotAtSameTile(Vector2Int gridPos)
 		{
 			return _placedObjects.ContainsKey(gridPos);
@@ -176,7 +176,7 @@ namespace Blok3Game.GameStates
 			return false;
 		}
 
-		// hier ga je de units van de zijkant van het board overzetten/ verplaatsen naar het board in de eerste 2 rijen (0 en 1) of rij 6 en 7.
+
 		public override void HandleInput(InputHelper inputHelper)
 		{
 			base.HandleInput(inputHelper);
@@ -200,7 +200,7 @@ namespace Blok3Game.GameStates
 
 			if (inputHelper.MouseLeftButtonReleased && _selectedObject != null)
 			{
-				// wanneer linkermuisknop drukt op geldige gridboard plaats de unit op de grid/ muispositie.
+				// Gridposition to screenposition, and place object.
 				Vector2Int gridPos = _gameBoard.ScreenPositionToGridPosition(inputHelper.MousePosition);
 
 				if (gridPos.X >= 0 && gridPos.Y >= 0 &&
