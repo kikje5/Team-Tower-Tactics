@@ -159,3 +159,9 @@ namespace Blok3Game.GameStates
         }
     }
 }
+
+//Gaan niet tegelijk naar placement vanuit kiezen
+//zijn beide rood
+//zitten in andere game?
+//My game started data received:  te vroeg
+//UnitPlacementPakket bug
