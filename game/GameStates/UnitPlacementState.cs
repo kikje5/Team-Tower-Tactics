@@ -31,6 +31,8 @@ namespace Blok3Game.GameStates
 		private bool _towerPlaced = false;
 		private Vector2Int _towerPosition;
 		private bool _isBeginningPlayer;
+		private bool _playerOneReady = false;
+		private bool _playerTwoReady = false;
 
 		public UnitPlacementState(GameBoard gameBoard, TeamColor teamColor, List<UnitType> selectedUnits, BoardState boardState) : base()
 		{
@@ -108,6 +110,10 @@ namespace Blok3Game.GameStates
 			// PlaceUnit(new Vector2Int(0, 0), _unitManager.Yeti, TeamColor.Red);
 			// PlaceUnit(new Vector2Int(1, 0), _unitManager.KnightGuy, TeamColor.Red);
 			// PlaceUnit(new Vector2Int(2, 0), _unitManager.Kamikaze, TeamColor.Red);
+
+			SocketClient.Instance.SubscribeToDataPacket<UnitPlacementPakket>(HandleCreatePiece);
+			SocketClient.Instance.SubscribeToDataPacket<TowerPlacementPakket>(HandleCreateTower);
+			SocketClient.Instance.SubscribeToDataPacket<PlayerIsReadyPakket>(HandleReadyPlayer);
 		}
 
 		private void PlaceUnit(Vector2Int gridPosition, UnitType unitType, TeamColor team)
@@ -310,6 +316,22 @@ namespace Blok3Game.GameStates
 				return unitType.RedSprite;
 			}
 			return unitType.BlueSprite;
+		}
+
+		private void HandleCreatePiece(UnitPlacementPakket data) { }
+
+		private void HandleCreateTower(TowerPlacementPakket data) { }
+
+		private void HandleReadyPlayer(PlayerIsReadyPakket data)
+		{
+			if (data.IsBeginningPlayer)
+			{
+				_playerOneReady = true;
+			}
+			else
+			{
+				_playerTwoReady = true;
+			}
 		}
 	}
 }
