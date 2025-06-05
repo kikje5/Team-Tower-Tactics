@@ -26,7 +26,7 @@ namespace Blok3Game.GameStates
 
             _startButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 75, GameEnvironment.Screen.Y / 2 + 50), 0.6f, "MenuButton");
             _startButton.Text = "Find Room";
-            _startButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.UNIT_SELECT_STATE);
+            _startButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.LOBBY_JOIN_OR_CREATE_STATE);
             // startButton.Text = "Start game";
             // startButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GAME_STATE);
             Add(_startButton);
