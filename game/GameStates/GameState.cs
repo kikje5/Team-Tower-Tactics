@@ -86,6 +86,7 @@ public class GameState : GameObjectList
 
 
     public UnitInfoBox InfoBox;
+    public TowerInfoBox InfoBoxTower;
     //SpriteFont spriteFont = GameEnvironment.AssetManager.Content.Load<SpriteFont>("Fonts/SpriteFont");
 
     public GameState() : base()
@@ -347,6 +348,7 @@ public class GameState : GameObjectList
             }
         }
         SetCurrentUnitStatsBox(inputHelper);
+        SetCurrentTowerStatsBox(inputHelper);
     }
 
     public override void Reset()
@@ -363,6 +365,11 @@ public class GameState : GameObjectList
         if (InfoBox != null && (turnState == TurnStates.OpponentsTurn || turnState == TurnStates.MyTurn))
         {
             InfoBox.Draw(gameTime, spriteBatch);
+        }
+
+        if (InfoBoxTower != null && (turnState == TurnStates.OpponentsTurn || turnState == TurnStates.MyTurn))
+        {
+            InfoBoxTower.Draw(gameTime, spriteBatch);
         }
 
         if (turnState == TurnStates.UnitAttacking && _noValidAttackTarget)
@@ -912,6 +919,25 @@ public class GameState : GameObjectList
             }
         }
         InfoBox = null;
+    }
+
+    public void SetCurrentTowerStatsBox(InputHelper inputHelper)
+    {
+        for (var i = 0; i < allTowers.Length; i++)
+        {
+            if (mouseGridPos.Equals(allTowers[i].Position))
+            {
+                var screenMinusBoard = new Vector2Int(GameEnvironment.Screen) - _gameBoard.BoardSize * _gameBoard.TileSize;
+                Vector2 pos = (screenMinusBoard - new Vector2Int(screenMinusBoard.Y / 2, screenMinusBoard.Y / 4) + new Vector2Int(turnOrder[i].Position.X * 52, turnOrder[i].Position.Y * 52)).ToVector2(); //52 is tileSize
+                InfoBoxTower = new TowerInfoBox
+                (
+                    allTowers[i].TowerCurrentHP,
+                    allTowers[i].TowerMaxHP,
+                    pos
+                );
+                return;
+            }
+        }
     }
 
     private int TurnEndCountDownLast10Seconds(long seconds, long maxTime)
