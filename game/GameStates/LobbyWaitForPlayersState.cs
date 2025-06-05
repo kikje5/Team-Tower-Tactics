@@ -12,11 +12,14 @@ namespace Blok3Game.GameStates
     public class LobbyWaitForPlayersState : MovableMenuItem
     {
         private Dictionary<string, TextGameObject> players = new Dictionary<string, TextGameObject>();
+        private bool _goToSelect = false;
 
         public LobbyWaitForPlayersState() : base()
         {
             CreateButtons();
         }
+
+
 
         private void CreateButtons()
         {
@@ -123,7 +126,8 @@ namespace Blok3Game.GameStates
         {
             Console.WriteLine("My game started data received: ");
 
-            GameState gameState = (GameState)GameEnvironment.GameStateManager.GetGameState(GameStateManager.GAME_STATE);
+            //GameState gameState = (GameState)GameEnvironment.GameStateManager.GetGameState(GameStateManager.UNIT_SELECT_STATE);
+            _goToSelect = true;
             //gameState.StartGame(data.IsBeginningPlayer);
         }
 
@@ -143,6 +147,15 @@ namespace Blok3Game.GameStates
             nextScreenName = GameStateManager.GO_TO_PREVIOUS_SCREEN;
             SocketClient.Instance.SendDataPacket(new LeaveRoomData());
             Animate(AnimationState.MovingOffscreenInactive);
+        }
+
+        public override void Update(GameTime gameTime)
+        {
+            base.Update(gameTime);
+            if (_goToSelect)
+            {
+                GameEnvironment.GameStateManager.SwitchTo(GameStateManager.UNIT_SELECT_STATE);
+            }
         }
     }
 }
