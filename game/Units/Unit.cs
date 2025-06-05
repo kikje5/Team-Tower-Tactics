@@ -44,12 +44,11 @@ public class Unit : SpriteGameObject
     //TODO: add array status effects
     public int StatusEffectsAmount;
     public StatusEffect[] CurrentStatusEffects;
-    public SpecialAction SpecialAction;
     public Unit(UnitType unitType, Vector2Int position) : base(unitType.Sprite, 0, "", 0, false)
     {
         UnitType = unitType;
         CurrentHealth = unitType.MaxHealth;
-        _specialActionUsesLeft = unitType.SpecialActionUses;
+        _specialActionUsesLeft = unitType.SpecialActionMaxUses;
         Position = position;
         AliveSprite = sprite;
         DeadSprite = new SpriteSheet("Images/Units/placeholder", 0); //TODO: Replace placeholder with gravestone sprite

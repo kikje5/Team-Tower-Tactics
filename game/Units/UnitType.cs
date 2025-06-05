@@ -2,6 +2,7 @@
 using System;
 using Blok3Game.Engine.GameObjects;
 namespace Blok3Game.Units;
+
 public class UnitType
 {
     public string Name;
@@ -14,8 +15,8 @@ public class UnitType
     public int Movement;
     public int AttackRange;
     public int SpecialMoveRange;
-    public Action<GameObjectList> SpecialAction;
-    public int SpecialActionUses;
+    public SpecialAction SpecialAction;
+    public int SpecialActionMaxUses;
     public int CheckCase;
 
     public UnitType
@@ -30,7 +31,8 @@ public class UnitType
     int movement,
     int attackRange,
     int specialMoveRange,
-    Action<GameObjectList> specialAction,
+    SpecialAction specialAction,
+    int specialActionMaxUses,
     int checkCase
     )
     {
@@ -45,7 +47,7 @@ public class UnitType
         AttackRange = attackRange;
         SpecialMoveRange = specialMoveRange;
         SpecialAction = specialAction;
-        SpecialActionUses = 1;
+        SpecialActionMaxUses = specialActionMaxUses;
         CheckCase = checkCase;
     }
 }

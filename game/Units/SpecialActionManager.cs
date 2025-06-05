@@ -11,25 +11,27 @@ namespace Blok3Game.Units;
 public class SpecialActionManager
 {
 
-	static SpecialActionManager instance = new SpecialActionManager();
+	public static SpecialActionManager instance = new SpecialActionManager();
 
 	public Dictionary<UnitTypes, SpecialAction> SpecialActions;
 
 	SpecialActionManager()
 	{
-		SpecialActions = new Dictionary<UnitTypes, SpecialAction>();
-		SpecialActions.Add(UnitTypes.Kamikaze, new SpecialAction(KamikazeAbility, (SpecialActionInput input) => TargetsAreValid(input)));
-		//SpecialActions.Add(UnitTypes.FireFoot, new SpecialAction(FireFootAbility, (SpecialActionInput input) => TargetsAreValid(input)));
-		//SpecialActions.Add(UnitTypes.Assasin, new SpecialAction(AssasinAbility, (SpecialActionInput input) => TargetsAreValid(input)));
-		//SpecialActions.Add(UnitTypes.Teleporter, new SpecialAction(TeleporterAbility, (SpecialActionInput input) => TargetsAreValid(input)));
-		SpecialActions.Add(UnitTypes.Golem, new SpecialAction(GolemAbility, (SpecialActionInput input) => TargetsAreValid(input)));
-		SpecialActions.Add(UnitTypes.Yeti, new SpecialAction(YetiAbility, (SpecialActionInput input) => TargetsAreValid(input)));
-		SpecialActions.Add(UnitTypes.KnightGuy, new SpecialAction(KnightAbility, (SpecialActionInput input) => TargetsAreValid(input)));
-		//SpecialActions.Add(UnitTypes.TileInterupter, new SpecialAction(TileInterupterAbility, (SpecialActionInput input) => TargetsAreValid(input)));
-		SpecialActions.Add(UnitTypes.Wizard, new SpecialAction(WizardAbility, (SpecialActionInput input) => TargetsAreValid(input)));
-		SpecialActions.Add(UnitTypes.WizardSummon, null);
-		SpecialActions.Add(UnitTypes.GreekGod, new SpecialAction(GreekGodAbility, (SpecialActionInput input) => TargetsAreValid(input)));
-		SpecialActions.Add(UnitTypes.Reviver, new SpecialAction(ReviverAbility, (SpecialActionInput input) => TargetsAreValid(input)));
+		SpecialActions = new Dictionary<UnitTypes, SpecialAction>
+		{
+			{ UnitTypes.Kamikaze, new SpecialAction(KamikazeAbility, (SpecialActionInput input) => TargetsAreValid(input)) },
+			{ UnitTypes.FireFoot, new SpecialAction(null, (SpecialActionInput input) => TargetsAreValid(input)) },
+			{ UnitTypes.Assasin, new SpecialAction(null, (SpecialActionInput input) => TargetsAreValid(input)) },
+			{ UnitTypes.Teleporter, new SpecialAction(null, (SpecialActionInput input) => TargetsAreValid(input)) },
+			{ UnitTypes.Golem, new SpecialAction(GolemAbility, (SpecialActionInput input) => TargetsAreValid(input)) },
+			{ UnitTypes.Yeti, new SpecialAction(YetiAbility, (SpecialActionInput input) => TargetsAreValid(input)) },
+			{ UnitTypes.KnightGuy, new SpecialAction(KnightAbility, (SpecialActionInput input) => TargetsAreValid(input)) },
+			{ UnitTypes.TileInterupter, new SpecialAction(null, (SpecialActionInput input) => TargetsAreValid(input)) },
+			{ UnitTypes.Wizard, new SpecialAction(WizardAbility, (SpecialActionInput input) => TargetsAreValid(input)) },
+			{ UnitTypes.WizardSummon, null },
+			{ UnitTypes.GreekGod, new SpecialAction(GreekGodAbility, (SpecialActionInput input) => TargetsAreValid(input)) },
+			{ UnitTypes.Reviver, new SpecialAction(ReviverAbility, (SpecialActionInput input) => TargetsAreValid(input)) }
+		};
 	}
 
 

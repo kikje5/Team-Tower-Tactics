@@ -30,7 +30,7 @@ public enum UnitTypes
 
 public class UnitManager
 {
-    public List<UnitType> UnitsList = new List<UnitType>();
+    public List<UnitType> UnitsList;
     public UnitType Kamikaze;
     public UnitType FireFoot;
     public UnitType Assasin;
@@ -48,26 +48,26 @@ public class UnitManager
     public static UnitManager instance;
 
     //public Dictionary<string, Action<GameObjectList>> SpecialKamikaze;
-    public event Action<GameObjectList> SpecialKamikaze;
 
     public UnitManager()
     {
+        Dictionary<UnitTypes, SpecialAction> SpecialActions = SpecialActionManager.instance.SpecialActions;
         //name, sprite, core, damage, health, defence, initiative, movement, attackrange, specialrange, special
-        Kamikaze = new UnitType("kamikaze", "Images/Units/BlueKamikaze", UnitCoreClass.Attack, 15, 5, 0, 20, 3, 1, 1, SpecialKamikaze, 0);
-        FireFoot = new UnitType("FireFoot", null, UnitCoreClass.Attack, 15, 8, 0, 17, 3, 1, 3, null, 5);
-        Assasin = new UnitType("Assasin", null, UnitCoreClass.Attack, 15, 6, 0, 18, 3, 1, 3, null, 6);
-        Teleporter = new UnitType("Teleporter", null, UnitCoreClass.Attack, 10, 8, 0, 19, 4, 1, 1, null, 0);
+        Kamikaze = new UnitType("kamikaze", "Images/Units/BlueKamikaze", UnitCoreClass.Attack, 15, 5, 0, 20, 3, 1, 1, SpecialActions[UnitTypes.Kamikaze], 1, 0);
+        FireFoot = new UnitType("FireFoot", null, UnitCoreClass.Attack, 15, 8, 0, 17, 3, 1, 3, SpecialActions[UnitTypes.FireFoot], 1, 5);
+        Assasin = new UnitType("Assasin", null, UnitCoreClass.Attack, 15, 6, 0, 18, 3, 1, 3, SpecialActions[UnitTypes.Assasin], 1, 6);
+        Teleporter = new UnitType("Teleporter", null, UnitCoreClass.Attack, 10, 8, 0, 19, 4, 1, 1, SpecialActions[UnitTypes.Teleporter], 1, 0);
 
-        Golem = new UnitType("Golem", null, UnitCoreClass.Defence, 5, 20, 5, 8, 1, 1, 1, null, 3);
-        Yeti = new UnitType("Yeti", null, UnitCoreClass.Defence, 5, 20, 5, 6, 1, 1, 2, null, 3);
-        KnightGuy = new UnitType("KnightGuy", "Images/Units/RedKnight", UnitCoreClass.Defence, 10, 20, 5, 5, 2, 1, 1, null, 1);
+        Golem = new UnitType("Golem", null, UnitCoreClass.Defence, 5, 20, 5, 8, 1, 1, 1, SpecialActions[UnitTypes.Golem], 1, 3);
+        Yeti = new UnitType("Yeti", null, UnitCoreClass.Defence, 5, 20, 5, 6, 1, 1, 2, SpecialActions[UnitTypes.Yeti], 1, 3);
+        KnightGuy = new UnitType("KnightGuy", "Images/Units/RedKnight", UnitCoreClass.Defence, 10, 20, 5, 5, 2, 1, 1, SpecialActions[UnitTypes.KnightGuy], 1, 1);
 
-        TileInterupter = new UnitType("TileInterupter", null, UnitCoreClass.Support, 5, 13, 2, 13, 2, 1, 1, null, 0);
-        Wizard = new UnitType("Wizard", null, UnitCoreClass.Support, 5, 12, 2, 12, 1, 1, 1, null, 4);
-        GreekGod = new UnitType("GreekGod", null, UnitCoreClass.Support, 5, 12, 2, 11, 2, 1, 2, null, 3);
-        Reviver = new UnitType("Reviver", null, UnitCoreClass.Support, 5, 10, 3, 7, 2, 1, 20, null, 2);
+        TileInterupter = new UnitType("TileInterupter", null, UnitCoreClass.Support, 5, 13, 2, 13, 2, 1, 1, SpecialActions[UnitTypes.TileInterupter], 1, 0);
+        Wizard = new UnitType("Wizard", null, UnitCoreClass.Support, 5, 12, 2, 12, 1, 1, 1, SpecialActions[UnitTypes.Wizard], 1, 4);
+        GreekGod = new UnitType("GreekGod", null, UnitCoreClass.Support, 5, 12, 2, 11, 2, 1, 2, SpecialActions[UnitTypes.GreekGod], 1, 3);
+        Reviver = new UnitType("Reviver", null, UnitCoreClass.Support, 5, 10, 3, 7, 2, 1, 20, SpecialActions[UnitTypes.Reviver], 1, 2);
 
-        WizardSummon = new UnitType("Skeleton", null, UnitCoreClass.Support, 5, 5, 0, 0, 2, 1, 0, null, 0);
+        WizardSummon = new UnitType("Skeleton", null, UnitCoreClass.Support, 5, 5, 0, 0, 2, 1, 0, null, 1, 0);
         //All units currently only have an attack range of 1
         //Sprites are null for now
         //special ability range is 1 and the ability is null for now
@@ -81,18 +81,19 @@ public class UnitManager
         //6 = assasin
         //5 and 6 are special
 
-        UnitsList.Add(Kamikaze);
-        UnitsList.Add(FireFoot);
-        UnitsList.Add(Assasin);
-        UnitsList.Add(Teleporter);
-
-        UnitsList.Add(Golem);
-        UnitsList.Add(Yeti);
-        UnitsList.Add(KnightGuy);
-
-        UnitsList.Add(TileInterupter);
-        UnitsList.Add(Wizard);
-        UnitsList.Add(GreekGod);
+        UnitsList = new List<UnitType>
+        {
+            Kamikaze,
+            FireFoot,
+            Assasin,
+            Teleporter,
+            Golem,
+            Yeti,
+            KnightGuy,
+            TileInterupter,
+            Wizard,
+            GreekGod
+        };
 
         instance = this;
     }
