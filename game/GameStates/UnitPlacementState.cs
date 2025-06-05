@@ -120,6 +120,7 @@ namespace Blok3Game.GameStates
 				IsTower = false,
 				UnitType = unitType,
 				Team = team
+				//Make packet here
 			});
 		}
 
@@ -184,6 +185,7 @@ namespace Blok3Game.GameStates
 							Units = units
 						});
 
+						//Instead of go to gamestate, send a packet to check if both players are ready
 						var gameState = (GameState)GameEnvironment.GameStateManager.GetGameState(GameStateManager.GAME_STATE);
 						gameState.SetupGame(_placedGamePieces, _boardState);
 						GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GAME_STATE);
