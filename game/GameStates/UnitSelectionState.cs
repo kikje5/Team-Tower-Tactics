@@ -60,15 +60,15 @@ namespace Blok3Game.GameStates
 
 			SocketClient.Instance.SubscribeToDataPacket<UnitsSelectedPacket>(HandleUnitsSelectedMessages);
 
+			_selectionBackground = new SpriteGameObject("Images/UI/Selection_Background", 0, "UnitSelectionBackground");
+			_selectionBackground.Scale = 1f;
+			Add(_selectionBackground);
+
 			_selectionTitle = new SpriteGameObject("Images/UI/Selection_Title", 0, "UnitSelectionTitle");
 			_selectionTitle.Scale = 0.3f;
 			_selectionTitle.Origin = new Vector2(_selectionTitle.Width / 2, _selectionTitle.Height / 2);
 			_selectionTitle.Position = new Vector2(GameEnvironment.Screen.X / 4, 17);
 			Add(_selectionTitle);
-
-			_selectionBackground = new SpriteGameObject("Images/UI/Selection_Background", 0, "UnitSelectionBackground");
-			_selectionBackground.Scale = 1f;
-			Add(_selectionBackground);
 
 			// team frames
 			for (int i = 0; i < 3; i++)
@@ -92,7 +92,7 @@ namespace Blok3Game.GameStates
 			_knightFrame.Scale = 2f;
 			_knightInfo = new TextGameObject("Fonts/SpriteFont", 1, "text");
 			_knightInfo.Position = new Vector2(GameEnvironment.Screen.X / 9 * 1, 400);
-			_knightInfo.Text = "Knight"+ "\n" +
+			_knightInfo.Text = "Knight" + "\n" +
 						"Damage: " + knightGuy.Damage + "\n" +
 						"Health: " + knightGuy.MaxHealth + "\n" +
 						"Initiative: " + knightGuy.Initiative + "\n" +
