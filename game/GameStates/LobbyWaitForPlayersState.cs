@@ -124,7 +124,7 @@ namespace Blok3Game.GameStates
             Console.WriteLine("My game started data received: ");
 
             GameState gameState = (GameState)GameEnvironment.GameStateManager.GetGameState(GameStateManager.GAME_STATE);
-            gameState.StartGame(data.IsBeginningPlayer);
+            //gameState.StartGame(data.IsBeginningPlayer);
         }
 
         private void OnButtonStartClicked(UIElement element)
