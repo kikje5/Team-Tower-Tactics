@@ -112,7 +112,7 @@ namespace Blok3Game.GameStates
 			// PlaceUnit(new Vector2Int(2, 0), _unitManager.Kamikaze, TeamColor.Red);
 
 			SocketClient.Instance.SubscribeToDataPacket<UnitPlacementPakket>(HandleCreatePiece);
-			SocketClient.Instance.SubscribeToDataPacket<TowerPlacementPakket>(HandleCreateTower);
+			//SocketClient.Instance.SubscribeToDataPacket<TowerPlacementPakket>(HandleCreateTower);
 			SocketClient.Instance.SubscribeToDataPacket<PlayerIsReadyPakket>(HandleReadyPlayer);
 		}
 
@@ -318,9 +318,15 @@ namespace Blok3Game.GameStates
 			return unitType.BlueSprite;
 		}
 
-		private void HandleCreatePiece(UnitPlacementPakket data) { }
+		private void HandleCreatePiece(UnitPlacementPakket data)
+		{
+			//TODO: Create piece here
+		}
 
-		private void HandleCreateTower(TowerPlacementPakket data) { }
+		//private void HandleCreateTower(TowerPlacementPakket data)
+		//{
+
+		//}
 
 		private void HandleReadyPlayer(PlayerIsReadyPakket data)
 		{
