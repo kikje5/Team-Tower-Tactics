@@ -16,7 +16,7 @@ namespace Blok3Game.Engine.GameObjects
 		private bool bDebug = false;
 		private SpriteSheet sprBoundingbox;
 
-
+		public string SpriteName { get; set; }
 		public SpriteGameObject(string assetName, int layer = 0, string id = "", int sheetIndex = 0, bool bDebug = false)
 			: base(layer, id)
 		{

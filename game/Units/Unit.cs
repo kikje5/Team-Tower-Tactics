@@ -132,7 +132,7 @@ public class Unit : SpriteGameObject
     private bool CheckAttackRange(Tower targetTower) //Overload tower
     {
         //TODO: Uncomment the code after a tower class has been added
-        return Vector2Int.Distance(Position, targetTower.Position) <= UnitType.AttackRange;
+        return Vector2Int.Distance(Position, targetTower.GridPosition) <= UnitType.AttackRange;
     }
 
     public bool Move(Vector2Int targetSpace)
