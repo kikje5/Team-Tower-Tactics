@@ -7,6 +7,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
 using System.Linq;
+using Blok3Game.GameStates;
 
 namespace Blok3Game.Board;
 
@@ -67,21 +68,15 @@ public class GameBoard : GameObject
 	private void DrawBoardState(GameTime gameTime, SpriteBatch spriteBatch)
 	{
 		//Draw Units
-		Unit[] beginningPlayerUnits = _boardState.BeginningPlayerUnits;
-		Unit[] secondPlayerUnits = _boardState.SecondPlayerUnits;
+		Unit[] units = _boardState.Units;
 		Tower beginningPlayerTower = _boardState.BeginningPlayerTower;
 		Tower secondPlayerTower = _boardState.SecondPlayerTower;
-		for (int i = 0; i < beginningPlayerUnits.Length; i++)
+		for (int i = 0; i < units.Length; i++)
 		{
-			Unit unit = beginningPlayerUnits?[i];
+			Unit unit = units[i];
 			DrawUnit(unit, spriteBatch);
 		}
 
-		for (int i = 0; i < secondPlayerUnits.Length; i++)
-		{
-			Unit unit = secondPlayerUnits?[i];
-			DrawUnit(unit, spriteBatch);
-		}
 		//Draw Tower
 		DrawTower(beginningPlayerTower, spriteBatch);
 		DrawTower(secondPlayerTower, spriteBatch);
@@ -149,7 +144,7 @@ public class GameBoard : GameObject
 		return reachableSquares.ToArray();
 	}
 
-	public Vector2Int[] GetAttackableSquares(Vector2Int position, int Range, bool isBeginningPlayer) //TODO: Instead of checking opponent unit array and opponent tower, check all units and towers, then check if the teamcolor is diffrent
+	public Vector2Int[] GetAttackableSquares(Vector2Int position, int Range, TeamColor teamColor) //TODO: Instead of checking opponent unit array and opponent tower, check all units and towers, then check if the teamcolor is diffrent
 	{
 		List<Vector2Int> attackableSquares = new List<Vector2Int>();
 		List<Vector2Int> reachableSquares = new List<Vector2Int>();
@@ -167,14 +162,14 @@ public class GameBoard : GameObject
 		}
 		Unit[] opponentUnits;
 		Tower opponentTower;
-		if (isBeginningPlayer)
+		if (teamColor == TeamColor.Blue)
 		{
-			opponentUnits = _boardState.SecondPlayerUnits;
+			opponentUnits = _boardState.Units.ToList().Where(unit => unit.TeamColor == TeamColor.Red).ToArray();
 			opponentTower = _boardState.SecondPlayerTower;
 		}
 		else
 		{
-			opponentUnits = _boardState.BeginningPlayerUnits;
+			opponentUnits = _boardState.Units.ToList().Where(unit => unit.TeamColor == TeamColor.Blue).ToArray();
 			opponentTower = _boardState.BeginningPlayerTower;
 		}
 
@@ -185,7 +180,7 @@ public class GameBoard : GameObject
 			{
 				attackableSquares.Add(gridPosition);
 			}
-			for (int j = 0; j < 1/*opponentUnits.Length*/; j++)
+			for (int j = 0; j < opponentUnits.Length; j++)
 			{
 				if (gridPosition.Equals(opponentUnits[j].Position))
 				{
@@ -203,12 +198,7 @@ public class GameBoard : GameObject
 
 	public bool IsSquareOccupiedByUnit(Vector2Int position)
 	{
-		return IsSquareOccupiedByBeginningPlayerUnit(position) || IsSquareOccupiedBySecondPlayerUnit(position);
-	}
-
-	public bool IsSquareOccupiedBySecondPlayerUnit(Vector2Int position)
-	{
-		Unit[] opponentUnits = _boardState.SecondPlayerUnits;
+		Unit[] opponentUnits = _boardState.Units;
 
 		for (int i = 0; i < 1/*opponentUnits.Length*/; i++)
 		{
@@ -217,22 +207,6 @@ public class GameBoard : GameObject
 				return true;
 			}
 		}
-
-		return false;
-	}
-
-	public bool IsSquareOccupiedByBeginningPlayerUnit(Vector2Int position)
-	{
-		Unit[] myUnits = _boardState.BeginningPlayerUnits;
-
-		for (int i = 0; i < 1/*myUnits.Length*/; i++)
-		{
-			if (myUnits[i].Position.Equals(position))
-			{
-				return true;
-			}
-		}
-
 		return false;
 	}
 

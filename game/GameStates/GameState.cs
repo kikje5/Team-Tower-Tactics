@@ -435,7 +435,7 @@ public class GameState : GameObjectList
 
     private void SetAttackableTiles()
     {
-        Vector2Int[] reachableTiles = _gameBoard.GetAttackableSquares(turnOrder[_selectedUnit].Position, turnOrder[_selectedUnit].UnitType.AttackRange, _isBeginningPlayer);
+        Vector2Int[] reachableTiles = _gameBoard.GetAttackableSquares(turnOrder[_selectedUnit].Position, turnOrder[_selectedUnit].UnitType.AttackRange, _isBeginningPlayer ? TeamColor.Blue : TeamColor.Red);
         List<Rectangle> attackableTiles = new List<Rectangle>();
         foreach (Vector2Int tile in reachableTiles)
         {
