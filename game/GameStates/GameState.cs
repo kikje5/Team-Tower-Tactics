@@ -150,13 +150,6 @@ public class GameState : GameObjectList
 
         setSelectedUnit(0);
 
-        //Transfers arrays from GameState to UnitManager
-        //These arrays will get updated by some special abilities
-        unitManager.AllUnits = turnOrder;
-        unitManager.BeginningPlayerUnits = BeginningPlayerUnits;
-        unitManager.SecondPlayerUnits = SecondPlayerUnits;
-        unitManager.AllTowers = allTowers;
-        unitManager.tileEffects = tileEffects;
         //Let's the unitManager access GameState info (i am not sure if this is the best way to go around doing this)
         unitManager.gameState = this;
     }
@@ -169,6 +162,7 @@ public class GameState : GameObjectList
         BeginningPlayerUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(4, 1)); //testing for knight guy :D
         SecondPlayerUnits[0] = new Unit(unitManager.KnightGuy, new Vector2Int(5, 6));
 
+
         turnOrder[0] = BeginningPlayerUnits[0];
         turnOrder[1] = SecondPlayerUnits[0];
 
@@ -180,7 +174,7 @@ public class GameState : GameObjectList
         ColorAssignment(beginningPlayerTower, TeamColor.Blue);
         ColorAssignment(secondPlayerTower, TeamColor.Red);
 
-        BoardState startingBoardState = new BoardState(BeginningPlayerUnits, SecondPlayerUnits, beginningPlayerTower, secondPlayerTower);
+        BoardState startingBoardState = new BoardState(BeginningPlayerUnits, beginningPlayerTower, secondPlayerTower);
 
         _gameBoard.SetStartingBoardState(startingBoardState);
     }

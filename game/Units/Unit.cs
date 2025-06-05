@@ -44,6 +44,7 @@ public class Unit : SpriteGameObject
     //TODO: add array status effects
     public int StatusEffectsAmount;
     public StatusEffect[] CurrentStatusEffects;
+    public SpecialAction SpecialAction;
     public Unit(UnitType unitType, Vector2Int position) : base(unitType.Sprite, 0, "", 0, false)
     {
         UnitType = unitType;
@@ -77,6 +78,15 @@ public class Unit : SpriteGameObject
         }
     }
 
+    public void ApplyDamage(int damageDealt)
+    {
+        CurrentHealth -= damageDealt;
+        if (CurrentHealth <= 0)
+        {
+            IsAlive = false;
+        }
+    }
+
     public bool Attack(Tower targetTower) //overload for tower
     {
         if (CheckIfAttackTargetIsValid(targetTower))
@@ -89,7 +99,7 @@ public class Unit : SpriteGameObject
 
     private void ApplyDamage(Tower targetTower)
     {
-        int damageDealt = UnitType.Damage - targetTower.Defence;
+        int damageDealt = UnitType.Damage - targetTower.Defense;
         if (damageDealt > 0) //to prevent negative damage from healing target unit
         {
             targetTower.TowerCurrentHP -= damageDealt;
