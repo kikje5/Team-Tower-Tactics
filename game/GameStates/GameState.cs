@@ -522,9 +522,9 @@ public class GameState : GameObjectList
     {
         List<Rectangle> TilesToDraw = new List<Rectangle>();
         List<Vector2Int> TargetList = new List<Vector2Int>();
-        for (int x = 0; x <= 8; x++)
+        for (int x = 0; x < 8; x++)
         {
-            for (int y = 0; y <= 8; y++)
+            for (int y = 0; y < 8; y++)
             {
                 Vector2Int gridPosition = new Vector2Int(x, y);
                 TargetList.Add(gridPosition);
