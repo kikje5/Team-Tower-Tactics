@@ -100,13 +100,14 @@ public class SpecialActionManager
 	{
 		if (input.Targets.Length < minTargets || input.Targets.Length > maxTargets)
 		{
+			Console.Write("wrong target amount");
 			return false; //Checks if the amount of targets is within the range
 		}
-
 		Unit abilityUser = input.BoardState.Units[input.AbilityUserID];
 
 		if (!canTargetSelf && input.Targets[0].Equals(abilityUser.Position))
 		{
+			Console.Write("you should not target self");
 			return false; //Checks if the ability user is targeting itself
 		}
 
@@ -118,13 +119,14 @@ public class SpecialActionManager
 			Tower targetTower = input.BoardState.GetTowerFromPosition(input.Targets[i]);
 			if (targetUnit == null && targetTower == null)
 			{
-				if (!canTargetEmptyTiles) return false;
+				if (!canTargetEmptyTiles) { Console.Write("SMTH SMTH TILES"); return false; }
 				continue;
 			}
 
 			if (targetUnit != null)
 			{
-				if (!canTargetAliveAllies && targetUnit.TeamColor == userTeamColor && targetUnit.IsAlive) return false;
+				Console.Write("UNIT IS NOT NULL");
+				if (!canTargetAliveAllies && !canTargetSelf && targetUnit.TeamColor == userTeamColor && targetUnit.IsAlive) return false;
 				if (!canTargetDeadAllies && targetUnit.TeamColor == userTeamColor && !targetUnit.IsAlive) return false;
 				if (!canTargetAliveEnemies && targetUnit.TeamColor != userTeamColor && targetUnit.IsAlive) return false;
 				if (!canTargetDeadEnemies && targetUnit.TeamColor != userTeamColor && !targetUnit.IsAlive) return false;
@@ -132,10 +134,12 @@ public class SpecialActionManager
 
 			if (targetTower != null)
 			{
+				Console.Write("wtowershitt");
 				if (!canTargetMyTower && targetTower.TeamColor == userTeamColor) return false;
 				if (!canTargetEnemyTower && targetTower.TeamColor != userTeamColor) return false;
 			}
 		}
+		Console.Write("IT SHOULD WORK");
 		return true;
 	}
 

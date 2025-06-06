@@ -16,7 +16,7 @@ public class BoardState
 
 	public BoardState()
 	{
-		Units = new Unit[0];
+		Units = new Unit[2];
 		BeginningPlayerTower = null;
 		SecondPlayerTower = null;
 		TileEffects = new List<int>();
@@ -34,7 +34,7 @@ public class BoardState
 	{
 		foreach (var unit in Units)
 		{
-			if (unit.Position == position)
+			if (unit.Position.Equals(position))
 			{
 				return unit; // Return the first unit found at the specified position
 			}
@@ -45,12 +45,12 @@ public class BoardState
 
 	public Tower GetTowerFromPosition(Vector2Int position)
 	{
-		if (BeginningPlayerTower != null && BeginningPlayerTower.Position == position)
+		if (BeginningPlayerTower != null && BeginningPlayerTower.Position.Equals(position))
 		{
 			return BeginningPlayerTower;
 		}
 
-		if (SecondPlayerTower != null && SecondPlayerTower.Position == position)
+		if (SecondPlayerTower != null && SecondPlayerTower.Position.Equals(position))
 		{
 			return SecondPlayerTower;
 		}

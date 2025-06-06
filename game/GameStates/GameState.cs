@@ -91,9 +91,11 @@ public class GameState : GameObjectList
         SpecialButton.Text = "Use_Special_Ability";
         SpecialButton.Clicked += (sender) =>
         {
+            Console.Write("button works");
             if (turnState == TurnStates.MyTurn && !actionUsedThisTurn)
             {
                 turnState = TurnStates.UnitSpecial;
+                Console.Write("button if statement works");
             }
         };
         Add(SpecialButton);
@@ -188,7 +190,7 @@ public class GameState : GameObjectList
         ColorAssignment(beginningPlayerTower, TeamColor.Blue);
         ColorAssignment(secondPlayerTower, TeamColor.Red);
 
-        BoardState startingBoardState = new BoardState(BeginningPlayerUnits, beginningPlayerTower, secondPlayerTower);
+        BoardState startingBoardState = new BoardState(turnOrder, beginningPlayerTower, secondPlayerTower);
 
         _gameBoard.SetStartingBoardState(startingBoardState);
     }
@@ -198,7 +200,7 @@ public class GameState : GameObjectList
     public override void Update(GameTime gameTime)
     {
         base.Update(gameTime);
-        if (turnTimeElapsed.ElapsedMilliseconds >= 12000) //12000 milliseconds = 2 minutes
+        if (turnTimeElapsed.ElapsedMilliseconds >= 120000) //12000 milliseconds = 2 minutes
         {
             EndTurn();
             Unit[] allUnits = new Unit[2];
@@ -389,26 +391,13 @@ public class GameState : GameObjectList
 
     public void SpecialAbility() //only selects 1 target
     {
+        Console.Write("attempting ability use");
         List<Vector2Int> TargetList = new List<Vector2Int>();
 
-        for (var i = 0; i < currentUnitAmount; i++)
-        {
-            if (mouseGridPos.Equals(turnOrder[i].Position))
-            {
-                TargetList.Add(mouseGridPos);
-            }
-        }
-
-        for (var i = 0; i < 2; i++)
-        {
-            if (mouseGridPos.Equals(allTowers[i].Position))
-            {
-                TargetList.Add(mouseGridPos);
-            }
-        }
+        TargetList.Add(mouseGridPos);
 
         var TargetArray = TargetList.ToArray();
-        SpecialActionInput specialActionInput = new SpecialActionInput(currentTurnInCycle, TargetArray, _gameBoard.BoardState);
+        SpecialActionInput specialActionInput = new SpecialActionInput(_selectedUnit, TargetArray, _gameBoard.BoardState);
         if (turnOrder[_selectedUnit].UnitType.SpecialAction.validTarget(specialActionInput))
         {
             SocketClient.Instance.SendDataPacket(new SpecialAbilityPacket()
@@ -609,7 +598,8 @@ public class GameState : GameObjectList
 
     public void HandleSpecialAbilityData(SpecialAbilityPacket specialAbilityPacket)
     {
-        SpecialActionInput specialActionInput = new SpecialActionInput(currentTurnInCycle, specialAbilityPacket.Targets, _gameBoard.BoardState);
+        Console.Write("HANDLING HAS BEEN REACHED");
+        SpecialActionInput specialActionInput = new SpecialActionInput(specialAbilityPacket.AbilityUserID, specialAbilityPacket.Targets, _gameBoard.BoardState);
         turnOrder[specialAbilityPacket.AbilityUserID].UnitType.SpecialAction.action(specialActionInput);
         EndAttackAction();
         turnOrder[specialAbilityPacket.AbilityUserID].UnitType.SpecialActionMaxUses--;
