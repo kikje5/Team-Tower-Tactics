@@ -50,11 +50,6 @@ namespace Blok3Game.GameStates
             _exitButton.Clicked += (sender) => GameEnvironment.instance.Exit();
             Add(_exitButton);
 
-            Button testDatabaseButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 75, GameEnvironment.Screen.Y / 2 + 200), 0.6f, "MenuButton");
-            testDatabaseButton.Text = "Test Database";
-            testDatabaseButton.Clicked += (sender) => testDatabase();
-            Add(testDatabaseButton);
-
         }
 
         public override void Reset()
