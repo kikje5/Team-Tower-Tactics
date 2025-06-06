@@ -21,7 +21,8 @@ public enum TurnStates
     MyTurn,
     UnitMoving,
     UnitAttacking,
-    LookingAtUnitStats
+    LookingAtUnitStats,
+    UnitSpecial
 }
 
 public enum TeamColor
@@ -57,6 +58,7 @@ public class GameState : GameObjectList
     TurnStates turnState = TurnStates.MyTurn;
     Vector2Int mouseGridPos;
     Button MoveButton;
+    Button SpecialButton;
     Button AttackButton;
     Button EndTurnButton;
 
@@ -83,6 +85,17 @@ public class GameState : GameObjectList
             }
         };
         Add(MoveButton);
+
+        SpecialButton = new Button(new Vector2(GameEnvironment.Screen.X / 4 - 50, GameEnvironment.Screen.Y / 2 + 200), 1f, "MenuButton");
+        SpecialButton.Text = "Use_Special_Ability";
+        SpecialButton.Clicked += (sender) =>
+        {
+            if (turnState == TurnStates.MyTurn && !actionUsedThisTurn)
+            {
+                turnState = TurnStates.UnitSpecial;
+            }
+        };
+        Add(SpecialButton);
 
         AttackButton = new Button(new Vector2(GameEnvironment.Screen.X / 4 - 50, GameEnvironment.Screen.Y / 2 + 100), 1f, "MenuButton");
         AttackButton.Text = "Attack_with_selected_Unit";
