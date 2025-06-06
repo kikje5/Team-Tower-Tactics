@@ -52,7 +52,7 @@ public class Unit : SpriteGameObject
     public SpriteSheet DeadSprite;
     //TODO: add array status effects
     public int StatusEffectsAmount;
-    public StatusEffect[] CurrentStatusEffects = new StatusEffect[99]; //Lazy for now :p
+    public StatusEffect[] CurrentStatusEffects = new StatusEffect[20]; //Lazy for now :p
     public Unit(UnitType unitType, Vector2Int position) : base(unitType.Sprite, 0, "", 0, false)
     {
         UnitType = unitType;
