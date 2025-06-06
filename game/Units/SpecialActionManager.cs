@@ -19,18 +19,18 @@ public class SpecialActionManager
 	{
 		SpecialActions = new Dictionary<UnitTypes, SpecialAction>
 		{
-			{ UnitTypes.Kamikaze, new SpecialAction(KamikazeAbility, (SpecialActionInput input) => TargetsAreValid(input)) },
+			{ UnitTypes.Kamikaze, new SpecialAction(KamikazeAbility, (SpecialActionInput input) => TargetsAreValid(input, 1, 1, true, false, false, false, false, false, false, false)) },
 			{ UnitTypes.FireFoot, new SpecialAction(null, (SpecialActionInput input) => TargetsAreValid(input)) },
 			{ UnitTypes.Assasin, new SpecialAction(null, (SpecialActionInput input) => TargetsAreValid(input)) },
 			{ UnitTypes.Teleporter, new SpecialAction(null, (SpecialActionInput input) => TargetsAreValid(input)) },
-			{ UnitTypes.Golem, new SpecialAction(GolemAbility, (SpecialActionInput input) => TargetsAreValid(input)) },
-			{ UnitTypes.Yeti, new SpecialAction(YetiAbility, (SpecialActionInput input) => TargetsAreValid(input)) },
-			{ UnitTypes.KnightGuy, new SpecialAction(KnightAbility, (SpecialActionInput input) => TargetsAreValid(input)) },
+			{ UnitTypes.Golem, new SpecialAction(GolemAbility, (SpecialActionInput input) => TargetsAreValid(input, 1, 1, true, false, false, false, false, false, false, false)) },
+			{ UnitTypes.Yeti, new SpecialAction(YetiAbility, (SpecialActionInput input) => TargetsAreValid(input, 1, 1, true, false, false, false, false, false, false, false)) },
+			{ UnitTypes.KnightGuy, new SpecialAction(KnightAbility, (SpecialActionInput input) => TargetsAreValid(input, 1, 1, false, false, false, true, false, false, false, false)) },
 			{ UnitTypes.TileInterupter, new SpecialAction(null, (SpecialActionInput input) => TargetsAreValid(input)) },
-			{ UnitTypes.Wizard, new SpecialAction(WizardAbility, (SpecialActionInput input) => TargetsAreValid(input)) },
+			{ UnitTypes.Wizard, new SpecialAction(WizardAbility, (SpecialActionInput input) => TargetsAreValid(input, 1, 1, false, false, false, false, false, true, false, false)) },
 			{ UnitTypes.WizardSummon, null },
-			{ UnitTypes.GreekGod, new SpecialAction(GreekGodAbility, (SpecialActionInput input) => TargetsAreValid(input)) },
-			{ UnitTypes.Reviver, new SpecialAction(ReviverAbility, (SpecialActionInput input) => TargetsAreValid(input)) }
+			{ UnitTypes.GreekGod, new SpecialAction(GreekGodAbility, (SpecialActionInput input) => TargetsAreValid(input, 1, 1, true, false, false, false, false, false, false, false)) },
+			{ UnitTypes.Reviver, new SpecialAction(ReviverAbility, (SpecialActionInput input) => TargetsAreValid(input, 1, 1, false, false, true, false, false, false, false, false )) }
 		};
 	}
 
