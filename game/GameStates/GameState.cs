@@ -177,8 +177,8 @@ public class GameState : GameObjectList
         Tower beginningPlayerTower = new Tower(new Vector2Int(1, 1), 15, 0, "Images/Towers/BlueTower");
         Tower secondPlayerTower = new Tower(new Vector2Int(6, 6), 15, 0, "Images/Towers/RedTower");
 
-        BeginningPlayerUnits[0] = new Unit(unitManager.Golem, new Vector2Int(4, 1)); //testing for knight guy :D
-        SecondPlayerUnits[0] = new Unit(unitManager.Yeti, new Vector2Int(5, 6));
+        BeginningPlayerUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(4, 1)); //testing for knight guy :D
+        SecondPlayerUnits[0] = new Unit(unitManager.KnightGuy, new Vector2Int(5, 6));
 
 
         turnOrder[0] = BeginningPlayerUnits[0];
