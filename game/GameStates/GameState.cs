@@ -53,7 +53,8 @@ public class GameState : GameObjectList
     Unit[] SecondPlayerUnits = new Unit[1];
     TileEffect[] tileEffects = new TileEffect[0];
     Tower[] allTowers = new Tower[2];
-
+    public bool SpecialPacketHasArived = false;
+    SpecialActionInput specialActionInputFromPacket;
     UnitManager unitManager = new UnitManager();
     TurnStates turnState = TurnStates.MyTurn;
     Vector2Int mouseGridPos;
@@ -207,6 +208,10 @@ public class GameState : GameObjectList
             allUnits[0] = BeginningPlayerUnits[0];
             allUnits[1] = SecondPlayerUnits[0];
             CheckWinConditions(allUnits, allTowers[1], allTowers[0], allUnits[_selectedUnit].TeamColor);
+        }
+        if (SpecialPacketHasArived)
+        {
+            OnSpecialPacketArival();
         }
     }
 
@@ -599,10 +604,17 @@ public class GameState : GameObjectList
     public void HandleSpecialAbilityData(SpecialAbilityPacket specialAbilityPacket)
     {
         Console.Write("HANDLING HAS BEEN REACHED");
-        SpecialActionInput specialActionInput = new SpecialActionInput(specialAbilityPacket.AbilityUserID, specialAbilityPacket.Targets, _gameBoard.BoardState);
-        turnOrder[specialAbilityPacket.AbilityUserID].UnitType.SpecialAction.action(specialActionInput);
+        SpecialPacketHasArived = true;
+        specialActionInputFromPacket = new SpecialActionInput(specialAbilityPacket.AbilityUserID, specialAbilityPacket.Targets, _gameBoard.BoardState);
+    }
+
+    public void OnSpecialPacketArival()
+    {
+        turnOrder[specialActionInputFromPacket.AbilityUserID].UnitType.SpecialAction.action(specialActionInputFromPacket);
+        turnOrder[specialActionInputFromPacket.AbilityUserID].UnitType.SpecialActionMaxUses--;
+        specialActionInputFromPacket = null;
+        SpecialPacketHasArived = false;
         EndAttackAction();
-        turnOrder[specialAbilityPacket.AbilityUserID].UnitType.SpecialActionMaxUses--;
     }
 
     public void HandleEndTurnData(EndTurnPacket endTurnData)

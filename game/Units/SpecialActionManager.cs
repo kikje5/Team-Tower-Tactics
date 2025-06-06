@@ -209,7 +209,7 @@ public class SpecialActionManager
 		Unit target = input.BoardState.GetUnitFromPosition(input.Targets[0]);
 		if (target == null || !target.IsAlive || target.TeamColor == self.TeamColor) return; //Checks if the target is a valid unit and is alive and is an enemy
 		target.StatusEffectsAmount++;
-		target.CurrentStatusEffects[target.StatusEffectsAmount] = new StatusEffect(1, 2);
+		target.CurrentStatusEffects[target.StatusEffectsAmount] = new StatusEffect(1, 2); //needs refrence
 		target.CurrentStatusEffects[target.StatusEffectsAmount].ApplyEffect(target);
 	}
 

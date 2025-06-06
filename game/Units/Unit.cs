@@ -29,6 +29,15 @@ public class Unit : SpriteGameObject
                 SpriteChanger(DeadSprite);
                 for (int i = 0; i < CurrentStatusEffects.Length; i++)
                 {
+                    if (CurrentStatusEffects[i] == null)
+                    {
+                        return; //null means all the ones after are also null because of how the statusses work so we return, not break/continue
+                    }
+                    if (CurrentStatusEffects[i].EffectIndex == 0)
+                    {
+                        continue; //already removed
+                    }
+
                     StatusRemover(CurrentStatusEffects[i]);
                 }
                 return; //Ends the function
@@ -43,7 +52,7 @@ public class Unit : SpriteGameObject
     public SpriteSheet DeadSprite;
     //TODO: add array status effects
     public int StatusEffectsAmount;
-    public StatusEffect[] CurrentStatusEffects;
+    public StatusEffect[] CurrentStatusEffects = new StatusEffect[99]; //Lazy for now :p
     public Unit(UnitType unitType, Vector2Int position) : base(unitType.Sprite, 0, "", 0, false)
     {
         UnitType = unitType;
@@ -164,6 +173,10 @@ public class Unit : SpriteGameObject
     {
         for (int i = 0; i < CurrentStatusEffects.Length; i++)
         {
+            if (CurrentStatusEffects == null)
+            {
+                return; //null means all the ones after are also null because of how the statusses work so we return, not break
+            }
             CurrentStatusEffects[i].Duration--;
             if (CurrentStatusEffects[i].Duration <= 0)
             {
