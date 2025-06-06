@@ -66,6 +66,7 @@ public class GameState : GameObjectList
 
     Rectangle[] _moveableTiles;
     Rectangle[] _attackableTiles;
+    Rectangle[] _specialTiles;
 
     private static readonly Texture2D SelectedUnitOverlay = GameEnvironment.AssetManager.GetSprite("Images/Tiles/TileOverlaySelectedUnit");
     private static readonly Texture2D AttackableTilesOverlay = GameEnvironment.AssetManager.GetSprite("Images/Tiles/TileOverlayAttack");
@@ -283,6 +284,14 @@ public class GameState : GameObjectList
                 spriteBatch.Draw(AttackableTilesOverlay, tile, Color.White);
             }
         }
+
+        if (turnState == TurnStates.UnitSpecial)
+        {
+            foreach (Rectangle tile in _specialTiles)
+            {
+                spriteBatch.Draw(MoveableTilesOverlay, tile, Color.Yellow);
+            }
+        }
     }
 
     //*Movement functions
@@ -448,6 +457,7 @@ public class GameState : GameObjectList
 
         SetReachableTiles();
         SetAttackableTiles();
+        SetSpecialAbilityTiles();
         moveUsedThisTurn = false;
         actionUsedThisTurn = false;
 
@@ -505,6 +515,36 @@ public class GameState : GameObjectList
             attackableTiles.Add(tileRectangle);
         }
         _attackableTiles = attackableTiles.ToArray();
+    }
+
+    private void SetSpecialAbilityTiles()
+    {
+        List<Rectangle> TilesToDraw = new List<Rectangle>();
+        List<Vector2Int> TargetList = new List<Vector2Int>();
+        for (int x = 0; x <= 8; x++)
+        {
+            for (int y = 0; y <= 8; y++)
+            {
+                Vector2Int gridPosition = new Vector2Int(x, y);
+                TargetList.Add(gridPosition);
+            }
+        }
+
+        var TargetArray = TargetList.ToArray();
+        foreach (Vector2Int tile in TargetArray)
+        {
+            var singleTile = new Vector2Int[1];
+            singleTile[0] = tile;
+            SpecialActionInput specialActionInput = new SpecialActionInput(_selectedUnit, singleTile, _gameBoard.BoardState);
+            if (turnOrder[_selectedUnit].UnitType.SpecialAction.validTarget(specialActionInput))
+            {
+                Vector2Int tileScreenPosition = _gameBoard.GridPositionToScreenPosition(tile);
+                Rectangle tileRectangle = new Rectangle(tileScreenPosition.X, tileScreenPosition.Y, MoveableTilesOverlay.Width, MoveableTilesOverlay.Height);
+                TilesToDraw.Add(tileRectangle);
+            }
+
+        }
+        _specialTiles = TilesToDraw.ToArray();
     }
 
 
