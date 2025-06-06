@@ -543,7 +543,6 @@ public class GameState : GameObjectList
                 Rectangle tileRectangle = new Rectangle(tileScreenPosition.X, tileScreenPosition.Y, MoveableTilesOverlay.Width, MoveableTilesOverlay.Height);
                 TilesToDraw.Add(tileRectangle);
             }
-
         }
         _specialTiles = TilesToDraw.ToArray();
     }
