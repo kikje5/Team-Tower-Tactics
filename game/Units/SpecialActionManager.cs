@@ -10,9 +10,7 @@ namespace Blok3Game.Units;
 
 public class SpecialActionManager
 {
-
 	public static SpecialActionManager instance = new SpecialActionManager();
-
 	public Dictionary<UnitTypes, SpecialAction> SpecialActions;
 
 	SpecialActionManager()
@@ -40,6 +38,24 @@ public class SpecialActionManager
 	//* helper functions for special actions
 
 	public static Vector2Int[] GetPositionsInRadius(Vector2Int center, int radius, int boardSizeX = 8, int boardSizeY = 8)
+	{
+		List<Vector2Int> positions = new List<Vector2Int>();
+		for (int x = -radius; x <= radius; x++)
+		{
+			for (int y = -radius; y <= radius; y++)
+			{
+				int newX = center.X + x;
+				int newY = center.Y + y;
+				if (newX >= 0 && newX < boardSizeX && newY >= 0 && newY < boardSizeY) //Checks if the position is within the board bounds
+				{
+					positions.Add(new Vector2Int(newX, newY));
+				}
+			}
+		}
+		return positions.ToArray();
+	}
+
+	public static Vector2Int[] GetPositionsInManhattanRadius(Vector2Int center, int radius, int boardSizeX = 8, int boardSizeY = 8)
 	{
 		List<Vector2Int> positions = new List<Vector2Int>();
 		for (int x = -radius; x <= radius; x++)
@@ -468,7 +484,7 @@ public class SpecialActionManager
 	// 	return reachableSquares.ToArray();
 	// }
 
-	public static void CreatePacket(bool isBeginningPlayer, int abilityUserID, Vector2Int mousePos)
+	public static void CreatePacket(bool isBeginningPlayer, int abilityUserID, Vector2Int target)
 	{
 		SocketClient.Instance.SendDataPacket(new SpecialAbilityPacket()
 		{
@@ -478,7 +494,7 @@ public class SpecialActionManager
 				IsBeginningPlayer = isBeginningPlayer
 			},
 			AbilityUserID = abilityUserID,
-			Targets = new Vector2Int[] { mousePos },
+			Targets = new Vector2Int[] { target },
 		});
 	}
 }
