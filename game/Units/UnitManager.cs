@@ -58,14 +58,14 @@ public class UnitManager
         Assasin = new UnitType("Assasin", null, UnitCoreClass.Attack, 15, 6, 0, 18, 3, 1, 3, SpecialActions[UnitTypes.Assasin], 1, 6);
         Teleporter = new UnitType("Teleporter", null, UnitCoreClass.Attack, 10, 8, 0, 19, 4, 1, 1, SpecialActions[UnitTypes.Teleporter], 1, 0);
 
-        Golem = new UnitType("Golem", null, UnitCoreClass.Defence, 5, 20, 5, 8, 1, 1, 1, SpecialActions[UnitTypes.Golem], 1, 3);
-        Yeti = new UnitType("Yeti", null, UnitCoreClass.Defence, 5, 20, 5, 6, 1, 1, 2, SpecialActions[UnitTypes.Yeti], 1, 3);
+        Golem = new UnitType("Golem", "Images/Units/BlueKamikaze", UnitCoreClass.Defence, 5, 20, 5, 8, 1, 1, 1, SpecialActions[UnitTypes.Golem], 1, 3);
+        Yeti = new UnitType("Yeti", "Images/Units/BlueKamikaze", UnitCoreClass.Defence, 5, 20, 5, 6, 1, 1, 2, SpecialActions[UnitTypes.Yeti], 1, 3);
         KnightGuy = new UnitType("KnightGuy", "Images/Units/RedKnight", UnitCoreClass.Defence, 10, 20, 5, 5, 2, 1, 1, SpecialActions[UnitTypes.KnightGuy], 1, 1);
 
         TileInterupter = new UnitType("TileInterupter", null, UnitCoreClass.Support, 5, 13, 2, 13, 2, 1, 1, SpecialActions[UnitTypes.TileInterupter], 1, 0);
-        Wizard = new UnitType("Wizard", null, UnitCoreClass.Support, 5, 12, 2, 12, 1, 1, 1, SpecialActions[UnitTypes.Wizard], 1, 4);
-        GreekGod = new UnitType("GreekGod", null, UnitCoreClass.Support, 5, 12, 2, 11, 2, 1, 2, SpecialActions[UnitTypes.GreekGod], 1, 3);
-        Reviver = new UnitType("Reviver", null, UnitCoreClass.Support, 5, 10, 3, 7, 2, 1, 20, SpecialActions[UnitTypes.Reviver], 1, 2);
+        Wizard = new UnitType("Wizard", "Images/Units/BlueKamikaze", UnitCoreClass.Support, 5, 12, 2, 12, 1, 1, 1, SpecialActions[UnitTypes.Wizard], 1, 4);
+        GreekGod = new UnitType("GreekGod", "Images/Units/BlueKamikaze", UnitCoreClass.Support, 5, 12, 2, 11, 2, 1, 2, SpecialActions[UnitTypes.GreekGod], 1, 3);
+        Reviver = new UnitType("Reviver", "Images/Units/BlueKamikaze", UnitCoreClass.Support, 5, 10, 3, 7, 2, 1, 20, SpecialActions[UnitTypes.Reviver], 1, 2);
 
         WizardSummon = new UnitType("Skeleton", null, UnitCoreClass.Support, 5, 5, 0, 0, 2, 1, 0, null, 1, 0);
         //All units currently only have an attack range of 1

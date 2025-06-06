@@ -41,6 +41,7 @@ public class GameState : GameObjectList
     private Rectangle _selectedUnitRectangle;
     int currentTurnInCycle = 0; //goes from 0 to 5 for array
     bool moveUsedThisTurn = false;
+    public bool turnEndedSPECIALBRANCHDUPLICATE = false;
     Stopwatch turnTimeElapsed = new Stopwatch();
     /*I used a stopwatch instead of a timer because it allows me to access the elapsed time (which a Timer does'nt do)
     This is important because we can use it to warn a player about their turn time and show them the time left
@@ -176,8 +177,8 @@ public class GameState : GameObjectList
         Tower beginningPlayerTower = new Tower(new Vector2Int(1, 1), 15, 0, "Images/Towers/BlueTower");
         Tower secondPlayerTower = new Tower(new Vector2Int(6, 6), 15, 0, "Images/Towers/RedTower");
 
-        BeginningPlayerUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(4, 1)); //testing for knight guy :D
-        SecondPlayerUnits[0] = new Unit(unitManager.KnightGuy, new Vector2Int(5, 6));
+        BeginningPlayerUnits[0] = new Unit(unitManager.Golem, new Vector2Int(4, 1)); //testing for knight guy :D
+        SecondPlayerUnits[0] = new Unit(unitManager.Yeti, new Vector2Int(5, 6));
 
 
         turnOrder[0] = BeginningPlayerUnits[0];
@@ -212,6 +213,10 @@ public class GameState : GameObjectList
         if (SpecialPacketHasArived)
         {
             OnSpecialPacketArival();
+        }
+        if (turnEndedSPECIALBRANCHDUPLICATE)
+        {
+            TurnEndUpdateDUPLICATE();
         }
     }
 
@@ -561,9 +566,19 @@ public class GameState : GameObjectList
         allUnits[0] = BeginningPlayerUnits[0];
         allUnits[1] = SecondPlayerUnits[0];
         CheckWinConditions(allUnits, allTowers[1], allTowers[0], allUnits[_selectedUnit].TeamColor);
+        turnEndedSPECIALBRANCHDUPLICATE = true;
+
         NextTurn();
     }
 
+    private void TurnEndUpdateDUPLICATE()
+    {
+        turnEndedSPECIALBRANCHDUPLICATE = false;
+        foreach (var unit in turnOrder)
+        {
+            unit.StatusDurationManaging();
+        }
+    }
 
     public void NextTurn()
     //If the currentTurnInCycle equals 6, it means all units(0 to 5) took their turn

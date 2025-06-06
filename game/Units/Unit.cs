@@ -51,7 +51,7 @@ public class Unit : SpriteGameObject
     public SpriteSheet AliveSprite;
     public SpriteSheet DeadSprite;
     //TODO: add array status effects
-    public int StatusEffectsAmount;
+    public int StatusEffectsAmount = -1; //will become 0 for first effect
     public StatusEffect[] CurrentStatusEffects = new StatusEffect[20]; //Lazy for now :p
     public Unit(UnitType unitType, Vector2Int position) : base(unitType.Sprite, 0, "", 0, false)
     {
@@ -173,7 +173,7 @@ public class Unit : SpriteGameObject
     {
         for (int i = 0; i < CurrentStatusEffects.Length; i++)
         {
-            if (CurrentStatusEffects == null)
+            if (CurrentStatusEffects[i] == null)
             {
                 return; //null means all the ones after are also null because of how the statusses work so we return, not break
             }
