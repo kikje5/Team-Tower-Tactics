@@ -225,6 +225,10 @@ public class GameState : GameObjectList
                 AttackUnit();
                 AttackTower();
             }
+            if (turnState == TurnStates.UnitSpecial)
+            {
+                SpecialAbility();
+            }
         }
     }
 
@@ -380,6 +384,46 @@ public class GameState : GameObjectList
         turnState = TurnStates.MyTurn;
         setSelectedUnit(currentTurnInCycle);
         return false;
+    }
+
+    public void SpecialAbility() //only selects 1 target
+    {
+        List<Vector2Int> TargetList = new List<Vector2Int>();
+
+        for (var i = 0; i < currentUnitAmount; i++)
+        {
+            if (mouseGridPos.Equals(turnOrder[i].Position))
+            {
+                TargetList.Add(mouseGridPos);
+            }
+        }
+
+        for (var i = 0; i < 2; i++)
+        {
+            if (mouseGridPos.Equals(allTowers[i].Position))
+            {
+                TargetList.Add(mouseGridPos);
+            }
+        }
+
+        var TargetArray = TargetList.ToArray();
+        SpecialActionInput specialActionInput = new SpecialActionInput(currentTurnInCycle, TargetArray, _gameBoard.BoardState);
+        if (turnOrder[_selectedUnit].UnitType.SpecialAction.validTarget(specialActionInput))
+        {
+            SocketClient.Instance.SendDataPacket(new SpecialAbilityPacket()
+            {
+                GameData = new GameData()
+                {
+                    RoomId = SocketClient.Instance.RoomId,
+                    IsBeginningPlayer = _isBeginningPlayer
+                },
+                AbilityUserID = _selectedUnit,
+                Targets = TargetArray
+            });
+            Console.Write("Ability used");
+            return;
+        }
+        turnState = TurnStates.MyTurn;
     }
 
     public void EndAttackAction()
