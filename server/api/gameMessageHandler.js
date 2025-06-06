@@ -10,6 +10,7 @@ class GameMessageHandler extends MessageHandler {
     this.#handleIncomingAttackMessages(socket);
     this.#handleIncomingEndTurnMessages(socket);
     this.#handleIncomingGameResultMessages(socket);
+    this.#handleIncomingAbilityMessages(socket);
   }
 
   #handleIncomingStartGameMessages(socket) {
@@ -78,6 +79,16 @@ class GameMessageHandler extends MessageHandler {
       // sockets[1].emit("Attack", data);
     });
   }
+
+  #handleIncomingAbilityMessages(socket) {
+    socket.on("Special", async (data) => {
+      this._io.emit("Special", data);
+      // var sockets = await this._io.in(data.roomId).fetchSockets();
+      // sockets[0].emit("Attack", data);
+      // sockets[1].emit("Attack", data);
+    });
+  }
+
   #handleIncomingEndTurnMessages(socket) {
     socket.on('EndTurn', (data) => {
       console.log('EndTurn received from:', data.TeamColor);
