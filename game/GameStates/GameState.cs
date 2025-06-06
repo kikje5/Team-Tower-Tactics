@@ -74,6 +74,7 @@ public class GameState : GameObjectList
         SocketClient.Instance.SubscribeToDataPacket<MovementData>(HandleMovementData);
         SocketClient.Instance.SubscribeToDataPacket<AttackPacket>(HandleAttackData);
         SocketClient.Instance.SubscribeToDataPacket<EndTurnPacket>(HandleEndTurnData);
+        SocketClient.Instance.SubscribeToDataPacket<SpecialAbilityPacket>(HandleSpecialAbilityData);
 
         MoveButton = new Button(new Vector2(GameEnvironment.Screen.X / 4 - 50, GameEnvironment.Screen.Y / 2 - 100), 1f, "MenuButton");
         MoveButton.Text = "Move_Selected_Unit";
@@ -604,6 +605,14 @@ public class GameState : GameObjectList
         Vector2Int TargetPosition = new Vector2Int(attackData.X, attackData.Y);
         PreformAttack(TargetPosition, attackData);
         EndAttackAction();
+    }
+
+    public void HandleSpecialAbilityData(SpecialAbilityPacket specialAbilityPacket)
+    {
+        SpecialActionInput specialActionInput = new SpecialActionInput(currentTurnInCycle, specialAbilityPacket.Targets, _gameBoard.BoardState);
+        turnOrder[specialAbilityPacket.AbilityUserID].UnitType.SpecialAction.action(specialActionInput);
+        EndAttackAction();
+        turnOrder[specialAbilityPacket.AbilityUserID].UnitType.SpecialActionMaxUses--;
     }
 
     public void HandleEndTurnData(EndTurnPacket endTurnData)
