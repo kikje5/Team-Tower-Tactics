@@ -289,7 +289,7 @@ public class GameState : GameObjectList
         {
             foreach (Rectangle tile in _specialTiles)
             {
-                spriteBatch.Draw(MoveableTilesOverlay, tile, Color.Yellow);
+                spriteBatch.Draw(MoveableTilesOverlay, tile, Color.Yellow); //Does not have its own overlay texture
             }
         }
     }
@@ -411,12 +411,13 @@ public class GameState : GameObjectList
     public void SpecialAbility() //only selects 1 target
     {
         Console.Write("attempting ability use");
-        List<Vector2Int> TargetList = new List<Vector2Int>();
 
-        TargetList.Add(mouseGridPos);
+        List<Vector2Int> targetList = new List<Vector2Int>();
+        targetList.Add(mouseGridPos);
+        var targetArray = targetList.ToArray();
 
-        var TargetArray = TargetList.ToArray();
-        SpecialActionInput specialActionInput = new SpecialActionInput(_selectedUnit, TargetArray, _gameBoard.BoardState);
+        SpecialActionInput specialActionInput = new SpecialActionInput(_selectedUnit, targetArray, _gameBoard.BoardState);
+
         if (turnOrder[_selectedUnit].UnitType.SpecialAction.validTarget(specialActionInput))
         {
             SocketClient.Instance.SendDataPacket(new SpecialAbilityPacket()
@@ -427,7 +428,7 @@ public class GameState : GameObjectList
                     IsBeginningPlayer = _isBeginningPlayer
                 },
                 AbilityUserID = _selectedUnit,
-                Targets = TargetArray
+                Targets = targetArray
             });
             Console.Write("Ability used");
             return;
