@@ -55,8 +55,6 @@ namespace BaseProject
 
             GameStateManager.SwitchTo(GameStateManager.TITLE_SCREEN);
 
-            GameStateManager.SwitchTo(GameStateManager.GAME_STATE);
-
 
             // GameStateManager.SwitchTo(GameStateManager.LOBBY_JOIN_OR_CREATE_STATE);
 
