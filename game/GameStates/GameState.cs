@@ -497,9 +497,9 @@ public class GameState : GameObjectList
                 X = mouseGridPos.X,
                 Y = mouseGridPos.Y
             });
+            return true;
         }
-        //TODO: Add an if statement to check CheckIfMovementTargetIsValid (to see if the target space is in movement reach)
-        return true;
+        return false;
     }
 
     private void HandleMovementData(MovementData movementData)
