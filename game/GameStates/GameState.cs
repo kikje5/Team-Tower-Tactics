@@ -18,6 +18,7 @@ namespace Blok3Game.GameStates;
 
 public enum TurnStates
 {
+    UnitPlacementState,
     OpponentsTurn,
     MyTurn,
     UnitMoving,
@@ -49,7 +50,7 @@ public class GameState : GameObjectList
     the Timer only lets us activate a function when it reaches 0, the Stopwatch lets us use an if statement to activate functions at seperate moments
     And we can use the timeElapsed as to show the remaining turnTime (timeLeft = maxTurnTime - turnTimeElapsed.ElapsedMilliseconds*/
     bool actionUsedThisTurn = false;
-    int currentUnitAmount = 2;
+    int currentUnitAmount = 6;
     Unit[] turnOrder = new Unit[2];
     Unit[] BeginningPlayerUnits = new Unit[1];
     Unit[] SecondPlayerUnits = new Unit[1];
@@ -337,10 +338,6 @@ public class GameState : GameObjectList
         if (turnTimeElapsed.ElapsedMilliseconds >= 120000) //12000 milliseconds = 2 minutes
         {
             EndTurn();
-            Unit[] allUnits = new Unit[2];
-            allUnits[0] = BeginningPlayerUnits[0];
-            allUnits[1] = SecondPlayerUnits[0];
-            CheckWinConditions(allUnits, allTowers[1], allTowers[0], allUnits[_selectedUnit].TeamColor);
         }
         if (SpecialPacketHasArived)
         {
@@ -487,18 +484,21 @@ public class GameState : GameObjectList
                 return false;
             }
         }
-        //TODO: Add an if statement to check CheckIfMovementTargetIsValid (to see if the target space is in movement reach)
-        SocketClient.Instance.SendDataPacket(new MovementData()
+        if (turnOrder[_selectedUnit].CheckIfMovementTargetIsValid(mouseGridPos))
         {
-            GameData = new GameData()
+            SocketClient.Instance.SendDataPacket(new MovementData()
             {
-                RoomId = SocketClient.Instance.RoomId,
-                IsBeginningPlayer = _isBeginningPlayer
-            },
-            UnitId = _selectedUnit,
-            X = mouseGridPos.X,
-            Y = mouseGridPos.Y
-        });
+                GameData = new GameData()
+                {
+                    RoomId = SocketClient.Instance.RoomId,
+                    IsBeginningPlayer = _isBeginningPlayer
+                },
+                UnitId = _selectedUnit,
+                X = mouseGridPos.X,
+                Y = mouseGridPos.Y
+            });
+        }
+        //TODO: Add an if statement to check CheckIfMovementTargetIsValid (to see if the target space is in movement reach)
         return true;
     }
 
@@ -509,6 +509,8 @@ public class GameState : GameObjectList
         turnState = TurnStates.MyTurn;
         moveUsedThisTurn = true;
         UpdateSelectedUnitRectangle();
+        SetReachableTiles();
+        SetAttackableTiles();
     }
 
     //* Attack functions
@@ -542,6 +544,7 @@ public class GameState : GameObjectList
                     });
 
                     Console.Write("Enemy hit");
+                    turnState = TurnStates.MyTurn;
                     return true;
                 }
             }
@@ -571,12 +574,13 @@ public class GameState : GameObjectList
                     });
 
                     Console.Write("Tower hit" + allTowers[i].TowerCurrentHP);
+                    turnState = TurnStates.MyTurn;
                     return true;
                 }
             }
         }
         turnState = TurnStates.MyTurn;
-        setSelectedUnit(currentTurnInCycle);
+        //setSelectedUnit(currentTurnInCycle); I dont think it should preform this here...
         return false;
     }
 
@@ -610,7 +614,7 @@ public class GameState : GameObjectList
 
     public void EndAttackAction()
     {
-        turnState = TurnStates.MyTurn;
+        //turnState = TurnStates.MyTurn;
         actionUsedThisTurn = true;
     }
 
@@ -619,13 +623,12 @@ public class GameState : GameObjectList
     private bool setSelectedUnit(int unitToSelect)
     {
         Console.WriteLine("trying to select unit: " + unitToSelect);
-        if (unitToSelect < 0 || unitToSelect > turnOrder.Length)
+        if (unitToSelect < 0 || unitToSelect >= turnOrder.Length)
         {
             return false;
         }
 
         _selectedUnit = unitToSelect;
-
         UpdateSelectedUnitRectangle();
 
         SetReachableTiles();
@@ -666,11 +669,26 @@ public class GameState : GameObjectList
             {
                 continue;
             }
+            if (tile.X < 0 || tile.X >= _gameBoard.BoardSize.X || tile.Y < 0 || tile.Y >= _gameBoard.BoardSize.Y)
+            {
+                continue;
+            }
+
             Vector2Int tileScreenPosition = _gameBoard.GridPositionToScreenPosition(tile);
             Rectangle tileRectangle = new Rectangle(tileScreenPosition.X, tileScreenPosition.Y, MoveableTilesOverlay.Width, MoveableTilesOverlay.Height);
             moveableTiles.Add(tileRectangle);
         }
         _moveableTiles = moveableTiles.ToArray();
+
+        if (_moveableTiles.Length == 0) //No tiles that can be moved to
+        {
+            _noValidMoveTarget = true;
+        }
+        else
+        {
+            _noValidMoveTarget = false;
+        }
+
     }
 
     private void SetAttackableTiles()
@@ -683,11 +701,25 @@ public class GameState : GameObjectList
             {
                 continue;
             }
+            if (tile.X < 0 || tile.X >= _gameBoard.BoardSize.X || tile.Y < 0 || tile.Y >= _gameBoard.BoardSize.Y)
+            {
+                continue;
+            }
+
             Vector2Int tileScreenPosition = _gameBoard.GridPositionToScreenPosition(tile);
             Rectangle tileRectangle = new Rectangle(tileScreenPosition.X, tileScreenPosition.Y, MoveableTilesOverlay.Width, MoveableTilesOverlay.Height);
             attackableTiles.Add(tileRectangle);
         }
         _attackableTiles = attackableTiles.ToArray();
+
+        if (_attackableTiles.Length == 0) //No tiles that can be attacked
+        {
+            _noValidAttackTarget = true;
+        }
+        else
+        {
+            _noValidAttackTarget = false;
+        }
     }
 
     private void SetSpecialAbilityTiles()
@@ -722,20 +754,21 @@ public class GameState : GameObjectList
 
     public void ColorAssignment(Unit[] targetUnitArray, TeamColor teamColor)
     {
-        for (var i = 0; i < 1; i++) //1 should be 3, but right now we are testing with 2 units on the board
+        for (var i = 0; i < targetUnitArray.Length; i++) //1 should be 3, but right now we are testing with 2 units on the board
         {
             targetUnitArray[i].TeamColor = teamColor;
         }
     }
 
-    public void ColorAssignment(Tower targetTower, TeamColor teamColor)
-    {
-        targetTower.TeamColor = teamColor;
-    }
-
     public void ColorAssignment(Unit targetUnit, TeamColor teamColor)
     {
         targetUnit.TeamColor = teamColor;
+    }
+
+
+    public void ColorAssignment(Tower targetTower, TeamColor teamColor)
+    {
+        targetTower.TeamColor = teamColor;
     }
 
 
@@ -780,9 +813,10 @@ public class GameState : GameObjectList
         moveUsedThisTurn = false;
         turnTimeElapsed.Restart();
 
-        Unit[] allUnits = new Unit[2];
-        allUnits[0] = BeginningPlayerUnits[0];
-        allUnits[1] = SecondPlayerUnits[0];
+        List<Unit> allUnitsList = new List<Unit>();
+        allUnitsList.AddRange(BeginningPlayerUnits);
+        allUnitsList.AddRange(SecondPlayerUnits);
+        Unit[] allUnits = allUnitsList.Where(u => u != null).ToArray();
         CheckWinConditions(allUnits, allTowers[1], allTowers[0], allUnits[_selectedUnit].TeamColor);
         turnEndedSPECIALBRANCHDUPLICATE = true;
 
@@ -807,6 +841,7 @@ public class GameState : GameObjectList
         {
             currentTurnInCycle = 0; //resets cycle
         }
+        turnOrderBar.SelectEntry(currentTurnInCycle); //Updates the turnOrderBar to show the current unit
         setSelectedUnit(currentTurnInCycle);
 
         if (!turnOrder[currentTurnInCycle].IsAlive && NextTurnFailSafe()) //If the enemy is Dead, repeats this function to skip their turn
@@ -884,7 +919,16 @@ public class GameState : GameObjectList
     }
     public bool CheckWinConditions(Unit[] allUnits, Tower opponentTower, Tower myTower, TeamColor playerTeam)
     {
-
+        if (opponentTower == null)
+        {
+            Console.WriteLine("CheckWinconditions: opponentTower is null!");
+            return false;
+        }
+        if (myTower == null)
+        {
+            Console.WriteLine("CheckWinconditions: opponentTower is null!");
+            return false;
+        }
         // Red losses.
         if (opponentTower.TowerCurrentHP <= 0)
         {
