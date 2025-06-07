@@ -94,7 +94,7 @@ namespace Blok3Game.GameStates
 			_kamikazeFrame.Origin = new Vector2(_kamikazeFrame.Width / 2, _kamikazeFrame.Height / 2);
 			_kamikazeFrame.Scale = 2f;
 
-			UnitType banshee = _unitManager.Banshee;
+			UnitType banshee = _unitManager.Golem;
 			_bansheeFrame = new SpriteGameObject("Images/Units/Banshee", 0, "_bansheeFrame");
 			_bansheeFrame.Origin = new Vector2(_bansheeFrame.Width / 2, _bansheeFrame.Height / 2);
 			_bansheeFrame.Scale = 2f;

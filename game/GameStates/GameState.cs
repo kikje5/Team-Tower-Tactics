@@ -12,6 +12,7 @@ using Blok3Game.Engine.JSON;
 using Blok3Game.Engine.SocketIOClient;
 using System.Timers;
 using System.Diagnostics;
+using System.Linq;
 
 namespace Blok3Game.GameStates;
 
@@ -63,6 +64,17 @@ public class GameState : GameObjectList
     Button SpecialButton;
     Button AttackButton;
     Button EndTurnButton;
+    private Rectangle _transparentSquare;
+    private Color _transparentSquareColor;
+    private Texture2D _textureTransparentSquare;
+    SpriteFont spriteFont = GameEnvironment.AssetManager.Content.Load<SpriteFont>("Fonts/SpriteFont");
+    private TextGameObject _noValidMoveTargetText;
+    private TextGameObject _noValidAttackTargetText;
+    private bool _noValidMoveTarget = false;
+
+    TurnOrderBar turnOrderBar;
+    private bool _newTurnOrder = false;
+    private bool _noValidAttackTarget = false;
 
     Rectangle[] _moveableTiles;
     Rectangle[] _attackableTiles;
@@ -71,6 +83,14 @@ public class GameState : GameObjectList
     private static readonly Texture2D SelectedUnitOverlay = GameEnvironment.AssetManager.GetSprite("Images/Tiles/TileOverlaySelectedUnit");
     private static readonly Texture2D AttackableTilesOverlay = GameEnvironment.AssetManager.GetSprite("Images/Tiles/TileOverlayAttack");
     private static readonly Texture2D MoveableTilesOverlay = GameEnvironment.AssetManager.GetSprite("Images/Tiles/TileOverlayMovement");
+
+    private List<PlacedGamePieces> _placedGamePieces;
+    private BoardState _boardState;
+
+
+    public UnitInfoBox InfoBox;
+    //SpriteFont spriteFont = GameEnvironment.AssetManager.Content.Load<SpriteFont>("Fonts/SpriteFont");
+
 
     public GameState() : base()
     {
@@ -133,7 +153,7 @@ public class GameState : GameObjectList
 
         _gameBoard = new GameBoard(startingBoardState);
 
-        SetStartingBoard();
+        //SetStartingBoard();
 
         Vector2Int ScreenMinusBoard = new Vector2Int(GameEnvironment.Screen) - _gameBoard.BoardSize * _gameBoard.TileSize;
         Vector2Int newBoardPosition = ScreenMinusBoard - new Vector2Int(ScreenMinusBoard.Y / 2, ScreenMinusBoard.Y / 4);
@@ -143,9 +163,112 @@ public class GameState : GameObjectList
 
         int unitArraySize = currentUnitAmount;
 
-        setSelectedUnit(currentTurnInCycle);
+        turnOrderBar = new TurnOrderBar(new Vector2(newBoardPosition.X, 8));
+        Add(turnOrderBar);
+
+        //setSelectedUnit(currentTurnInCycle);
 
         turnTimeElapsed.Start();
+
+        _transparentSquare = new Rectangle(0, 0, 1000, 1000);
+        _transparentSquareColor = new Color(0, 0, 0, 0.5f);
+        _textureTransparentSquare = new Texture2D(GameEnvironment.instance.GraphicsDevice, 1, 1);
+        _textureTransparentSquare.SetData(new[] { _transparentSquareColor });
+
+        _noValidMoveTargetText = new TextGameObject("Fonts/SpriteFont", 1, "usernameLabel"); //placeHolder
+        _noValidMoveTargetText.Position = new Vector2(GameEnvironment.Screen.X / 2, GameEnvironment.Screen.Y / 2);
+        _noValidMoveTargetText.Color = Color.White;
+        _noValidMoveTargetText.Text = "You can not move anywhere";
+
+        _noValidAttackTargetText = new TextGameObject("Fonts/SpriteFont", 1, "usernameLabel"); //placeHolder
+        _noValidAttackTargetText.Position = new Vector2(GameEnvironment.Screen.X / 2, GameEnvironment.Screen.Y / 2);
+        _noValidAttackTargetText.Color = Color.White;
+        _noValidAttackTargetText.Text = "You can not attack anything";
+
+    }
+
+    public void SetupGame(List<PlacedGamePieces> placedPieces, BoardState boardState)
+    {
+        _placedGamePieces = placedPieces;
+        _boardState = boardState;
+
+        List<Unit> Units = new List<Unit>();
+
+        Tower beginningTower = null;
+        Tower secondTower = null;
+
+        foreach (var placedPiece in _placedGamePieces)
+        {
+            if (placedPiece.IsTower)
+            {
+                Tower tower = new Tower(placedPiece.GridPosition, 15, 0, placedPiece.SpriteName);
+                ColorAssignment(tower, placedPiece.Team);
+
+                if (placedPiece.Team == TeamColor.Blue)
+                {
+                    beginningTower = tower;
+                }
+
+                else if (placedPiece.Team == TeamColor.Red)
+                {
+                    secondTower = tower;
+                }
+            }
+            else
+            {
+                Unit unit = new Unit(placedPiece.UnitType, placedPiece.GridPosition);
+                ColorAssignment(unit, placedPiece.Team);
+
+                Units.Add(unit);
+            }
+        }
+
+        BeginningPlayerUnits = Units.Where(x => x.TeamColor == TeamColor.Blue).ToArray();
+        SecondPlayerUnits = Units.Where(x => x.TeamColor == TeamColor.Red).ToArray();
+
+        if (allTowers == null || allTowers.Length != 2)
+        {
+            allTowers = new Tower[2];
+        }
+
+        allTowers[0] = beginningTower;
+        allTowers[1] = secondTower;
+
+        BoardState startingBoardState = new BoardState(Units.ToArray(), beginningTower, secondTower);
+        _gameBoard.SetStartingBoardState(startingBoardState);
+
+        List<Unit> turnList = new List<Unit>();
+
+        // Add units of both players.
+        foreach (var unit in BeginningPlayerUnits)
+        {
+            if (unit != null)
+            {
+                turnList.Add(unit);
+            }
+        }
+
+        foreach (var unit in SecondPlayerUnits)
+        {
+            if (unit != null)
+            {
+                turnList.Add(unit);
+            }
+        }
+
+        turnOrder = new Unit[turnList.Count];
+        for (int i = 0; i < turnList.Count; i++)
+        {
+            turnOrder[i] = turnList[i];
+        }
+
+        _newTurnOrder = true;
+
+        if (turnOrder.Length > 0)
+        {
+            setSelectedUnit(0);
+        }
+
     }
 
     //* Starting functions
@@ -166,6 +289,7 @@ public class GameState : GameObjectList
         }
 
         SortTurnOrder(turnOrder);
+        _newTurnOrder = true;
 
         setSelectedUnit(0);
 
@@ -173,35 +297,42 @@ public class GameState : GameObjectList
         unitManager.gameState = this;
     }
 
-    private void SetStartingBoard()
-    {
-        Tower beginningPlayerTower = new Tower(new Vector2Int(1, 1), 15, 0, "Images/Towers/BlueTower");
-        Tower secondPlayerTower = new Tower(new Vector2Int(6, 6), 15, 0, "Images/Towers/RedTower");
+    // private void SetStartingBoard()
+    // {
+    //     Tower beginningPlayerTower = new Tower(new Vector2Int(1, 1), 15, 0, "Images/Towers/BlueTower");
+    //     Tower secondPlayerTower = new Tower(new Vector2Int(6, 6), 15, 0, "Images/Towers/RedTower");
 
-        BeginningPlayerUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(4, 1)); //testing for knight guy :D
-        SecondPlayerUnits[0] = new Unit(unitManager.KnightGuy, new Vector2Int(5, 6));
+    //     BeginningPlayerUnits[0] = new Unit(unitManager.Kamikaze, new Vector2Int(4, 1)); //testing for knight guy :D
+    //     SecondPlayerUnits[0] = new Unit(unitManager.KnightGuy, new Vector2Int(5, 6));
 
 
-        turnOrder[0] = BeginningPlayerUnits[0];
-        turnOrder[1] = SecondPlayerUnits[0];
+    //     turnOrder[0] = BeginningPlayerUnits[0];
+    //     turnOrder[1] = SecondPlayerUnits[0];
 
-        allTowers[0] = beginningPlayerTower;
-        allTowers[1] = secondPlayerTower;
+    //     allTowers[0] = beginningPlayerTower;
+    //     allTowers[1] = secondPlayerTower;
 
-        ColorAssignment(BeginningPlayerUnits, TeamColor.Blue);
-        ColorAssignment(SecondPlayerUnits, TeamColor.Red);
-        ColorAssignment(beginningPlayerTower, TeamColor.Blue);
-        ColorAssignment(secondPlayerTower, TeamColor.Red);
+    //     ColorAssignment(BeginningPlayerUnits, TeamColor.Blue);
+    //     ColorAssignment(SecondPlayerUnits, TeamColor.Red);
+    //     ColorAssignment(beginningPlayerTower, TeamColor.Blue);
+    //     ColorAssignment(secondPlayerTower, TeamColor.Red);
 
-        BoardState startingBoardState = new BoardState(turnOrder, beginningPlayerTower, secondPlayerTower);
+    //     BoardState startingBoardState = new BoardState(turnOrder, beginningPlayerTower, secondPlayerTower);
 
-        _gameBoard.SetStartingBoardState(startingBoardState);
-    }
+    //     _gameBoard.SetStartingBoardState(startingBoardState);
+    // }
 
     //* IGameLoopObject functions
 
     public override void Update(GameTime gameTime)
     {
+        if (_newTurnOrder)
+        {
+            turnOrderBar.ClearEntries();
+            turnOrderBar.AddEntries(turnOrder);
+            _newTurnOrder = false;
+        }
+
         base.Update(gameTime);
         if (turnTimeElapsed.ElapsedMilliseconds >= 120000) //12000 milliseconds = 2 minutes
         {
@@ -248,7 +379,7 @@ public class GameState : GameObjectList
 
     public override void Reset()
     {
-        SetStartingBoard();
+        //SetStartingBoard();
     }
 
     //* Draw functions
@@ -257,6 +388,47 @@ public class GameState : GameObjectList
     {
         base.Draw(gameTime, spriteBatch);
         DrawUI(spriteBatch);
+        if (InfoBox != null && (turnState == TurnStates.OpponentsTurn || turnState == TurnStates.MyTurn))
+        {
+            InfoBox.Draw(gameTime, spriteBatch);
+        }
+
+        if (turnState == TurnStates.UnitAttacking && _noValidAttackTarget)
+        {
+            spriteBatch.Draw(_textureTransparentSquare, _transparentSquare, _transparentSquareColor);
+            // _noValidAttackTargetText.Draw(gameTime, spriteBatch);
+            spriteBatch.DrawString(spriteFont, "You can not attack anything", new Vector2(GameEnvironment.Screen.X / 2 - 100, GameEnvironment.Screen.Y / 2), Color.White, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
+        }
+
+        if (turnState == TurnStates.UnitMoving && _noValidMoveTarget)
+        {
+            spriteBatch.Draw(_textureTransparentSquare, _transparentSquare, _transparentSquareColor);
+            //_noValidMoveTargetText.Draw(gameTime, spriteBatch);
+            spriteBatch.DrawString(spriteFont, "You can not move anywhere", new Vector2(GameEnvironment.Screen.X / 2 - 100, GameEnvironment.Screen.Y / 2), Color.White, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
+        }
+        //Half of turn time has passed warning
+        if (turnTimeElapsed.ElapsedMilliseconds >= 60000 && turnTimeElapsed.ElapsedMilliseconds <= 70000) //after 1 min for 10 seconds long
+        {
+            if (turnState == TurnStates.OpponentsTurn)
+            {
+                spriteBatch.DrawString(spriteFont, "Your opponent has 1 minute", new Vector2(50, 50), Color.Red, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
+                spriteBatch.DrawString(spriteFont, "before their turn ends", new Vector2(75, 80), Color.Red, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
+            }
+            else
+            {
+                spriteBatch.DrawString(spriteFont, "You have 1 minute", new Vector2(75, 50), Color.Red, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
+                spriteBatch.DrawString(spriteFont, "before your turn ends", new Vector2(50, 80), Color.Red, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
+            }
+
+            //10 seconds of turn time left countdown
+        }
+        if (turnTimeElapsed.ElapsedMilliseconds >= 109000) //is 11 seconds left but shows 10 sec left (starting at 10 seconds left would start the counter at 9)
+        {
+            string text = "" + TurnEndCountDownLast10Seconds(turnTimeElapsed.ElapsedMilliseconds, 120000);
+            spriteBatch.DrawString(spriteFont, text, new Vector2(70, 262), Color.Red, 0f, new Vector2(0, 0), new Vector2(3, 3), 0, 1f);
+
+        }
+
     }
 
     void DrawUI(SpriteBatch spriteBatch)
@@ -561,6 +733,12 @@ public class GameState : GameObjectList
         targetTower.TeamColor = teamColor;
     }
 
+    public void ColorAssignment(Unit targetUnit, TeamColor teamColor)
+    {
+        targetUnit.TeamColor = teamColor;
+    }
+
+
     /*public void SortTurnOrderBubble(Unit[] array, int arraySize) //Old way to sort turn order (gonna keep it just incase)
     {
         for(var i = 0; i < arraySize - 1; i++)
@@ -792,4 +970,33 @@ public class GameState : GameObjectList
         }
         return false;
     }
+
+    public void SetCurrentUnitStatsBox(InputHelper inputHelper)
+    {
+        for (var i = 0; i < turnOrder.Length; i++)
+        {
+            if (mouseGridPos.Equals(turnOrder[i].Position))
+            {
+                var screenMinusBoard = new Vector2Int(GameEnvironment.Screen) - _gameBoard.BoardSize * _gameBoard.TileSize;
+                Vector2 pos = (screenMinusBoard - new Vector2Int(screenMinusBoard.Y / 2, screenMinusBoard.Y / 4) + new Vector2Int(turnOrder[i].Position.X * 52, turnOrder[i].Position.Y * 52)).ToVector2(); //52 is tileSize
+                InfoBox = new UnitInfoBox
+                (
+                    turnOrder[i].CurrentHealth,
+                    turnOrder[i].UnitType.MaxHealth,
+                    turnOrder[i].UnitType.Damage,
+                    turnOrder[i].UnitType.Defense,
+                    turnOrder[i].SpecialActionUsesLeft,
+                    pos
+                );
+                return;
+            }
+        }
+        InfoBox = null;
+    }
+
+    private int TurnEndCountDownLast10Seconds(long seconds, long maxTime)
+    {
+        return (int)((maxTime - seconds) / 1000);
+    }
+
 }

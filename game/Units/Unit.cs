@@ -46,7 +46,7 @@ public class Unit : SpriteGameObject
         }
     }
 
-    private int _specialActionUsesLeft;
+    public int SpecialActionUsesLeft;
     public int CurrentHealth;
     private TeamColor _teamColor;
     public TeamColor TeamColor
@@ -76,7 +76,7 @@ public class Unit : SpriteGameObject
     {
         UnitType = unitType;
         CurrentHealth = unitType.MaxHealth;
-        _specialActionUsesLeft = unitType.SpecialActionMaxUses;
+        SpecialActionUsesLeft = unitType.SpecialActionMaxUses;
         Position = position;
         AliveSprite = sprite;
         DeadSprite = new SpriteSheet("Images/Units/placeholder", 0); //TODO: Replace placeholder with gravestone sprite
