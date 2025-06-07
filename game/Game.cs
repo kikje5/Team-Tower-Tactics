@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Blok3Game.Engine.AssetHandler;
 using Blok3Game.Engine.JSON;
 using Blok3Game.Engine.SocketIOClient;
@@ -52,7 +52,11 @@ namespace BaseProject
             GameStateManager.AddGameState(GameStateManager.SETTINGS_SCREEN, new SettingsScreen());
 
 
+
+            GameStateManager.SwitchTo(GameStateManager.TITLE_SCREEN);
+
             GameStateManager.SwitchTo(GameStateManager.GAME_STATE);
+
 
             // GameStateManager.SwitchTo(GameStateManager.LOBBY_JOIN_OR_CREATE_STATE);
 

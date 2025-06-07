@@ -1,4 +1,4 @@
-﻿using Blok3Game.Engine.GameObjects;
+using Blok3Game.Engine.GameObjects;
 using Microsoft.Xna.Framework;
 using Blok3Game.Board;
 using Blok3Game.Engine;
@@ -8,9 +8,13 @@ using Blok3Game.Engine.Helpers;
 using System;
 using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
+using Blok3Game.Engine.JSON;
+using Blok3Game.Engine.SocketIOClient;
 using System.Timers;
 using System.Diagnostics;
+using System.Linq;
 using Microsoft.Xna.Framework.Input;
+
 
 namespace Blok3Game.GameStates;
 
@@ -75,8 +79,15 @@ public class GameState : GameObjectList
     private static readonly Texture2D SelectedUnitOverlay = GameEnvironment.AssetManager.GetSprite("Images/Tiles/TileOverlaySelectedUnit");
     private static readonly Texture2D AttackableTilesOverlay = GameEnvironment.AssetManager.GetSprite("Images/Tiles/TileOverlayAttack");
     private static readonly Texture2D MoveableTilesOverlay = GameEnvironment.AssetManager.GetSprite("Images/Tiles/TileOverlayMovement");
+
+
+    private List<PlacedGamePieces> _placedGamePieces;
+    private BoardState _boardState;
+
+
     public UnitInfoBox InfoBox;
     //SpriteFont spriteFont = GameEnvironment.AssetManager.Content.Load<SpriteFont>("Fonts/SpriteFont");
+
     public GameState() : base()
     {
         SocketClient.Instance.SubscribeToDataPacket<MovementData>(HandleMovementData);
@@ -111,12 +122,8 @@ public class GameState : GameObjectList
         {
             if (turnState == TurnStates.MyTurn)
             {
-                EndTurn();
-
-                var packet = new EndTurnPacket
-                {
-                    TeamColor = _myColor
-                };
+                //EndTurn();
+                var packet = new EndTurnPacket { TeamColor = _myColor };
 
                 SocketClient.Instance.SendDataPacket(packet);
             }
@@ -124,6 +131,7 @@ public class GameState : GameObjectList
 
         Add(EndTurnButton);
 
+        BoardState startingBoardState = new BoardState();
 
         _gameBoard = new GameBoard(startingBoardState);
 
@@ -133,7 +141,7 @@ public class GameState : GameObjectList
         Vector2Int newBoardPosition = ScreenMinusBoard - new Vector2Int(ScreenMinusBoard.Y / 2, ScreenMinusBoard.Y / 4);
         _gameBoard.SetPosition(newBoardPosition);
 
-        Add(gameBoard);
+        Add(_gameBoard);
 
         int unitArraySize = currentUnitAmount;
 
@@ -314,16 +322,10 @@ public class GameState : GameObjectList
         if (turnTimeElapsed.ElapsedMilliseconds >= 120000) //120000 milliseconds = 2 minutes
         {
             EndTurn();
-            Unit[] allUnits = new Unit[2];
-            allUnits[0] = BeginningPlayerUnits[0];
-            allUnits[1] = SecondPlayerUnits[0];
-            CheckWinConditions(allUnits, allTowers[1], allTowers[0], allUnits[_selectedUnit].TeamColor);
         }
 
         //SetCurrentUnitStatsBox();
     }
-
-    //* IGameLoopObject functions
 
     public override void HandleInput(InputHelper inputHelper)
     {
@@ -375,6 +377,28 @@ public class GameState : GameObjectList
             spriteBatch.Draw(_textureTransparentSquare, _transparentSquare, _transparentSquareColor);
             //_noValidMoveTargetText.Draw(gameTime, spriteBatch);
             spriteBatch.DrawString(spriteFont, "You can not move anywhere", new Vector2(GameEnvironment.Screen.X / 2 - 100, GameEnvironment.Screen.Y / 2), Color.White, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
+        }
+        //Half of turn time has passed warning
+        if (turnTimeElapsed.ElapsedMilliseconds >= 60000 && turnTimeElapsed.ElapsedMilliseconds <= 70000) //after 1 min for 10 seconds long
+        {
+            if (turnState == TurnStates.OpponentsTurn)
+            {
+                spriteBatch.DrawString(spriteFont, "Your opponent has 1 minute", new Vector2(50, 50), Color.Red, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
+                spriteBatch.DrawString(spriteFont, "before their turn ends", new Vector2(75, 80), Color.Red, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
+            }
+            else
+            {
+                spriteBatch.DrawString(spriteFont, "You have 1 minute", new Vector2(75, 50), Color.Red, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
+                spriteBatch.DrawString(spriteFont, "before your turn ends", new Vector2(50, 80), Color.Red, 0f, new Vector2(0, 0), new Vector2(2, 2), 0, 1f);
+            }
+
+            //10 seconds of turn time left countdown
+        }
+        if (turnTimeElapsed.ElapsedMilliseconds >= 109000) //is 11 seconds left but shows 10 sec left (starting at 10 seconds left would start the counter at 9)
+        {
+            string text = "" + TurnEndCountDownLast10Seconds(turnTimeElapsed.ElapsedMilliseconds, 120000);
+            spriteBatch.DrawString(spriteFont, text, new Vector2(70, 262), Color.Red, 0f, new Vector2(0, 0), new Vector2(3, 3), 0, 1f);
+
         }
     }
 
