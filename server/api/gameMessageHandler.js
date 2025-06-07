@@ -13,6 +13,7 @@ class GameMessageHandler extends MessageHandler {
 		this.#handleUnitsSelectedMessages(socket);
 		this.#handleIncomingTowerPlacementMessages(socket);
 		this.#handleIncomingUnitPlacementMessages(socket);
+		this.#handleIncomingAbilityMessages(socket);
 	}
 
 	#handleIncomingStartGameMessages(socket) {
@@ -76,6 +77,15 @@ class GameMessageHandler extends MessageHandler {
 	#handleIncomingAttackMessages(socket) {
 		socket.on("Attack", async (data) => {
 			this._io.emit("Attack", data);
+			// var sockets = await this._io.in(data.roomId).fetchSockets();
+			// sockets[0].emit("Attack", data);
+			// sockets[1].emit("Attack", data);
+		});
+	}
+
+	#handleIncomingAbilityMessages(socket) {
+		socket.on("Special", async (data) => {
+			this._io.emit("Special", data);
 			// var sockets = await this._io.in(data.roomId).fetchSockets();
 			// sockets[0].emit("Attack", data);
 			// sockets[1].emit("Attack", data);

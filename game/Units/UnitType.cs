@@ -2,11 +2,11 @@
 using System;
 using Blok3Game.Engine.GameObjects;
 namespace Blok3Game.Units;
+
 public class UnitType
 {
     public string Name;
-    public string BlueSprite;
-    public string RedSprite;
+    public string Sprite;
     public UnitCoreClass UnitCoreClass;
     public int Damage;
     public int MaxHealth;
@@ -15,14 +15,14 @@ public class UnitType
     public int Movement;
     public int AttackRange;
     public int SpecialMoveRange;
-    public Action<GameObjectList> SpecialAction;
-    public int SpecialActionUses;
+    public SpecialAction SpecialAction;
+    public int SpecialActionMaxUses;
+    public int CheckCase;
 
     public UnitType
     (
     string name,
-    string blueSprite,
-    string redSprite,
+    string sprite,
     UnitCoreClass unitCoreClass,
     int damage,
     int health,
@@ -31,12 +31,13 @@ public class UnitType
     int movement,
     int attackRange,
     int specialMoveRange,
-    Action<GameObjectList> specialAction
+    SpecialAction specialAction,
+    int specialActionMaxUses,
+    int checkCase
     )
     {
         Name = name;
-        BlueSprite = blueSprite; //default
-        RedSprite = redSprite;
+        Sprite = sprite;
         UnitCoreClass = unitCoreClass;
         Damage = damage;
         MaxHealth = health;
@@ -46,6 +47,7 @@ public class UnitType
         AttackRange = attackRange;
         SpecialMoveRange = specialMoveRange;
         SpecialAction = specialAction;
-        SpecialActionUses = 1;
+        SpecialActionMaxUses = specialActionMaxUses;
+        CheckCase = checkCase;
     }
 }
