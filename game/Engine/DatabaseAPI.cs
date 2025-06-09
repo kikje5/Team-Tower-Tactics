@@ -331,21 +331,20 @@ public class DatabaseAPI
 
 	public void GetUserLosses(string name, Action<GetLoss> onGetUserLoss)
 	{
-		GetLossKeyFix++;
 		GetLoss getLossCount = new GetLoss
 		{
 			Name = name,
 		};
-		onAddUserGetLossesActions.Add(GetLossKeyFix+name, onGetUserLoss);
+		onAddUserGetLossesActions.Add(name, onGetUserLoss);
 		socketClient.SendDataPacket(getLossCount);
 	}
 
 	private void OnGetUserLoss(GetLoss getLoss)
 	{
-		if (onAddUserGetLossesActions.ContainsKey(GetLossKeyFix+getLoss.Name))
+		if (onAddUserGetLossesActions.ContainsKey(getLoss.Name))
 		{
-			onAddUserGetLossesActions[GetLossKeyFix+getLoss.Name].Invoke(getLoss);
-			onAddUserGetLossesActions.Remove(GetLossKeyFix+getLoss.Name);
+			onAddUserGetLossesActions[getLoss.Name].Invoke(getLoss);
+			onAddUserGetLossesActions.Remove(getLoss.Name);
 		}
 		else
 		{
@@ -356,22 +355,21 @@ public class DatabaseAPI
 
 	public void GetUserWins(string name, Action<GetWin> onGetUserWin)
 	{
-		GetWinKeyFix++;
 		GetWin getWinCount = new GetWin
 		{
 			Name = name,
 		};
-		onAddUserGetWinsActions.Add(GetWinKeyFix+getWinCount.Name, onGetUserWin);
+		onAddUserGetWinsActions.Add(getWinCount.Name, onGetUserWin);
 		Console.Write("ADDEDDDDDD");
 		socketClient.SendDataPacket(getWinCount);
 	}
 
 	private void OnGetUserWin(GetWin getWin)
 	{
-		if (onAddUserGetWinsActions.ContainsKey(GetWinKeyFix+getWin.Name))
+		if (onAddUserGetWinsActions.ContainsKey(getWin.Name))
 		{
-			onAddUserGetWinsActions[GetWinKeyFix+getWin.Name].Invoke(getWin);
-			onAddUserGetWinsActions.Remove(GetWinKeyFix+getWin.Name);
+			onAddUserGetWinsActions[getWin.Name].Invoke(getWin);
+			onAddUserGetWinsActions.Remove(getWin.Name);
 			Console.Write("REMOVEDDDDDDDDDDD");
 		}
 		else
@@ -383,21 +381,20 @@ public class DatabaseAPI
 
 	public void GetUserMatchesPlayed(string name, Action<GetMatchesPlayed> onGetUserMatchesPlayed)
 	{
-		GetPlayedKeyFix++;
 		GetMatchesPlayed getMatchCount = new GetMatchesPlayed
 		{
 			Name = name,
 		};
-		onAddUserGetMatchesPlayedActions.Add(GetPlayedKeyFix+name, onGetUserMatchesPlayed);
+		onAddUserGetMatchesPlayedActions.Add(name, onGetUserMatchesPlayed);
 		socketClient.SendDataPacket(getMatchCount);
 	}
 
 	private void OnGetUserMatchesPlayed(GetMatchesPlayed getMatchesPlayed)
 	{
-		if (onAddUserGetMatchesPlayedActions.ContainsKey(GetPlayedKeyFix+getMatchesPlayed.Name))
+		if (onAddUserGetMatchesPlayedActions.ContainsKey(getMatchesPlayed.Name))
 		{
-			onAddUserGetMatchesPlayedActions[GetPlayedKeyFix+getMatchesPlayed.Name].Invoke(getMatchesPlayed);
-			onAddUserGetMatchesPlayedActions.Remove(GetPlayedKeyFix+getMatchesPlayed.Name);
+			onAddUserGetMatchesPlayedActions[getMatchesPlayed.Name].Invoke(getMatchesPlayed);
+			onAddUserGetMatchesPlayedActions.Remove(getMatchesPlayed.Name);
 		}
 		else
 		{
