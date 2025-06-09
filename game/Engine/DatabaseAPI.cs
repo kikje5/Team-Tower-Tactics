@@ -338,23 +338,23 @@ public class DatabaseAPI
 		{
 			Name = name,
 		};
-		if (!GotStatsBefore)
-		{
-			onAddUserGetLossesActions.Add("g", onGetUserLoss); //TODO: figure out if the add is needed
-		}
+		//if (!GotStatsBefore)
+		//{
+			onAddUserGetLossesActions.Add(name, onGetUserLoss); //TODO: figure out if the add is needed
+		//}
 		socketClient.SendDataPacket(getLossCount);
 	}
 
 	private void OnGetUserLoss(GetLoss getLoss)
 	{ //TODO: figure out if the key stuff is needed or if key can be a set placeholder like "g"
-		if (onAddUserGetLossesActions.ContainsKey("g"))
+		if (onAddUserGetLossesActions.ContainsKey(getLoss.Name))
 		{
-			onAddUserGetLossesActions["g"].Invoke(getLoss);
-			//onAddUserGetLossesActions.Remove("g");
+			onAddUserGetLossesActions[getLoss.Name].Invoke(getLoss);
+			onAddUserGetLossesActions.Remove(getLoss.Name);
 		}
 		else
 		{
-			Console.WriteLine("No action found for user lossAdd with name: " + getLoss.Name);
+			Console.WriteLine("No action found for user Get Loss with name: " + getLoss.Name);
 		}
 		Console.WriteLine("Get user Loss response received: " + getLoss.LossCount);
 	}
@@ -371,26 +371,24 @@ public class DatabaseAPI
 		};
 		if (!GotStatsBefore)
 		{
-			onAddUserGetWinsActions.Add("g", onGetUserWin);
+			onAddUserGetWinsActions.Add(name, onGetUserWin);
 			GotStatsBefore = true;
 		}
-		Console.Write("ADDEDDDDDD");
 		socketClient.SendDataPacket(getWinCount);
 	}
 
 	private void OnGetUserWin(GetWin getWin)
 	{
-		if (onAddUserGetWinsActions.ContainsKey("g"))
+		if (onAddUserGetWinsActions.ContainsKey(getWin.Name))
 		{
-			onAddUserGetWinsActions["g"].Invoke(getWin);
-			//onAddUserGetWinsActions.Remove("g");
-			Console.Write("REMOVEDDDDDDDDDDD");
+			onAddUserGetWinsActions[getWin.Name].Invoke(getWin);
+			onAddUserGetWinsActions.Remove(getWin.Name);
 		}
 		else
 		{
-			Console.WriteLine("No action found for user lossAdd with name: " + getWin.Name);
+			Console.WriteLine("No action found for user Get win with name: " + getWin.Name);
 		}
-		Console.WriteLine("Get user Loss response received: " + getWin.WinCount);
+		Console.WriteLine("Get user win response received: " + getWin.WinCount);
 	}
 
 	public void GetUserMatchesPlayed(string name, Action<GetMatchesPlayed> onGetUserMatchesPlayed)
@@ -405,23 +403,23 @@ public class DatabaseAPI
 		};
 		if (!GotStatsBefore)
 		{
-			onAddUserGetMatchesPlayedActions.Add("g", onGetUserMatchesPlayed);
+			onAddUserGetMatchesPlayedActions.Add(name, onGetUserMatchesPlayed);
 		}
 		socketClient.SendDataPacket(getMatchCount);
 	}
 
 	private void OnGetUserMatchesPlayed(GetMatchesPlayed getMatchesPlayed)
 	{
-		if (onAddUserGetMatchesPlayedActions.ContainsKey("g"))
+		if (onAddUserGetMatchesPlayedActions.ContainsKey(getMatchesPlayed.Name))
 		{
-			onAddUserGetMatchesPlayedActions["g"].Invoke(getMatchesPlayed);
-			//onAddUserGetMatchesPlayedActions.Remove("g");
+			onAddUserGetMatchesPlayedActions[getMatchesPlayed.Name].Invoke(getMatchesPlayed);
+			onAddUserGetMatchesPlayedActions.Remove(getMatchesPlayed.Name);
 		}
 		else
 		{
-			Console.WriteLine("No action found for user lossAdd with name: " + getMatchesPlayed.Name);
+			Console.WriteLine("No action found for user Get matches played with name: " + getMatchesPlayed.Name);
 		}
-		Console.WriteLine("Get user Loss response received: " + getMatchesPlayed.MatchesPlayedCount);
+		Console.WriteLine("Get user matches response received: " + getMatchesPlayed.MatchesPlayedCount);
 	}
 
 	public void SearchUser(string name, Action<SearchUser> onSearchUser)

@@ -21,6 +21,7 @@ namespace Blok3Game.GameStates
 		private int _wins = 0;
 		private int _losses = 0;
 		private int _played = 0;
+		public string Name = "";
 
 		public AccountScreen() : base()
 		{
@@ -70,30 +71,29 @@ namespace Blok3Game.GameStates
 		{
 			base.Reset();
 			// Reset any state or variables if needed
-			_usernameText.Text = "Username: " + GlobalSettingsManager.Username;
+			_usernameText.Text = "Username: " + Name;
 
+			DatabaseAPI.Instance.GetUserWins(Name, OnGetWins);
 			_winText.Text = "Wins:" + _wins;
-			DatabaseAPI.Instance.GetUserWins(GlobalSettingsManager.Username, OnGetWinss);
 
+			DatabaseAPI.Instance.GetUserLosses(Name, OnGetLosses);
 			_lossText.Text = "Losses:" + _losses;
-			DatabaseAPI.Instance.GetUserLosses(GlobalSettingsManager.Username, OnGetLossess);
 
+			DatabaseAPI.Instance.GetUserMatchesPlayed(Name, OnGetPlayed);
 			_playedText.Text = "Matches Played:" + _played;
-			DatabaseAPI.Instance.GetUserMatchesPlayed(GlobalSettingsManager.Username, OnGetPlayedd);
 		}
 
-		private void OnGetWinss(GetWin wins)
+		private void OnGetWins(GetWin wins)
 		{
 			_wins = wins.WinCount;
-			Console.Write("epic message here");
 		}
 
-		private void OnGetLossess(GetLoss losses)
+		private void OnGetLosses(GetLoss losses)
 		{
 			_losses = losses.LossCount;
 		}
 
-		private void OnGetPlayedd(GetMatchesPlayed played)
+		private void OnGetPlayed(GetMatchesPlayed played)
 		{
 			_played = played.MatchesPlayedCount;
 		}

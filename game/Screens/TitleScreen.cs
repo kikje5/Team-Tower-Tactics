@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework;
 using Blok3Game.Engine.UI;
 using Blok3Game.Engine.GameObjects;
 using Blok3Game.Engine.Settings;
+using System;
 
 namespace Blok3Game.GameStates
 {
@@ -16,6 +17,7 @@ namespace Blok3Game.GameStates
         private Button _exitButton;
         private Button _searchUserButton;
         private SpriteGameObject _customBackground;
+        private bool loggedIn;
         public TitleScreen() : base()
         {
             // constructor
@@ -40,7 +42,7 @@ namespace Blok3Game.GameStates
 
             _loginButton = new Button(new Vector2(0, 0), 0.6f, "MenuButton");
             _loginButton.Text = "Login";
-            _loginButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.LOGIN);
+            _loginButton.Clicked += (sender) => LoginButton();
             Add(_loginButton);
 
             _searchUserButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 75, GameEnvironment.Screen.Y / 2 + 200), 0.6f, "MenuButton");
@@ -65,19 +67,31 @@ namespace Blok3Game.GameStates
         {
             base.Reset();
             string username = GlobalSettingsManager.Username;
-            if (string.IsNullOrEmpty(username))
+            var Stats = (AccountScreen)GameEnvironment.GameStateManager.GetGameState(GameStateManager.ACCOUNT_SCREEN);
+            Stats.Name = username;
+            if (string.IsNullOrEmpty(username)) //SO THIS IS CAUSING THE BUG, THE BUTTON THING
             {
                 _loginButton.Text = "Login";
-                _loginButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.LOGIN);
-                _loginButton.Clicked -= (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.ACCOUNT_SCREEN);
+                loggedIn = false;
             }
             else
             {
                 _loginButton.Text = username;
-                _loginButton.Clicked -= (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.LOGIN);
-                _loginButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.ACCOUNT_SCREEN);
+                loggedIn = true;
             }
             // Animate(AnimationState.MovingInscreenInactive);
+        }
+
+        private void LoginButton()
+        {
+            if (!loggedIn)
+            {
+                GameEnvironment.GameStateManager.SwitchTo(GameStateManager.LOGIN);
+            }
+            else
+            {
+                GameEnvironment.GameStateManager.SwitchTo(GameStateManager.ACCOUNT_SCREEN);
+            }
         }
     }
 }
