@@ -1,5 +1,7 @@
 using System;
+using Blok3Game.Engine;
 using Blok3Game.Engine.GameObjects;
+using Blok3Game.Engine.JSON;
 using Blok3Game.Engine.UI;
 using Microsoft.Xna.Framework;
 
@@ -24,15 +26,22 @@ namespace Blok3Game.GameStates
                     Console.WriteLine("Username must be between 3 and 20 characters.");
                     return;
                 }
-                //Search for user in database
+                DatabaseAPI.Instance.SearchUser(username, OnSearchUser);
             };
             Add(_searchButton);
         }
 
-        private void OnSearchUser()
+        private void OnSearchUser(SearchUser searchUser)
         {
-            //change username from settings user to search input
-            GameEnvironment.GameStateManager.SwitchTo(GameStateManager.ACCOUNT_SCREEN);
+            if (searchUser.SearchWasSuccessful)
+            {
+                //change username from settings user to search input
+                GameEnvironment.GameStateManager.SwitchTo(GameStateManager.ACCOUNT_SCREEN);
+            }
+            else
+            {
+                Console.WriteLine("search failed, user does not exist");
+            }
         }
     }
 }
