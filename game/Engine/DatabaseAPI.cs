@@ -12,6 +12,7 @@ public class DatabaseAPI
 {
 	private readonly SocketClient socketClient;
 	static bool GotStatsBefore = false;
+	static bool DidSearchBefore = false;
 	private static DatabaseAPI _instance = null;
 	public static DatabaseAPI Instance
 	{
@@ -430,7 +431,11 @@ public class DatabaseAPI
 			Name = name,
 		};
 		Console.Write("STOPPPP ");
-		onSearchUserActions.Add(name, onSearchUser);
+		//if (!DidSearchBefore)
+		//{
+			DidSearchBefore = true;
+			onSearchUserActions.Add(name, onSearchUser);
+		//}
 		socketClient.SendDataPacket(searchData);
 	}
 

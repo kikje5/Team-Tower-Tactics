@@ -33,6 +33,7 @@ namespace Blok3Game.GameStates
 
         private void OnSearchUser(SearchUser searchUser)
         {
+            Console.WriteLine("IT SHOULD SWITHC SCREEN");
             if (searchUser.SearchWasSuccessful)
             {
                 //change username from settings user to search input
