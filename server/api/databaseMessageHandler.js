@@ -206,6 +206,10 @@ class DatabaseMessageHandler extends MessageHandler {
 	#handleIncomingGetUserLoseMessages(socket) {
 		socket.on("Get Loss", async (data) => {
 			var username = data.name;
+			if(username == null)
+			{
+				return;
+			}
 			console.log("getting Loses for user: " + username)
 
 			var result = await this._databaseConnector.executePreparedQuery(
@@ -234,6 +238,10 @@ class DatabaseMessageHandler extends MessageHandler {
 	#handleIncomingGetUserWinMessages(socket) {
 		socket.on("Get Win", async (data) => {
 			var username = data.name;
+			if(username == null)
+			{
+				return;
+			}
 			console.log("getting Wins for user: " + username)
 
 			var result = await this._databaseConnector.executePreparedQuery(
@@ -262,6 +270,10 @@ class DatabaseMessageHandler extends MessageHandler {
 	#handleIncomingGetUserMatchesPlayedMessages(socket) {
 		socket.on("Get Matches Played", async (data) => {
 			var username = data.name;
+			if(username == null)
+			{
+				return;
+			}
 			console.log("getting Matches played for user: " + username)
 
 			var result = await this._databaseConnector.executePreparedQuery(

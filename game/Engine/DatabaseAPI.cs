@@ -331,6 +331,10 @@ public class DatabaseAPI
 
 	public void GetUserLosses(string name, Action<GetLoss> onGetUserLoss)
 	{
+		if (name == "")
+		{
+			return;
+		}
 		GetLoss getLossCount = new GetLoss
 		{
 			Name = name,
@@ -355,6 +359,10 @@ public class DatabaseAPI
 
 	public void GetUserWins(string name, Action<GetWin> onGetUserWin)
 	{
+		if (name == "")
+		{
+			return;
+		}
 		GetWin getWinCount = new GetWin
 		{
 			Name = name,
@@ -381,6 +389,10 @@ public class DatabaseAPI
 
 	public void GetUserMatchesPlayed(string name, Action<GetMatchesPlayed> onGetUserMatchesPlayed)
 	{
+		if (name == "")
+		{
+			return;
+		}
 		GetMatchesPlayed getMatchCount = new GetMatchesPlayed
 		{
 			Name = name,
