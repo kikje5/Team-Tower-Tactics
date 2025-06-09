@@ -159,6 +159,14 @@ class DatabaseMessageHandler extends MessageHandler {
 		return result.rows.length > 0;
 	}
 
+	async #trySearchUser(username) {
+		var result = await this._databaseConnector.executePreparedQuery(
+			"SELECT `name` FROM `users` WHERE `name` = ?",
+			[username]
+		);
+		return result.rows[0].name;
+	}
+
 	#handleIncomingGetUserSaltMessages(socket) {
 		socket.on("get user salt", async (data) => {
 			//get all DataPacket data to local variables
@@ -271,13 +279,22 @@ class DatabaseMessageHandler extends MessageHandler {
 			var username = data.name;
 			console.log("Searching for user: " + username)
 
-			var result = await this._databaseConnector.executePreparedQuery(
-			"SELECT `name` FROM `users` WHERE `name` = ?", //loses is placeholder, idk the name in table
-			[username]
-		);
-		var nameFound = result.rows[0].name;
-		socket.emit("Get Loss", {name: nameFound}); //loses is placeholder idk if we need the emit
-		return nameFound;
+			var result = await this.#trySearchUser(username);
+			if (!result)
+			{
+				console.log("user could not be searched");
+				socket.emit("search for user", {
+					name: username,
+					SearchWasSuccessful: false,
+				});
+				return;
+			}
+			var nameFound = result.rows[0].name;
+			socket.emit("search for user", {
+				name: nameFound,
+				SearchWasSuccessful: true,
+			});
+			return nameFound;
 	})
 	}
 }
