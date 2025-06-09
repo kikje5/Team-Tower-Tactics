@@ -9,7 +9,7 @@ using Blok3Game.Engine.Helpers;
 
 namespace Blok3Game.GameStates
 {
-    public class SearchedAccountScreen : GameObjectList
+    public class SearchedAccountStatsscreen : GameObjectList
     {
         //public string name;
         private Button _backButton;
@@ -23,7 +23,7 @@ namespace Blok3Game.GameStates
         private int _played = 0;
         public string Name = "";
 
-        public SearchedAccountScreen() : base()
+        public SearchedAccountStatsscreen() : base()
         {
             // Add Label for usernameBar
             _usernameText = new TextGameObject("Fonts/SpriteFont", 1, "usernameLabel");
