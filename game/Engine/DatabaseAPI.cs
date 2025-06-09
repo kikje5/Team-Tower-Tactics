@@ -11,6 +11,9 @@ using Blok3Game.Engine.SocketIOClient;
 public class DatabaseAPI
 {
 	private readonly SocketClient socketClient;
+	static int GetWinKeyFix = 0;
+	static int GetLossKeyFix = 0;
+	static int GetPlayedKeyFix = 0;
 	private static DatabaseAPI _instance = null;
 	public static DatabaseAPI Instance
 	{
@@ -328,20 +331,21 @@ public class DatabaseAPI
 
 	public void GetUserLosses(string name, Action<GetLoss> onGetUserLoss)
 	{
+		GetLossKeyFix++;
 		GetLoss getLossCount = new GetLoss
 		{
 			Name = name,
 		};
-		onAddUserGetLossesActions.Add(name, onGetUserLoss);
+		onAddUserGetLossesActions.Add(GetLossKeyFix+name, onGetUserLoss);
 		socketClient.SendDataPacket(getLossCount);
 	}
 
 	private void OnGetUserLoss(GetLoss getLoss)
 	{
-		if (onAddUserGetLossesActions.ContainsKey(getLoss.Name))
+		if (onAddUserGetLossesActions.ContainsKey(GetLossKeyFix+getLoss.Name))
 		{
-			onAddUserGetLossesActions[getLoss.Name].Invoke(getLoss);
-			onAddUserGetLossesActions.Remove(getLoss.Name);
+			onAddUserGetLossesActions[GetLossKeyFix+getLoss.Name].Invoke(getLoss);
+			onAddUserGetLossesActions.Remove(GetLossKeyFix+getLoss.Name);
 		}
 		else
 		{
@@ -352,20 +356,23 @@ public class DatabaseAPI
 
 	public void GetUserWins(string name, Action<GetWin> onGetUserWin)
 	{
+		GetWinKeyFix++;
 		GetWin getWinCount = new GetWin
 		{
 			Name = name,
 		};
-		onAddUserGetWinsActions.Add(name, onGetUserWin);
+		onAddUserGetWinsActions.Add(GetWinKeyFix+getWinCount.Name, onGetUserWin);
+		Console.Write("ADDEDDDDDD");
 		socketClient.SendDataPacket(getWinCount);
 	}
 
 	private void OnGetUserWin(GetWin getWin)
 	{
-		if (onAddUserGetWinsActions.ContainsKey(getWin.Name))
+		if (onAddUserGetWinsActions.ContainsKey(GetWinKeyFix+getWin.Name))
 		{
-			onAddUserGetWinsActions[getWin.Name].Invoke(getWin);
-			onAddUserGetWinsActions.Remove(getWin.Name);
+			onAddUserGetWinsActions[GetWinKeyFix+getWin.Name].Invoke(getWin);
+			onAddUserGetWinsActions.Remove(GetWinKeyFix+getWin.Name);
+			Console.Write("REMOVEDDDDDDDDDDD");
 		}
 		else
 		{
@@ -376,20 +383,21 @@ public class DatabaseAPI
 
 	public void GetUserMatchesPlayed(string name, Action<GetMatchesPlayed> onGetUserMatchesPlayed)
 	{
+		GetPlayedKeyFix++;
 		GetMatchesPlayed getMatchCount = new GetMatchesPlayed
 		{
 			Name = name,
 		};
-		onAddUserGetMatchesPlayedActions.Add(name, onGetUserMatchesPlayed);
+		onAddUserGetMatchesPlayedActions.Add(GetPlayedKeyFix+name, onGetUserMatchesPlayed);
 		socketClient.SendDataPacket(getMatchCount);
 	}
 
 	private void OnGetUserMatchesPlayed(GetMatchesPlayed getMatchesPlayed)
 	{
-		if (onAddUserGetMatchesPlayedActions.ContainsKey(getMatchesPlayed.Name))
+		if (onAddUserGetMatchesPlayedActions.ContainsKey(GetPlayedKeyFix+getMatchesPlayed.Name))
 		{
-			onAddUserGetMatchesPlayedActions[getMatchesPlayed.Name].Invoke(getMatchesPlayed);
-			onAddUserGetMatchesPlayedActions.Remove(getMatchesPlayed.Name);
+			onAddUserGetMatchesPlayedActions[GetPlayedKeyFix+getMatchesPlayed.Name].Invoke(getMatchesPlayed);
+			onAddUserGetMatchesPlayedActions.Remove(GetPlayedKeyFix+getMatchesPlayed.Name);
 		}
 		else
 		{
@@ -404,6 +412,7 @@ public class DatabaseAPI
 		{
 			Name = name,
 		};
+		Console.Write("STOPPPP ");
 		onSearchUserActions.Add(name, onSearchUser);
 		socketClient.SendDataPacket(searchData);
 	}

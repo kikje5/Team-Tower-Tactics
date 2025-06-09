@@ -164,7 +164,7 @@ class DatabaseMessageHandler extends MessageHandler {
 			"SELECT `name` FROM `users` WHERE `name` = ?",
 			[username]
 		);
-		return result.rows[0].name;
+		return result.rows[0].name != null;
 	}
 
 	#handleIncomingGetUserSaltMessages(socket) {
@@ -289,12 +289,12 @@ class DatabaseMessageHandler extends MessageHandler {
 				});
 				return;
 			}
-			var nameFound = result.rows[0].name;
+
 			socket.emit("search for user", {
-				name: nameFound,
+				name: username,
 				SearchWasSuccessful: true,
 			});
-			return nameFound;
+			return username;
 	})
 	}
 }

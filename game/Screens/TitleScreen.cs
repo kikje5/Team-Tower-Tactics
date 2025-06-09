@@ -14,6 +14,7 @@ namespace Blok3Game.GameStates
         private Button _loginButton;
         private Button _settingsButton;
         private Button _exitButton;
+        private Button _searchUserButton;
         private SpriteGameObject _customBackground;
         public TitleScreen() : base()
         {
@@ -41,6 +42,11 @@ namespace Blok3Game.GameStates
             _loginButton.Text = "Login";
             _loginButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.LOGIN);
             Add(_loginButton);
+
+            _searchUserButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 75, GameEnvironment.Screen.Y / 2 + 200), 0.6f, "MenuButton");
+            _searchUserButton.Text = "Search user";
+            _searchUserButton.Clicked += (sender) => GameEnvironment.GameStateManager.SwitchTo(GameStateManager.SEARCH_ACCOUNT_SCREEN);
+            Add(_searchUserButton);
 
 
             _settingsButton = new Button(new Vector2(GameEnvironment.Screen.X / 2 - 75, GameEnvironment.Screen.Y / 2 + 100), 0.6f, "MenuButton");
