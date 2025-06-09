@@ -21,6 +21,7 @@ public class GameStateManager : IGameLoopObject
     public const string ACCOUNT_SCREEN = "Account Screen";
     public const string WIN_SCREEN = "Win Screen";
     public const string SEARCH_ACCOUNT_SCREEN = "Search Account Screen";
+    public const string SEARCHED_ACCOUNT_SCREEN = "Searched Account Screen";
     public const string GAMEOVER_SCREEN = "GameOver Screen";
     public const string DRAW_SCREEN = "Draw Screen";
     public const string SETTINGS_SCREEN = "Settings Screen";

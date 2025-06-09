@@ -36,8 +36,9 @@ namespace Blok3Game.GameStates
             Console.WriteLine("IT SHOULD SWITHC SCREEN");
             if (searchUser.SearchWasSuccessful)
             {
-                //change username from settings user to search input
-                GameEnvironment.GameStateManager.SwitchTo(GameStateManager.ACCOUNT_SCREEN);
+                var Stats = (SearchedAccountScreen)GameEnvironment.GameStateManager.GetGameState(GameStateManager.SEARCHED_ACCOUNT_SCREEN);
+                Stats.Name = searchUser.Name;
+                GameEnvironment.GameStateManager.SwitchTo(GameStateManager.SEARCHED_ACCOUNT_SCREEN);
             }
             else
             {

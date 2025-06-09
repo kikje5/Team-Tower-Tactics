@@ -433,7 +433,7 @@ public class DatabaseAPI
 		Console.Write("STOPPPP ");
 		//if (!DidSearchBefore)
 		//{
-			DidSearchBefore = true;
+			//DidSearchBefore = true;
 			onSearchUserActions.Add(name, onSearchUser);
 		//}
 		socketClient.SendDataPacket(searchData);
