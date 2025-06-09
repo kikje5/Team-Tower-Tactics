@@ -38,6 +38,7 @@ namespace Blok3Game.GameStates
             {
                 var Stats = (SearchedAccountScreen)GameEnvironment.GameStateManager.GetGameState(GameStateManager.SEARCHED_ACCOUNT_SCREEN);
                 Stats.Name = searchUser.Name;
+                //Stats.Reset();
                 GameEnvironment.GameStateManager.SwitchTo(GameStateManager.SEARCHED_ACCOUNT_SCREEN);
             }
             else

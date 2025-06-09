@@ -340,17 +340,17 @@ public class DatabaseAPI
 		};
 		if (!GotStatsBefore)
 		{
-			onAddUserGetLossesActions.Add(name, onGetUserLoss); //TODO: figure out if the add is needed
+			onAddUserGetLossesActions.Add("g", onGetUserLoss); //TODO: figure out if the add is needed
 		}
 		socketClient.SendDataPacket(getLossCount);
 	}
 
 	private void OnGetUserLoss(GetLoss getLoss)
-	{ //TODO: figure out if the key stuff and invoke is needed
-		if (onAddUserGetLossesActions.ContainsKey(getLoss.Name))
+	{ //TODO: figure out if the key stuff is needed or if key can be a set placeholder like "g"
+		if (onAddUserGetLossesActions.ContainsKey("g"))
 		{
-			onAddUserGetLossesActions[getLoss.Name].Invoke(getLoss);
-			onAddUserGetLossesActions.Remove(getLoss.Name);
+			onAddUserGetLossesActions["g"].Invoke(getLoss);
+			//onAddUserGetLossesActions.Remove("g");
 		}
 		else
 		{
@@ -371,7 +371,7 @@ public class DatabaseAPI
 		};
 		if (!GotStatsBefore)
 		{
-			onAddUserGetWinsActions.Add(getWinCount.Name, onGetUserWin);
+			onAddUserGetWinsActions.Add("g", onGetUserWin);
 			GotStatsBefore = true;
 		}
 		Console.Write("ADDEDDDDDD");
@@ -380,10 +380,10 @@ public class DatabaseAPI
 
 	private void OnGetUserWin(GetWin getWin)
 	{
-		if (onAddUserGetWinsActions.ContainsKey(getWin.Name))
+		if (onAddUserGetWinsActions.ContainsKey("g"))
 		{
-			onAddUserGetWinsActions[getWin.Name].Invoke(getWin);
-			onAddUserGetWinsActions.Remove(getWin.Name);
+			onAddUserGetWinsActions["g"].Invoke(getWin);
+			//onAddUserGetWinsActions.Remove("g");
 			Console.Write("REMOVEDDDDDDDDDDD");
 		}
 		else
@@ -405,17 +405,17 @@ public class DatabaseAPI
 		};
 		if (!GotStatsBefore)
 		{
-			onAddUserGetMatchesPlayedActions.Add(name, onGetUserMatchesPlayed);
+			onAddUserGetMatchesPlayedActions.Add("g", onGetUserMatchesPlayed);
 		}
 		socketClient.SendDataPacket(getMatchCount);
 	}
 
 	private void OnGetUserMatchesPlayed(GetMatchesPlayed getMatchesPlayed)
 	{
-		if (onAddUserGetMatchesPlayedActions.ContainsKey(getMatchesPlayed.Name))
+		if (onAddUserGetMatchesPlayedActions.ContainsKey("g"))
 		{
-			onAddUserGetMatchesPlayedActions[getMatchesPlayed.Name].Invoke(getMatchesPlayed);
-			onAddUserGetMatchesPlayedActions.Remove(getMatchesPlayed.Name);
+			onAddUserGetMatchesPlayedActions["g"].Invoke(getMatchesPlayed);
+			//onAddUserGetMatchesPlayedActions.Remove("g");
 		}
 		else
 		{

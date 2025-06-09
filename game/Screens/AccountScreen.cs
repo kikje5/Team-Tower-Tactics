@@ -73,26 +73,27 @@ namespace Blok3Game.GameStates
 			_usernameText.Text = "Username: " + GlobalSettingsManager.Username;
 
 			_winText.Text = "Wins:" + _wins;
-			DatabaseAPI.Instance.GetUserWins(GlobalSettingsManager.Username, OnGetWins);
+			DatabaseAPI.Instance.GetUserWins(GlobalSettingsManager.Username, OnGetWinss);
 
 			_lossText.Text = "Losses:" + _losses;
-			DatabaseAPI.Instance.GetUserLosses(GlobalSettingsManager.Username, OnGetLosses);
+			DatabaseAPI.Instance.GetUserLosses(GlobalSettingsManager.Username, OnGetLossess);
 
 			_playedText.Text = "Matches Played:" + _played;
-			DatabaseAPI.Instance.GetUserMatchesPlayed(GlobalSettingsManager.Username, OnGetPlayed);
+			DatabaseAPI.Instance.GetUserMatchesPlayed(GlobalSettingsManager.Username, OnGetPlayedd);
 		}
 
-		private void OnGetWins(GetWin wins)
+		private void OnGetWinss(GetWin wins)
 		{
 			_wins = wins.WinCount;
+			Console.Write("epic message here");
 		}
 
-		private void OnGetLosses(GetLoss losses)
+		private void OnGetLossess(GetLoss losses)
 		{
 			_losses = losses.LossCount;
 		}
 
-		private void OnGetPlayed(GetMatchesPlayed played)
+		private void OnGetPlayedd(GetMatchesPlayed played)
 		{
 			_played = played.MatchesPlayedCount;
 		}

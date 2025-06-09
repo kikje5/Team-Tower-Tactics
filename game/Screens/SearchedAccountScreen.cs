@@ -64,19 +64,20 @@ namespace Blok3Game.GameStates
             // Reset any state or variables if needed
             _usernameText.Text = "Username: " + Name;
 
-            _winText.Text = "Wins:" + _wins;
             DatabaseAPI.Instance.GetUserWins(Name, OnGetWins);
+            _winText.Text = "Wins:" + _wins;
 
-            _lossText.Text = "Losses:" + _losses;
             DatabaseAPI.Instance.GetUserLosses(Name, OnGetLosses);
+            _lossText.Text = "Losses:" + _losses;
 
-            _playedText.Text = "Matches Played:" + _played;
             DatabaseAPI.Instance.GetUserMatchesPlayed(Name, OnGetPlayed);
+            _playedText.Text = "Matches Played:" + _played;
         }
 
         private void OnGetWins(GetWin wins)
         {
             _wins = wins.WinCount;
+            Console.Write("UPDATED WINS AAAAAAAAAAAAAAAAAAAA");
         }
 
         private void OnGetLosses(GetLoss losses)
