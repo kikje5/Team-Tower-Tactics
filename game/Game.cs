@@ -43,6 +43,7 @@ namespace BaseProject
             GameStateManager.AddGameState(GameStateManager.LOGIN, new LoginScreen());
             GameStateManager.AddGameState(GameStateManager.SIGNUP, new SignUpScreen());
             GameStateManager.AddGameState(GameStateManager.ACCOUNT_SCREEN, new AccountScreen());
+            GameStateManager.AddGameState(GameStateManager.ACCOUNT_SCREEN, new SearchAccountScreen());
 
             GameStateManager.AddGameState(GameStateManager.WIN_SCREEN, new WinScreen());
             GameStateManager.AddGameState(GameStateManager.DRAW_SCREEN, new DrawScreen());
