@@ -340,13 +340,13 @@ public class DatabaseAPI
 		};
 		if (!GotStatsBefore)
 		{
-			onAddUserGetLossesActions.Add(name, onGetUserLoss);
+			onAddUserGetLossesActions.Add(name, onGetUserLoss); //TODO: figure out if the add is needed
 		}
 		socketClient.SendDataPacket(getLossCount);
 	}
 
 	private void OnGetUserLoss(GetLoss getLoss)
-	{
+	{ //TODO: figure out if the key stuff and invoke is needed
 		if (onAddUserGetLossesActions.ContainsKey(getLoss.Name))
 		{
 			onAddUserGetLossesActions[getLoss.Name].Invoke(getLoss);
