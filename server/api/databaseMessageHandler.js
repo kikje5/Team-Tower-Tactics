@@ -15,6 +15,7 @@ class DatabaseMessageHandler extends MessageHandler {
 		this.#handleIncomingGetUserWinMessages(socket);
 		this.#handleIncomingAddUserMatchesPlayedMessages(socket);
 		this.#handleIncomingGetUserMatchesPlayedMessages(socket);
+		this.#handleIncomingSearchUserMessages(socket);
 	}
 
 	#handleIncomingCreateUserMessages(socket) {
@@ -203,7 +204,7 @@ class DatabaseMessageHandler extends MessageHandler {
 			"SELECT `total_loses` FROM `users` WHERE `name` = ?", //loses is placeholder, idk the name in table
 			[username]
 		);
-		var loses = result.rows[0].loses;
+		var loses = result.rows[0].total_loses;
 		socket.emit("Get Loss", {name: username, total_loses: loses}); //loses is placeholder idk if we need the emit
 		return loses;
 	})
@@ -259,9 +260,24 @@ class DatabaseMessageHandler extends MessageHandler {
 			"SELECT `total_played` FROM `users` WHERE `name` = ?", //matchesPlayed is placeholder, idk the name in table
 			[username]
 		);
-		var matchesPlayed = result.rows[0].matchesPlayed;
+		var matchesPlayed = result.rows[0].total_played;
 		socket.emit("Get Matches Played", {name: username, total_played: matchesPlayed}); //matchesPlayed is placeholder idk if we need the emit
 		return matchesPlayed;
+	})
+	}
+
+	#handleIncomingSearchUserMessages(socket) {
+		socket.on("search for user", async (data) => {
+			var username = data.name;
+			console.log("Searching for user: " + username)
+
+			var result = await this._databaseConnector.executePreparedQuery(
+			"SELECT `name` FROM `users` WHERE `name` = ?", //loses is placeholder, idk the name in table
+			[username]
+		);
+		var nameFound = result.rows[0].name;
+		socket.emit("Get Loss", {name: nameFound}); //loses is placeholder idk if we need the emit
+		return nameFound;
 	})
 	}
 }

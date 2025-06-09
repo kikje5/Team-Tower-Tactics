@@ -37,6 +37,7 @@ public class DatabaseAPI
 		onAddUserGetWinsActions = new Dictionary<string, Action<GetWin>>();
 		onAddUserMatchesPlayedActions = new Dictionary<string, Action<AddMatchesPlayed>>();
 		onAddUserGetMatchesPlayedActions = new Dictionary<string, Action<GetMatchesPlayed>>();
+		onSearchUserActions = new Dictionary<string, Action<SearchUser>>();
 
 		socketClient.SubscribeToDataPacket<CreateUser>(OnCreateUserReceived);
 		socketClient.SubscribeToDataPacket<LoginToUser>(OnLoginToUserReceived);
@@ -48,6 +49,7 @@ public class DatabaseAPI
 		socketClient.SubscribeToDataPacket<GetWin>(OnGetUserWin);
 		socketClient.SubscribeToDataPacket<AddMatchesPlayed>(OnAddUserMatchesPlayed);
 		socketClient.SubscribeToDataPacket<GetMatchesPlayed>(OnGetUserMatchesPlayed);
+		socketClient.SubscribeToDataPacket<SearchUser>(OnSearchUser);
 	}
 
 	private Dictionary<string, Action<CreateUser>> onUserCreatedActions;
@@ -59,6 +61,7 @@ public class DatabaseAPI
 	private Dictionary<string, Action<AddMatchesPlayed>> onAddUserMatchesPlayedActions;
 	private Dictionary<string, Action<GetLoss>> onAddUserGetLossesActions;
 	private Dictionary<string, Action<GetWin>> onAddUserGetWinsActions;
+	private Dictionary<string, Action<SearchUser>> onSearchUserActions;
 	private Dictionary<string, Action<GetMatchesPlayed>> onAddUserGetMatchesPlayedActions;
 
 	private void OnCreateUserReceived(CreateUser createUser)
@@ -393,5 +396,29 @@ public class DatabaseAPI
 			Console.WriteLine("No action found for user lossAdd with name: " + getMatchesPlayed.Name);
 		}
 		Console.WriteLine("Get user Loss response received: " + getMatchesPlayed.MatchesPlayedCount);
+	}
+
+	public void SearchUser(string name, Action<SearchUser> onSearchUser)
+	{
+		SearchUser searchData = new SearchUser
+		{
+			Name = name,
+		};
+		onSearchUserActions.Add(name, onSearchUser);
+		socketClient.SendDataPacket(searchData);
+	}
+
+	private void OnSearchUser(SearchUser searchUser)
+	{
+		if (onSearchUserActions.ContainsKey(searchUser.Name))
+		{
+			onSearchUserActions[searchUser.Name].Invoke(searchUser);
+			onSearchUserActions.Remove(searchUser.Name);
+		}
+		else
+		{
+			Console.WriteLine("No action found for user search with name: " + searchUser.Name);
+		}
+		Console.WriteLine("User search recieved: " + searchUser.Name);
 	}
 }
