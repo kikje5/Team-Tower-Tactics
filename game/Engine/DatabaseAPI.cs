@@ -11,9 +11,7 @@ using Blok3Game.Engine.SocketIOClient;
 public class DatabaseAPI
 {
 	private readonly SocketClient socketClient;
-	static int GetWinKeyFix = 0;
-	static int GetLossKeyFix = 0;
-	static int GetPlayedKeyFix = 0;
+	static bool GotStatsBefore = false;
 	private static DatabaseAPI _instance = null;
 	public static DatabaseAPI Instance
 	{
@@ -339,7 +337,10 @@ public class DatabaseAPI
 		{
 			Name = name,
 		};
-		onAddUserGetLossesActions.Add(name, onGetUserLoss);
+		if (!GotStatsBefore)
+		{
+			onAddUserGetLossesActions.Add(name, onGetUserLoss);
+		}
 		socketClient.SendDataPacket(getLossCount);
 	}
 
@@ -367,7 +368,11 @@ public class DatabaseAPI
 		{
 			Name = name,
 		};
-		onAddUserGetWinsActions.Add(getWinCount.Name, onGetUserWin);
+		if (!GotStatsBefore)
+		{
+			onAddUserGetWinsActions.Add(getWinCount.Name, onGetUserWin);
+			GotStatsBefore = true;
+		}
 		Console.Write("ADDEDDDDDD");
 		socketClient.SendDataPacket(getWinCount);
 	}
@@ -397,7 +402,10 @@ public class DatabaseAPI
 		{
 			Name = name,
 		};
-		onAddUserGetMatchesPlayedActions.Add(name, onGetUserMatchesPlayed);
+		if (!GotStatsBefore)
+		{
+			onAddUserGetMatchesPlayedActions.Add(name, onGetUserMatchesPlayed);
+		}
 		socketClient.SendDataPacket(getMatchCount);
 	}
 
