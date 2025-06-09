@@ -258,6 +258,8 @@ public class GameState : GameObjectList
         {
             setSelectedUnit(0);
         }
+
+        StartGame(_isBeginningPlayer);
     }
 
     //* Starting functions
