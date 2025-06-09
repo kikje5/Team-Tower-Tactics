@@ -29,14 +29,37 @@ class GameMessageHandler extends MessageHandler {
 
       const p1Socket = sockets[0];
       const p2Socket = sockets[1];
-      const p1Begins = Math.random() < 0.5;
-      var startingPlayer;
-      if (p1Begins) {
+
+      let p1Team;
+      let p2Team;
+      let p1AssigneBlue;
+      let p1Begins = false;
+      let startingPlayer = 0;
+
+      if (Math.random() < 0.5) {
+        p1Begins = true;
         startingPlayer = 1;
-      } else {
+      }
+      else {
+        p1Begins = false;
         startingPlayer = 2;
       }
-      console.log("starting player:", startingPlayer);
+      // check 50%
+      if (p1Begins) {
+        p1AssigneBlue = true;
+        p1Team = "Blue";
+        p2Team = "Red";
+      }
+      else {
+        p1AssigneBlue = false;
+        p1Team = "Red";
+        p2Team = "Blue";
+      }
+
+      console.log("Starting player number:", startingPlayer);
+      console.log("Player 1 begins?:", p1Begins);
+      console.log("Player 1 team:", p1Team);
+      console.log("Player 2 team:", p2Team);
       const result = await this._databaseConnector.executePreparedQuery(
         "INSERT INTO debugroomstart(starting_player) VALUES (?)",
         [startingPlayer]
@@ -45,8 +68,8 @@ class GameMessageHandler extends MessageHandler {
       //send a message to all players that the game has started.
       //the client in the specific room can then start the game.
       //other clients can remove the game from the list of active games.
-      p1Socket.emit("start my game", { roomId: data.roomId, isBeginningPlayer: p1Begins });
-      p2Socket.emit("start my game", { roomId: data.roomId, isBeginningPlayer: !p1Begins });
+      p1Socket.emit("start my game", { roomId: data.roomId, isBeginningPlayer: p1Begins, team: p1Team });
+      p2Socket.emit("start my game", { roomId: data.roomId, isBeginningPlayer: !p1Begins, team: p2Team });
       sockets[0].emit("start game", { roomId: data.roomId });
       sockets[1].emit("start game", { roomId: data.roomId });
     });
@@ -86,10 +109,8 @@ class GameMessageHandler extends MessageHandler {
 
   #handleIncomingReadyPlayerMessages(socket) {
     socket.on("PlayerIsReady", async (data) => {
-      this._io.emit("PlayerIsReady", data);
-      // var sockets = await this._io.in(data.roomId).fetchSockets();
-      // sockets[0].emit("Attack", data);
-      // sockets[1].emit("Attack", data);
+      this._io.to(socket.roomId).emit("PlayerIsReady", data);
+
     });
   }
 
@@ -106,7 +127,7 @@ class GameMessageHandler extends MessageHandler {
       console.log('UnitsSelected received from:', data.TeamColor);
 
 
-     socket.emit('UnitsSelected', data);
+      socket.emit('UnitsSelected', data);
     });
   }
 
@@ -126,7 +147,7 @@ class GameMessageHandler extends MessageHandler {
     });
   }
 
-    #handleIncomingTowerPlacementMessages(socket) {
+  #handleIncomingTowerPlacementMessages(socket) {
     socket.on('TowerIsPlaced', (data) => {
       console.log("Tower placeing is received:", data);
 
@@ -134,7 +155,7 @@ class GameMessageHandler extends MessageHandler {
     });
   }
 
-    #handleIncomingUnitPlacementMessages(socket) {
+  #handleIncomingUnitPlacementMessages(socket) {
     socket.on('UnitIsPlaced', (data) => {
       console.log("Unit placeing is received:", data);
 

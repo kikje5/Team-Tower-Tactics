@@ -70,6 +70,10 @@ namespace Blok3Game.GameStates
 				frame.Origin = new Vector2(frame.Width / 2, frame.Height / 2);
 				frame.Scale = 0.7f;
 				Add(frame);
+				if (unit == null)
+				{
+					Console.WriteLine("⚠️ unit is null in _selectedUnits!");
+				}
 
 				SpriteGameObject unitSprite = new SpriteGameObject(GetColorSprite(_teamColor, unit));
 				unitSprite.SpriteName = GetColorSprite(_teamColor, unit);
@@ -79,8 +83,8 @@ namespace Blok3Game.GameStates
 				_moveObjectsToPlace.Add(unitSprite);
 				Add(unitSprite);
 				startX += spaceBetweenUnits;
-			}
 
+			}
 			// add frame for tower
 			SpriteGameObject towerFrame = new SpriteGameObject("Images/UI/UnitButtons/UnitFrame");
 			towerFrame.Position = new Vector2(startX, startY);
@@ -111,8 +115,8 @@ namespace Blok3Game.GameStates
 			// PlaceUnit(new Vector2Int(1, 0), _unitManager.KnightGuy, TeamColor.Red);
 			// PlaceUnit(new Vector2Int(2, 0), _unitManager.Kamikaze, TeamColor.Red);
 
-			SocketClient.Instance.SubscribeToDataPacket<UnitPlacementPakket>(HandleCreatePiece);
-			//SocketClient.Instance.SubscribeToDataPacket<TowerPlacementPakket>(HandleCreateTower);
+			SocketClient.Instance.SubscribeToDataPacket<UnitPlacementPakket>(HandleCreateUnit);
+			SocketClient.Instance.SubscribeToDataPacket<TowerPlacementPakket>(HandleCreateTower);
 			SocketClient.Instance.SubscribeToDataPacket<PlayerIsReadyPakket>(HandleReadyPlayer);
 		}
 
@@ -189,6 +193,15 @@ namespace Blok3Game.GameStates
 								IsBeginningPlayer = _isBeginningPlayer
 							},
 							Units = units
+						});
+
+						SocketClient.Instance.SendDataPacket(new PlayerIsReadyPakket()
+						{
+							GameData = new GameData()
+							{
+								RoomId = SocketClient.Instance.RoomId,
+								IsBeginningPlayer = _isBeginningPlayer
+							}
 						});
 
 						//Instead of go to gamestate, send a packet to check if both players are ready
@@ -317,16 +330,43 @@ namespace Blok3Game.GameStates
 			}
 			return unitType.BlueSprite;
 		}
-
-		private void HandleCreatePiece(UnitPlacementPakket data)
+		private void HandleCreateUnit(UnitPlacementPakket data)
 		{
 			//TODO: Create piece here
+			foreach (var unit in data.Units)
+			{
+				string unitSprite = GetColorSprite(unit.Team, unit.UnitType);
+				SpriteGameObject unitObject = new SpriteGameObject(unitSprite);
+				Vector2Int screenPos = _gameBoard.GridPositionToScreenPosition(unit.GridPosition);
+				unitObject.Position = new Vector2(screenPos.X + _gameBoard.TileSize / 2f, screenPos.Y + _gameBoard.TileSize / 2f);
+				unitObject.Origin = new Vector2(unitObject.Width / 2, unitObject.Height / 2);
+				unitObject.Scale = 1f;
+				_placedGamePieces.Add(unit);
+				Add(unitObject);
+			}
 		}
 
-		//private void HandleCreateTower(TowerPlacementPakket data)
-		//{
+		private void HandleCreateTower(TowerPlacementPakket data)
+		{
+			string towerSprite;
+			Console.WriteLine("Check if tower is received");
+			if (data.Tower.Team == TeamColor.Blue)
+			{
+				towerSprite = "Images/Towers/BlueTower";
+			}
+			else
+			{
+				towerSprite = "Images/Towers/RedTower";
+			}
+			SpriteGameObject tower = new SpriteGameObject(towerSprite);
+			Vector2Int posInt = _gameBoard.GridPositionToScreenPosition(data.Tower.GridPosition);
+			tower.Position = new Vector2(posInt.X + _gameBoard.TileSize / 2f, posInt.Y + _gameBoard.TileSize / 2f);
+			tower.Origin = new Vector2(tower.Width / 2, tower.Height / 2);
+			tower.Scale = 1f;
 
-		//}
+			_placedGamePieces.Add(data.Tower);
+			Add(tower);
+		}
 
 		private void HandleReadyPlayer(PlayerIsReadyPakket data)
 		{

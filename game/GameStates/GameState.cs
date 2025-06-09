@@ -169,6 +169,28 @@ public class GameState : GameObjectList
 
     }
 
+      //* Starting functions
+    public void StartGame(bool isBeginningPlayer)
+    {
+        Console.WriteLine("Starting game...");
+
+        Console.WriteLine(isBeginningPlayer);
+        _isBeginningPlayer = isBeginningPlayer;
+        Console.WriteLine("is beginning player: " + _isBeginningPlayer);
+        if (_isBeginningPlayer)
+        {
+            _myColor = TeamColor.Blue;
+        }
+        else
+        {
+            _myColor = TeamColor.Red;
+        }
+
+        SortTurnOrder(turnOrder);
+        _newTurnOrder = true;
+        setSelectedUnit(0);
+    }
+
     public void SetupGame(List<PlacedGamePieces> placedPieces, BoardState boardState)
     {
         _placedGamePieces = placedPieces;
@@ -184,6 +206,7 @@ public class GameState : GameObjectList
         {
             if (placedPiece.IsTower)
             {
+
                 Tower tower = new Tower(placedPiece.GridPosition, 15, 0, placedPiece.SpriteName);
                 ColorAssignment(tower, placedPiece.Team);
 
@@ -199,16 +222,16 @@ public class GameState : GameObjectList
             }
             else
             {
-                Unit unit = new Unit(placedPiece.UnitType, placedPiece.GridPosition);
-                ColorAssignment(unit, placedPiece.Team);
+                var Unit = new Unit(placedPiece.UnitType, placedPiece.GridPosition);
+                ColorAssignment(Unit, placedPiece.Team);
 
                 if (placedPiece.Team == TeamColor.Blue)
                 {
-                    beginningUnits.Add(unit);
+                    beginningUnits.Add(Unit);
                 }
                 else if (placedPiece.Team == TeamColor.Red)
                 {
-                    secondUnits.Add(unit);
+                    secondUnits.Add(Unit);
                 }
             }
         }
@@ -262,27 +285,7 @@ public class GameState : GameObjectList
         StartGame(_isBeginningPlayer);
     }
 
-    //* Starting functions
-    public void StartGame(bool isBeginningPlayer)
-    {
-        Console.WriteLine("Starting game...");
 
-        Console.WriteLine(isBeginningPlayer);
-        _isBeginningPlayer = isBeginningPlayer;
-        Console.WriteLine("is beginning player: " + _isBeginningPlayer);
-        if (_isBeginningPlayer)
-        {
-            _myColor = TeamColor.Blue;
-        }
-        else
-        {
-            _myColor = TeamColor.Red;
-        }
-
-        SortTurnOrder(turnOrder);
-        _newTurnOrder = true;
-        setSelectedUnit(0);
-    }
 
     // In case we still need this or use this for testing.
     //   private void SetStartingBoard()
@@ -884,9 +887,9 @@ public class GameState : GameObjectList
         }
         // checks for both teams if kamikaze is lastunit -->
         // if true and last unit of both teams kills eachother, than show draw
-        bool lastActionWasKamikaze = false;
+        // bool lastActionWasKamikaze = false;
 
-        if (lastActionWasKamikaze && !redHasUnits && !blueHasUnits)
+        if (/*lastActionWasKamikaze &&*/ !redHasUnits && !blueHasUnits)
         {
             GameEnvironment.GameStateManager.SwitchTo(GameStateManager.DRAW_SCREEN);
         }
