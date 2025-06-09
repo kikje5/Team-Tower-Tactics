@@ -86,16 +86,19 @@ namespace Blok3Game.GameStates
 		private void OnGetWins(GetWin wins)
 		{
 			_wins = wins.WinCount;
+			Console.Write("Wins work");
 		}
 
 		private void OnGetLosses(GetLoss losses)
 		{
 			_losses = losses.LossCount;
+			Console.Write("Losses work");
 		}
 
 		private void OnGetPlayed(GetMatchesPlayed played)
 		{
 			_played = played.MatchesPlayedCount;
+			Console.Write("Matches work");
 		}
 	}
 }

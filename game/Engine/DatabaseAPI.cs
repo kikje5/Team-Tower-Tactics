@@ -369,11 +369,10 @@ public class DatabaseAPI
 		{
 			Name = name,
 		};
-		if (!GotStatsBefore)
-		{
-			onAddUserGetWinsActions.Add(name, onGetUserWin);
-			GotStatsBefore = true;
-		}
+
+		onAddUserGetWinsActions.Add(name, onGetUserWin);
+		GotStatsBefore = true;
+
 		socketClient.SendDataPacket(getWinCount);
 	}
 
@@ -401,10 +400,9 @@ public class DatabaseAPI
 		{
 			Name = name,
 		};
-		if (!GotStatsBefore)
-		{
+
 			onAddUserGetMatchesPlayedActions.Add(name, onGetUserMatchesPlayed);
-		}
+
 		socketClient.SendDataPacket(getMatchCount);
 	}
 
