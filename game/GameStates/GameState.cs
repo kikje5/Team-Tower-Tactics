@@ -502,8 +502,10 @@ public class GameState : GameObjectList
                 X = mouseGridPos.X,
                 Y = mouseGridPos.Y
             });
+            turnState = TurnStates.MyTurn;
             return true;
         }
+        turnState = TurnStates.MyTurn;
         return false;
     }
 
@@ -511,7 +513,7 @@ public class GameState : GameObjectList
     {
         Vector2Int newPosition = new Vector2Int(movementData.X, movementData.Y);
         turnOrder[movementData.UnitId].Move(newPosition);
-        turnState = TurnStates.MyTurn;
+        //turnState = TurnStates.MyTurn;
         moveUsedThisTurn = true;
         UpdateSelectedUnitRectangle();
         SetReachableTiles();
