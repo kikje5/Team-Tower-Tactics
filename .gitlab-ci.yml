@@ -1,21 +1,19 @@
-pages:
-  image: python:3.9-slim
-  before_script:
-  # install Git for the mkdocs revision plugin
-  - time apt update && apt-get install -y git
-  # Install mkdocs and theme
-  - time pip install -r requirements.txt
+deploy_to_itch:
+  image: ubuntu:20.04
   stage: deploy
   tags:
     - hva
-  variables:
-    ENABLED_GIT_REVISION_DATE: "true"
-    GIT_DEPTH: 1000
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq curl
+    - curl -L -o butler https://broth.itch.ovh/butler/linux-amd64/LATEST/default/butler
+    - chmod +x butler
+    - mv butler /usr/local/bin/
+    - echo "$BUTLER_API_KEY" | butler login
+    - echo "Checking if BUTLER_API_KEY is set..."
+    - test -n "$BUTLER_API_KEY" && echo "API key is available" || echo "API key is missing!"
   script:
-  - time mkdocs build --site-dir public
-  - time cp -rf game public
-  artifacts:
-    paths:
-    - public
+    - echo "Pushing game to itch.io..."
+    - butler push game $ITCH_USER/$ITCH_PROJECT_NAME:html5
+    - echo "Game deployed to https://$ITCH_USER.itch.io/$ITCH_PROJECT_NAME"
   rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG
