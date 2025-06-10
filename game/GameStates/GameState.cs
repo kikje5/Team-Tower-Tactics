@@ -90,6 +90,7 @@ public class GameState : GameObjectList
 
 
     public UnitInfoBox InfoBox;
+    public TowerInfoBox InfoBoxTower;
     //SpriteFont spriteFont = GameEnvironment.AssetManager.Content.Load<SpriteFont>("Fonts/SpriteFont");
 
 
@@ -167,9 +168,7 @@ public class GameState : GameObjectList
         turnOrderBar = new TurnOrderBar(new Vector2(newBoardPosition.X, 8));
         Add(turnOrderBar);
 
-        //setSelectedUnit(currentTurnInCycle);
-
-        turnTimeElapsed.Start();
+        turnTimeElapsed.Stop();
 
         _transparentSquare = new Rectangle(0, 0, 1000, 1000);
         _transparentSquareColor = new Color(0, 0, 0, 0.5f);
@@ -270,6 +269,7 @@ public class GameState : GameObjectList
             setSelectedUnit(0);
         }
 
+        StartGame(_isBeginningPlayer);
     }
 
     //* Starting functions
@@ -293,9 +293,7 @@ public class GameState : GameObjectList
         _newTurnOrder = true;
 
         setSelectedUnit(0);
-
-        //Let's the unitManager access GameState info (i am not sure if this is the best way to go around doing this)
-        unitManager.gameState = this;
+        turnTimeElapsed.Start();
     }
 
     // private void SetStartingBoard()
@@ -372,6 +370,8 @@ public class GameState : GameObjectList
                 SpecialAbility();
             }
         }
+        SetCurrentUnitStatsBox(inputHelper);
+        SetCurrentTowerStatsBox(inputHelper);
     }
 
     public override void Reset()
@@ -388,6 +388,11 @@ public class GameState : GameObjectList
         if (InfoBox != null && (turnState == TurnStates.OpponentsTurn || turnState == TurnStates.MyTurn))
         {
             InfoBox.Draw(gameTime, spriteBatch);
+        }
+
+        if (InfoBoxTower != null && (turnState == TurnStates.OpponentsTurn || turnState == TurnStates.MyTurn))
+        {
+            InfoBoxTower.Draw(gameTime, spriteBatch);
         }
 
         if (turnState == TurnStates.UnitAttacking && _noValidAttackTarget)
@@ -866,6 +871,8 @@ public class GameState : GameObjectList
     {
         Vector2Int TargetPosition = new Vector2Int(attackData.X, attackData.Y);
         PreformAttack(TargetPosition, attackData);
+        SetReachableTiles();
+        SetAttackableTiles();
         EndAttackAction();
     }
 
@@ -1036,6 +1043,25 @@ public class GameState : GameObjectList
             }
         }
         InfoBox = null;
+    }
+
+    public void SetCurrentTowerStatsBox(InputHelper inputHelper)
+    {
+        for (var i = 0; i < allTowers.Length; i++)
+        {
+            if (mouseGridPos.Equals(allTowers[i].Position))
+            {
+                var screenMinusBoard = new Vector2Int(GameEnvironment.Screen) - _gameBoard.BoardSize * _gameBoard.TileSize;
+                Vector2 pos = (screenMinusBoard - new Vector2Int(screenMinusBoard.Y / 2, screenMinusBoard.Y / 4) + new Vector2Int(turnOrder[i].Position.X * 52, turnOrder[i].Position.Y * 52)).ToVector2(); //52 is tileSize
+                InfoBoxTower = new TowerInfoBox
+                (
+                    allTowers[i].TowerCurrentHP,
+                    allTowers[i].TowerMaxHP,
+                    pos
+                );
+                return;
+            }
+        }
     }
 
     private int TurnEndCountDownLast10Seconds(long seconds, long maxTime)

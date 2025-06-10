@@ -11,6 +11,8 @@ using Blok3Game.Engine.SocketIOClient;
 public class DatabaseAPI
 {
 	private readonly SocketClient socketClient;
+	static bool GotStatsBefore = false;
+	static bool DidSearchBefore = false;
 	private static DatabaseAPI _instance = null;
 	public static DatabaseAPI Instance
 	{
@@ -37,6 +39,7 @@ public class DatabaseAPI
 		onAddUserGetWinsActions = new Dictionary<string, Action<GetWin>>();
 		onAddUserMatchesPlayedActions = new Dictionary<string, Action<AddMatchesPlayed>>();
 		onAddUserGetMatchesPlayedActions = new Dictionary<string, Action<GetMatchesPlayed>>();
+		onSearchUserActions = new Dictionary<string, Action<SearchUser>>();
 
 		socketClient.SubscribeToDataPacket<CreateUser>(OnCreateUserReceived);
 		socketClient.SubscribeToDataPacket<LoginToUser>(OnLoginToUserReceived);
@@ -48,6 +51,7 @@ public class DatabaseAPI
 		socketClient.SubscribeToDataPacket<GetWin>(OnGetUserWin);
 		socketClient.SubscribeToDataPacket<AddMatchesPlayed>(OnAddUserMatchesPlayed);
 		socketClient.SubscribeToDataPacket<GetMatchesPlayed>(OnGetUserMatchesPlayed);
+		socketClient.SubscribeToDataPacket<SearchUser>(OnSearchUser);
 	}
 
 	private Dictionary<string, Action<CreateUser>> onUserCreatedActions;
@@ -59,6 +63,7 @@ public class DatabaseAPI
 	private Dictionary<string, Action<AddMatchesPlayed>> onAddUserMatchesPlayedActions;
 	private Dictionary<string, Action<GetLoss>> onAddUserGetLossesActions;
 	private Dictionary<string, Action<GetWin>> onAddUserGetWinsActions;
+	private Dictionary<string, Action<SearchUser>> onSearchUserActions;
 	private Dictionary<string, Action<GetMatchesPlayed>> onAddUserGetMatchesPlayedActions;
 
 	private void OnCreateUserReceived(CreateUser createUser)
@@ -325,16 +330,23 @@ public class DatabaseAPI
 
 	public void GetUserLosses(string name, Action<GetLoss> onGetUserLoss)
 	{
+		if (name == "")
+		{
+			return;
+		}
 		GetLoss getLossCount = new GetLoss
 		{
 			Name = name,
 		};
-		onAddUserGetLossesActions.Add(name, onGetUserLoss);
+		//if (!GotStatsBefore)
+		//{
+			onAddUserGetLossesActions.Add(name, onGetUserLoss); //TODO: figure out if the add is needed
+		//}
 		socketClient.SendDataPacket(getLossCount);
 	}
 
 	private void OnGetUserLoss(GetLoss getLoss)
-	{
+	{ //TODO: figure out if the key stuff is needed or if key can be a set placeholder like "g"
 		if (onAddUserGetLossesActions.ContainsKey(getLoss.Name))
 		{
 			onAddUserGetLossesActions[getLoss.Name].Invoke(getLoss);
@@ -342,18 +354,25 @@ public class DatabaseAPI
 		}
 		else
 		{
-			Console.WriteLine("No action found for user lossAdd with name: " + getLoss.Name);
+			Console.WriteLine("No action found for user Get Loss with name: " + getLoss.Name);
 		}
 		Console.WriteLine("Get user Loss response received: " + getLoss.LossCount);
 	}
 
 	public void GetUserWins(string name, Action<GetWin> onGetUserWin)
 	{
+		if (name == "")
+		{
+			return;
+		}
 		GetWin getWinCount = new GetWin
 		{
 			Name = name,
 		};
+
 		onAddUserGetWinsActions.Add(name, onGetUserWin);
+		GotStatsBefore = true;
+
 		socketClient.SendDataPacket(getWinCount);
 	}
 
@@ -366,18 +385,24 @@ public class DatabaseAPI
 		}
 		else
 		{
-			Console.WriteLine("No action found for user lossAdd with name: " + getWin.Name);
+			Console.WriteLine("No action found for user Get win with name: " + getWin.Name);
 		}
-		Console.WriteLine("Get user Loss response received: " + getWin.WinCount);
+		Console.WriteLine("Get user win response received: " + getWin.WinCount);
 	}
 
 	public void GetUserMatchesPlayed(string name, Action<GetMatchesPlayed> onGetUserMatchesPlayed)
 	{
+		if (name == "")
+		{
+			return;
+		}
 		GetMatchesPlayed getMatchCount = new GetMatchesPlayed
 		{
 			Name = name,
 		};
-		onAddUserGetMatchesPlayedActions.Add(name, onGetUserMatchesPlayed);
+
+			onAddUserGetMatchesPlayedActions.Add(name, onGetUserMatchesPlayed);
+
 		socketClient.SendDataPacket(getMatchCount);
 	}
 
@@ -390,8 +415,37 @@ public class DatabaseAPI
 		}
 		else
 		{
-			Console.WriteLine("No action found for user lossAdd with name: " + getMatchesPlayed.Name);
+			Console.WriteLine("No action found for user Get matches played with name: " + getMatchesPlayed.Name);
 		}
-		Console.WriteLine("Get user Loss response received: " + getMatchesPlayed.MatchesPlayedCount);
+		Console.WriteLine("Get user matches response received: " + getMatchesPlayed.MatchesPlayedCount);
+	}
+
+	public void SearchUser(string name, Action<SearchUser> onSearchUser)
+	{
+		SearchUser searchData = new SearchUser
+		{
+			Name = name,
+		};
+		Console.Write("STOPPPP ");
+		//if (!DidSearchBefore)
+		//{
+			//DidSearchBefore = true;
+			onSearchUserActions.Add(name, onSearchUser);
+		//}
+		socketClient.SendDataPacket(searchData);
+	}
+
+	private void OnSearchUser(SearchUser searchUser)
+	{
+		if (onSearchUserActions.ContainsKey(searchUser.Name))
+		{
+			onSearchUserActions[searchUser.Name].Invoke(searchUser);
+			onSearchUserActions.Remove(searchUser.Name);
+		}
+		else
+		{
+			Console.WriteLine("No action found for user search with name: " + searchUser.Name);
+		}
+		Console.WriteLine("User search recieved: " + searchUser.Name);
 	}
 }
