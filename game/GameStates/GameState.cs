@@ -767,6 +767,8 @@ public class GameState : GameObjectList
     {
         Vector2Int TargetPosition = new Vector2Int(attackData.X, attackData.Y);
         PreformAttack(TargetPosition, attackData);
+        SetReachableTiles();
+        SetAttackableTiles();
         EndAttackAction();
     }
 
