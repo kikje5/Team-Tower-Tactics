@@ -187,7 +187,7 @@ public class GameBoard : GameObject
 			}
 			for (int j = 0; j < opponentUnits.Length; j++)
 			{
-				if (opponentTower != null && gridPosition.Equals(opponentUnits[j].Position))
+				if (opponentTower != null && opponentUnits[j].IsAlive && gridPosition.Equals(opponentUnits[j].Position))
 				{
 					attackableSquares.Add(gridPosition);
 				}
