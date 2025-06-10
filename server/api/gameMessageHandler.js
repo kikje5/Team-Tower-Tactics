@@ -4,18 +4,18 @@ class GameMessageHandler extends MessageHandler {
 		super(io, databaseConnector, rooms);
 	}
 
-  handleIncomingMessages(socket) {
-    this.#handleIncomingStartGameMessages(socket);
-    this.#handleIncomingMoveMessages(socket);
-    this.#handleIncomingAttackMessages(socket);
-    this.#handleIncomingEndTurnMessages(socket);
-    this.#handleIncomingGameResultMessages(socket);
-    this.#handleUnitsSelectedMessages(socket);
-    this.#handleIncomingTowerPlacementMessages(socket);
-    this.#handleIncomingUnitPlacementMessages(socket);
-    this.#handleIncomingReadyPlayerMessages(socket);
-	this.#handleIncomingAbilityMessages(socket);
-  }
+	handleIncomingMessages(socket) {
+		this.#handleIncomingStartGameMessages(socket);
+		this.#handleIncomingMoveMessages(socket);
+		this.#handleIncomingAttackMessages(socket);
+		this.#handleIncomingEndTurnMessages(socket);
+		this.#handleIncomingGameResultMessages(socket);
+		this.#handleUnitsSelectedMessages(socket);
+		this.#handleIncomingTowerPlacementMessages(socket);
+		this.#handleIncomingUnitPlacementMessages(socket);
+		this.#handleIncomingReadyPlayerMessages(socket);
+		this.#handleIncomingAbilityMessages(socket);
+	}
 
 	#handleIncomingStartGameMessages(socket) {
 		socket.on("start game", async (data) => {
@@ -84,7 +84,6 @@ class GameMessageHandler extends MessageHandler {
 		});
 	}
 
-<<<<<<< server/api/gameMessageHandler.js
 	#handleIncomingAbilityMessages(socket) {
 		socket.on("Special", async (data) => {
 			this._io.emit("Special", data);
@@ -93,21 +92,15 @@ class GameMessageHandler extends MessageHandler {
 			// sockets[1].emit("Attack", data);
 		});
 	}
-=======
 
-  #handleIncomingReadyPlayerMessages(socket) {
-    socket.on("PlayerIsReady", async (data) => {
-      this._io.emit("PlayerIsReady", data);
-      // var sockets = await this._io.in(data.roomId).fetchSockets();
-      // sockets[0].emit("Attack", data);
-      // sockets[1].emit("Attack", data);
-    });
-  }
-
-  #handleIncomingEndTurnMessages(socket) {
-    socket.on('EndTurn', (data) => {
-      console.log('EndTurn received from:', data.TeamColor);
->>>>>>> server/api/gameMessageHandler.js
+	#handleIncomingReadyPlayerMessages(socket) {
+		socket.on("PlayerIsReady", async (data) => {
+			this._io.emit("PlayerIsReady", data);
+			// var sockets = await this._io.in(data.roomId).fetchSockets();
+			// sockets[0].emit("Attack", data);
+			// sockets[1].emit("Attack", data);
+		});
+	}
 
 	#handleIncomingEndTurnMessages(socket) {
 		socket.on("EndTurn", (data) => {

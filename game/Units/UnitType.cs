@@ -6,7 +6,8 @@ namespace Blok3Game.Units;
 public class UnitType
 {
     public string Name;
-    public string Sprite;
+    public string BlueSprite;
+    public string RedSprite;
     public UnitCoreClass UnitCoreClass;
     public int Damage;
     public int MaxHealth;
@@ -22,7 +23,7 @@ public class UnitType
     public UnitType
     (
     string name,
-    string sprite,
+    string blueSprite,
     UnitCoreClass unitCoreClass,
     int damage,
     int health,
@@ -37,7 +38,42 @@ public class UnitType
     )
     {
         Name = name;
-        Sprite = sprite;
+        BlueSprite = blueSprite;
+        RedSprite = blueSprite;
+        UnitCoreClass = unitCoreClass;
+        Damage = damage;
+        MaxHealth = health;
+        Defense = defense;
+        Initiative = initiative;
+        Movement = movement;
+        AttackRange = attackRange;
+        SpecialMoveRange = specialMoveRange;
+        SpecialAction = specialAction;
+        SpecialActionMaxUses = specialActionMaxUses;
+        CheckCase = checkCase;
+    }
+
+    public UnitType
+    (
+    string name,
+    string blueSprite,
+    string redSprite,
+    UnitCoreClass unitCoreClass,
+    int damage,
+    int health,
+    int defense,
+    int initiative,
+    int movement,
+    int attackRange,
+    int specialMoveRange,
+    SpecialAction specialAction,
+    int specialActionMaxUses,
+    int checkCase
+    )
+    {
+        Name = name;
+        BlueSprite = blueSprite;
+        RedSprite = redSprite;
         UnitCoreClass = unitCoreClass;
         Damage = damage;
         MaxHealth = health;

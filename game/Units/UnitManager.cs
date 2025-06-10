@@ -34,6 +34,7 @@ public class UnitManager
     public UnitType Kamikaze;
     public UnitType FireFoot;
     public UnitType Assasin;
+    public UnitType Banshee;
     public UnitType Teleporter;
     public UnitType Golem;
     public UnitType Yeti;
@@ -53,15 +54,15 @@ public class UnitManager
     {
         Dictionary<UnitTypes, SpecialAction> SpecialActions = SpecialActionManager.instance.SpecialActions;
         //name, sprite, core, damage, health, defence, initiative, movement, attackrange, specialrange, special
-    
+
         Golem = new UnitType("Golem", "Images/Units/BlueKamikaze", UnitCoreClass.Defence, 5, 20, 5, 8, 1, 1, 1, SpecialActions[UnitTypes.Golem], 1, 3);
         Yeti = new UnitType("Yeti", "Images/Units/BlueKamikaze", UnitCoreClass.Defence, 5, 20, 5, 6, 1, 1, 2, SpecialActions[UnitTypes.Yeti], 1, 3);
         KnightGuy = new UnitType("KnightGuy", "Images/Units/RedKnight", UnitCoreClass.Defence, 10, 20, 5, 5, 2, 1, 1, SpecialActions[UnitTypes.KnightGuy], 1, 1);
 
-        Kamikaze = new UnitType("kamikaze", "Images/Units/BlueKamikaze", "Images/Units/RedKamikaze", UnitCoreClass.Attack, 15, 5, 0, 20, 3, 1, 1, null);
-        FireFoot = new UnitType("FireFoot", null, null, UnitCoreClass.Attack, 15, 8, 0, 17, 3, 1, 1, null);
-        Assasin = new UnitType("Assasin", null, null, UnitCoreClass.Attack, 15, 6, 0, 18, 3, 1, 3, null);
-        Banshee = new UnitType("Banshee", "Images/Units/Banshee", "Images/Units/Banshee", UnitCoreClass.Attack, 10, 8, 0, 19, 4, 1, 1, null);
+        Kamikaze = new UnitType("kamikaze", "Images/Units/BlueKamikaze", "Images/Units/RedKamikaze", UnitCoreClass.Attack, 15, 5, 0, 20, 3, 1, 1, null, 1, 3);
+        FireFoot = new UnitType("FireFoot", null, null, UnitCoreClass.Attack, 15, 8, 0, 17, 3, 1, 1, null, 1, 3);
+        Assasin = new UnitType("Assasin", null, null, UnitCoreClass.Attack, 15, 6, 0, 18, 3, 1, 3, null, 1, 3);
+        Banshee = new UnitType("Banshee", "Images/Units/Banshee", "Images/Units/Banshee", UnitCoreClass.Attack, 10, 8, 0, 19, 4, 1, 1, null, 1, 3);
 
         TileInterupter = new UnitType("TileInterupter", null, UnitCoreClass.Support, 5, 13, 2, 13, 2, 1, 1, SpecialActions[UnitTypes.TileInterupter], 1, 0);
         Wizard = new UnitType("Wizard", "Images/Units/BlueKamikaze", UnitCoreClass.Support, 5, 12, 2, 12, 1, 1, 1, SpecialActions[UnitTypes.Wizard], 1, 4);

@@ -59,8 +59,8 @@ public class Unit : SpriteGameObject
         set
         {
             _teamColor = value;
-            DeadSprite = new SpriteSheet(GraveStoneTextureGenerator.GenerateGraveStoneTexture(AliveSprite.Sprite, _teamColor == TeamColor.Blue ? Color.Blue : Color.Red), 1);
             AliveSprite = SetSpriteColor(_teamColor);
+            DeadSprite = new SpriteSheet(GraveStoneTextureGenerator.GenerateGraveStoneTexture(AliveSprite.Sprite, _teamColor == TeamColor.Blue ? Color.Blue : Color.Red), 1);
             if (IsAlive) //Incase a unit's team is set while it is dead to prevent the wrong dead/alive sprite from being applied
             {
                 sprite = AliveSprite; //Refreshes current sprite after team color is assigned (only if the unit is alive)
@@ -72,7 +72,7 @@ public class Unit : SpriteGameObject
     //TODO: add array status effects
     public int StatusEffectsAmount = -1; //will become 0 for first effect
     public StatusEffect[] CurrentStatusEffects = new StatusEffect[20]; //Lazy for now :p
-    public Unit(UnitType unitType, Vector2Int position) : base(unitType.Sprite, 0, "", 0, false)
+    public Unit(UnitType unitType, Vector2Int position) : base(unitType.BlueSprite, 0, "", 0, false)
     {
         UnitType = unitType;
         CurrentHealth = unitType.MaxHealth;
@@ -185,15 +185,11 @@ public class Unit : SpriteGameObject
 
     private SpriteSheet SetSpriteColor(TeamColor _teamColor)
     {
-        // if (_teamColor == TeamColor.Blue)
-        // {
-        //     return new SpriteSheet(UnitType.BlueSprite);
-        // }
-        // else
-        // {
-        //     return new SpriteSheet(UnitType.RedSprite);
-        // }
-        return new SpriteSheet(UnitType.Sprite);
+        if (_teamColor == TeamColor.Blue)
+        {
+            return new SpriteSheet(UnitType.BlueSprite);
+        }
+        return new SpriteSheet(UnitType.RedSprite);
     }
 
     public void SetCorrectSprite()
