@@ -92,6 +92,7 @@ namespace Blok3Game.GameStates
 			towerFrame.Scale = 0.7f;
 			Add(towerFrame);
 
+			// string is empty, after right teamcolor it gets the right sprite.
 			var towerSpriteString = "";
 			if (_teamColor == TeamColor.Red)
 			{
@@ -109,12 +110,15 @@ namespace Blok3Game.GameStates
 			_moveObjectsToPlace.Add(towerSprite);
 			Add(towerSprite);
 
+
+			// check if you can make a tower or unit
 			// PlaceTower(new Vector2Int(1, 0), TeamColor.Blue);   // Blauwe toren linksboven
 
 			// PlaceUnit(new Vector2Int(0, 0), _unitManager.Yeti, TeamColor.Red);
 			// PlaceUnit(new Vector2Int(1, 0), _unitManager.KnightGuy, TeamColor.Red);
 			// PlaceUnit(new Vector2Int(2, 0), _unitManager.Kamikaze, TeamColor.Red);
 
+			// subscribed so you can receive ready status.
 			SocketClient.Instance.SubscribeToDataPacket<UnitPlacementPakket>(HandleCreateUnit);
 			SocketClient.Instance.SubscribeToDataPacket<TowerPlacementPakket>(HandleCreateTower);
 			SocketClient.Instance.SubscribeToDataPacket<PlayerIsReadyPakket>(HandleReadyPlayer);
@@ -170,7 +174,7 @@ namespace Blok3Game.GameStates
 					_continueButton.Text = "Continue";
 					_continueButton.Clicked += (sender) =>
 					{
-
+						// if continue button, than the placed units + tower will send the ready and placing status to server.
 						var tower = _placedGamePieces.Find(piece => piece.IsTower);
 
 						SocketClient.Instance.SendDataPacket(new TowerPlacementPakket()
@@ -262,6 +266,7 @@ namespace Blok3Game.GameStates
 				// Gridposition to screenposition, and place object.
 				Vector2Int gridPos = _gameBoard.ScreenPositionToGridPosition(inputHelper.MousePosition);
 
+				// check if unit can placed on this spot/ tile.
 				if (gridPos.X >= 0 && gridPos.Y >= 0 &&
 					gridPos.X < _gameBoard.BoardSize.X &&
 					gridPos.Y < _gameBoard.BoardSize.Y &&
@@ -272,9 +277,12 @@ namespace Blok3Game.GameStates
 					screenPos.X + _gameBoard.TileSize / 2f
 					, screenPos.Y + _gameBoard.TileSize / 2f);
 
+					// this is visual, so you see wher you placed the piece.
 					_selectedObject.Position = placePosition;
+					// add tower or units to dictionary.
 					_placedObjects.Add(gridPos, _selectedObject);
 
+					// check if selectedObject is tower or unit, if so calls PLaceTower.
 					if (_selectedObject.SpriteName != null && _selectedObject.SpriteName != "" && _selectedObject.SpriteName.Contains("Tower"))
 					{
 						PlaceTower(gridPos, _teamColor);
@@ -297,6 +305,7 @@ namespace Blok3Game.GameStates
 				}
 			}
 		}
+		// draws gameboard + when unit is selected it show te placement options.
 		public override void Draw(GameTime gameTime, SpriteBatch spriteBatch)
 		{
 			_gameBoard.SetPosition(new Vector2Int(500, 75));
@@ -321,7 +330,7 @@ namespace Blok3Game.GameStates
 				}
 			}
 		}
-
+	// gives the right color to sprite depend on teamcolor
 		private string GetColorSprite(TeamColor team, UnitType unitType)
 		{
 			if (team == TeamColor.Red)
@@ -330,6 +339,7 @@ namespace Blok3Game.GameStates
 			}
 			return unitType.BlueSprite;
 		}
+		//  Adds units to gameboard after receiving unitplacementpakket
 		private void HandleCreateUnit(UnitPlacementPakket data)
 		{
 			//TODO: Create piece here
@@ -345,7 +355,7 @@ namespace Blok3Game.GameStates
 				Add(unitObject);
 			}
 		}
-
+		//  Adds tower to gameboard after receiving towerplacementpakket
 		private void HandleCreateTower(TowerPlacementPakket data)
 		{
 			string towerSprite;
@@ -368,6 +378,7 @@ namespace Blok3Game.GameStates
 			Add(tower);
 		}
 
+		// checks witch player is ready or done with placing
 		private void HandleReadyPlayer(PlayerIsReadyPakket data)
 		{
 			if (data.IsBeginningPlayer)
