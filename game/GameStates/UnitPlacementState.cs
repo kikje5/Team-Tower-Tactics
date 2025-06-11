@@ -63,53 +63,7 @@ namespace Blok3Game.GameStates
 			int startY = GameEnvironment.Screen.Y / 2 + 150;
 			int spaceBetweenUnits = 100;
 
-			foreach (var unit in _selectedUnits)
-			{
-				SpriteGameObject frame = new SpriteGameObject("Images/UI/UnitButtons/UnitFrame");
-				frame.Position = new Vector2(startX, startY);
-				frame.Origin = new Vector2(frame.Width / 2, frame.Height / 2);
-				frame.Scale = 0.7f;
-				Add(frame);
-				if (unit == null)
-				{
-					Console.WriteLine("Unit is null");
-				}
-
-				SpriteGameObject unitSprite = new SpriteGameObject(GetColorSprite(_teamColor, unit));
-				unitSprite.SpriteName = GetColorSprite(_teamColor, unit);
-				unitSprite.Scale = 1f;
-				unitSprite.Origin = new Vector2(unitSprite.Width / 2, unitSprite.Height / 2);
-				unitSprite.Position = new Vector2(startX, startY);
-				_moveObjectsToPlace.Add(unitSprite);
-				Add(unitSprite);
-				startX += spaceBetweenUnits;
-
-			}
-			// add frame for tower
-			SpriteGameObject towerFrame = new SpriteGameObject("Images/UI/UnitButtons/UnitFrame");
-			towerFrame.Position = new Vector2(startX, startY);
-			towerFrame.Origin = new Vector2(towerFrame.Width / 2, towerFrame.Height / 2);
-			towerFrame.Scale = 0.7f;
-			Add(towerFrame);
-
-			// string is empty, after right teamcolor it gets the right sprite.
-			var towerSpriteString = "";
-			if (_teamColor == TeamColor.Red)
-			{
-				towerSpriteString = "Images/Towers/RedTower";
-			}
-			else
-			{
-				towerSpriteString = "Images/Towers/BlueTower";
-			}
-			SpriteGameObject towerSprite = new SpriteGameObject(towerSpriteString);
-			towerSprite.SpriteName = towerSpriteString;
-			towerSprite.Position = new Vector2(startX, startY);
-			towerSprite.Origin = new Vector2(towerSprite.Width / 2, towerSprite.Height / 2);
-			towerSprite.Scale = 1f;
-			_moveObjectsToPlace.Add(towerSprite);
-			Add(towerSprite);
-
+			CreateSpriteFrame(startX, startY, spaceBetweenUnits);
 
 			// check if you can make a tower or unit
 			// PlaceTower(new Vector2Int(1, 0), TeamColor.Blue);   // Blauwe toren linksboven
@@ -396,9 +350,69 @@ namespace Blok3Game.GameStates
 			if (_isBeginningPlayer)
 			{
 				_teamColor = TeamColor.Blue;
-				return;
 			}
-			_teamColor = TeamColor.Red;
+			else
+			{
+				_teamColor = TeamColor.Red;
+			}
+
+			int startX = GameEnvironment.Screen.X / 2 - 350;
+			int startY = GameEnvironment.Screen.Y / 2 + 150;
+			int spaceBetweenUnits = 100;
+			CreateSpriteFrame(startX, startY, spaceBetweenUnits);
+		}
+
+		private void CreateSpriteFrame(int startX, int startY, int spaceBetweenUnits)
+		{
+			foreach (var unit in _selectedUnits)
+			{
+				SpriteGameObject frame = new SpriteGameObject("Images/UI/UnitButtons/UnitFrame");
+				frame.Position = new Vector2(startX, startY);
+				frame.Origin = new Vector2(frame.Width / 2, frame.Height / 2);
+				frame.Scale = 0.7f;
+				Add(frame);
+				if (unit == null)
+				{
+					Console.WriteLine("Unit is null");
+				}
+
+				SpriteGameObject unitSprite = new SpriteGameObject(GetColorSprite(_teamColor, unit));
+				unitSprite.SpriteName = GetColorSprite(_teamColor, unit);
+				unitSprite.Scale = 1f;
+				unitSprite.Origin = new Vector2(unitSprite.Width / 2, unitSprite.Height / 2);
+				unitSprite.Position = new Vector2(startX, startY);
+				_moveObjectsToPlace.Add(unitSprite);
+				Add(unitSprite);
+				startX += spaceBetweenUnits;
+			}
+			CreateSpriteFrameTower(startX, startY);
+		}
+
+		private void CreateSpriteFrameTower(int startX, int startY)
+		{
+			SpriteGameObject towerFrame = new SpriteGameObject("Images/UI/UnitButtons/UnitFrame");
+			towerFrame.Position = new Vector2(startX, startY);
+			towerFrame.Origin = new Vector2(towerFrame.Width / 2, towerFrame.Height / 2);
+			towerFrame.Scale = 0.7f;
+			Add(towerFrame);
+
+			// string is empty, after right teamcolor it gets the right sprite.
+			var towerSpriteString = "";
+			if (_teamColor == TeamColor.Red)
+			{
+				towerSpriteString = "Images/Towers/RedTower";
+			}
+			else
+			{
+				towerSpriteString = "Images/Towers/BlueTower";
+			}
+			SpriteGameObject towerSprite = new SpriteGameObject(towerSpriteString);
+			towerSprite.SpriteName = towerSpriteString;
+			towerSprite.Position = new Vector2(startX, startY);
+			towerSprite.Origin = new Vector2(towerSprite.Width / 2, towerSprite.Height / 2);
+			towerSprite.Scale = 1f;
+			_moveObjectsToPlace.Add(towerSprite);
+			Add(towerSprite);
 		}
 	}
 
