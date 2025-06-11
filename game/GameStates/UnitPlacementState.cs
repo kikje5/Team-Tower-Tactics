@@ -30,7 +30,7 @@ namespace Blok3Game.GameStates
 		private List<PlacedGamePieces> _placedGamePieces = new List<PlacedGamePieces>();
 		private bool _towerPlaced = false;
 		private Vector2Int _towerPosition;
-		private bool _isBeginningPlayer;
+		public bool _isBeginningPlayer;
 		private bool _playerOneReady = false;
 		private bool _playerTwoReady = false;
 
@@ -330,7 +330,7 @@ namespace Blok3Game.GameStates
 				}
 			}
 		}
-	// gives the right color to sprite depend on teamcolor
+		// gives the right color to sprite depend on teamcolor
 		private string GetColorSprite(TeamColor team, UnitType unitType)
 		{
 			if (team == TeamColor.Red)
@@ -390,5 +390,16 @@ namespace Blok3Game.GameStates
 				_playerTwoReady = true;
 			}
 		}
+
+		public void SetTeamColor()
+		{
+			if (_isBeginningPlayer)
+			{
+				_teamColor = TeamColor.Blue;
+				return;
+			}
+			_teamColor = TeamColor.Red;
+		}
 	}
+
 }

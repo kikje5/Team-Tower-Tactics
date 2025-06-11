@@ -22,6 +22,7 @@ namespace Blok3Game.GameStates
 		// frames for selected units
 		public SpriteGameObject teamFrame;
 		private UnitManager _unitManager;
+		public bool IsBeginningPlayer;
 
 		Stopwatch selectTimeElapsed = new Stopwatch();
 
@@ -115,6 +116,9 @@ namespace Blok3Game.GameStates
 				{
 					var UnitPlacementState = new UnitPlacementState(_gameBoard, _teamColor, _selectedList, _boardState);
 					GameEnvironment.GameStateManager.AddGameState(GameStateManager.UNIT_PLACE_STATE, UnitPlacementState);
+					UnitPlacementState unitPlacementState = (UnitPlacementState)GameEnvironment.GameStateManager.GetGameState(GameStateManager.UNIT_PLACE_STATE);
+					unitPlacementState._isBeginningPlayer = IsBeginningPlayer;
+					unitPlacementState.SetTeamColor();
 					GameEnvironment.GameStateManager.SwitchTo(GameStateManager.UNIT_PLACE_STATE);
 				}
 			};
