@@ -36,7 +36,12 @@ public enum TeamColor
 
 public class GameState : GameObjectList
 {
-    private bool _isBeginningPlayer = false;
+    private bool _isBeginningPlayer;
+    public bool IsBeginningPlayer
+    {
+        get { return _isBeginningPlayer; }
+        set { _isBeginningPlayer = value; }
+    }
 
     private TeamColor _myColor;
     private GameBoard _gameBoard;
@@ -51,9 +56,9 @@ public class GameState : GameObjectList
     And we can use the timeElapsed as to show the remaining turnTime (timeLeft = maxTurnTime - turnTimeElapsed.ElapsedMilliseconds*/
     bool actionUsedThisTurn = false;
     int currentUnitAmount = 6;
-    Unit[] turnOrder = new Unit[2];
-    Unit[] BeginningPlayerUnits = new Unit[1];
-    Unit[] SecondPlayerUnits = new Unit[1];
+    Unit[] turnOrder = new Unit[6];
+    Unit[] BeginningPlayerUnits = new Unit[3];
+    Unit[] SecondPlayerUnits = new Unit[3];
     Tower[] allTowers = new Tower[2];
 
     UnitManager unitManager = new UnitManager();
@@ -279,7 +284,7 @@ public class GameState : GameObjectList
 
         if (turnOrder.Length > 0)
         {
-            setSelectedUnit(0);
+            //setSelectedUnit(0);
         }
 
         StartGame(_isBeginningPlayer);
@@ -575,6 +580,7 @@ public class GameState : GameObjectList
         }
 
         _selectedUnit = unitToSelect;
+
         UpdateSelectedUnitRectangle();
 
         SetReachableTiles();
@@ -591,6 +597,10 @@ public class GameState : GameObjectList
         {
             turnState = TurnStates.OpponentsTurn;
         }
+
+         Console.WriteLine(turnOrder[unitToSelect].TeamColor);
+        Console.WriteLine(_myColor);
+        Console.WriteLine(turnState);
         return true;
     }
 

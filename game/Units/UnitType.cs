@@ -13,6 +13,7 @@ public class UnitType
     public int Defense;
     public int Initiative;
     public int Movement;
+    public int ID;
     public int AttackRange;
     public int SpecialMoveRange;
     public Action<GameObjectList> SpecialAction;
@@ -31,7 +32,8 @@ public class UnitType
     int movement,
     int attackRange,
     int specialMoveRange,
-    Action<GameObjectList> specialAction
+    Action<GameObjectList> specialAction,
+    int id
     )
     {
         Name = name;
@@ -47,5 +49,6 @@ public class UnitType
         SpecialMoveRange = specialMoveRange;
         SpecialAction = specialAction;
         SpecialActionUses = 1;
+        ID = id;
     }
 }

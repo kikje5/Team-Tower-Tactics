@@ -28,7 +28,9 @@ namespace Blok3Game.GameStates
 		private Texture2D _tileOverlayTexture;
 		private Dictionary<Vector2Int, SpriteGameObject> _placedObjects = new Dictionary<Vector2Int, SpriteGameObject>();
 		private List<PlacedGamePieces> _placedGamePieces = new List<PlacedGamePieces>();
+		private List<PlacedGamePieces> _placedGamePiecesSelf = new List<PlacedGamePieces>();
 		private List<PlacedGamePieces2> _placedGamePieces2 = new List<PlacedGamePieces2>();
+		private List<PlacedGamePieces2> _piecesToTransfer = new List<PlacedGamePieces2>();
 		private bool _towerPlaced = false;
 		private Vector2Int _towerPosition;
 		public bool _isBeginningPlayer;
@@ -84,8 +86,10 @@ namespace Blok3Game.GameStates
 			base.Update(gameTime);
 			if (_playerOneReady && _playerTwoReady)
 			{
+				Convert();
 				var gameState = (GameState)GameEnvironment.GameStateManager.GetGameState(GameStateManager.GAME_STATE);
-				gameState.SetupGame(_placedGamePieces2, _boardState);
+				gameState.IsBeginningPlayer = _isBeginningPlayer;
+				gameState.SetupGame(_piecesToTransfer, _boardState);
 				GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GAME_STATE);
 			}
 		}
@@ -93,12 +97,12 @@ namespace Blok3Game.GameStates
 		private void PlaceUnit(Vector2Int gridPosition, UnitType unitType, TeamColor team)
 		{
 
-			_placedGamePieces2.Add(new PlacedGamePieces2
+			_placedGamePiecesSelf.Add(new PlacedGamePieces
 			{
 				SpriteName = GetColorSprite(team, unitType),
 				GridPosition = gridPosition,
 				IsTower = false,
-				UnitType = unitType,
+				UnitType = unitType.ID,
 				Team = team
 				//Make packet here
 			});
@@ -116,12 +120,12 @@ namespace Blok3Game.GameStates
 			{
 				towerSprite = "Images/Towers/RedTower";
 			}
-			_placedGamePieces.Add(new PlacedGamePieces
+			_placedGamePiecesSelf.Add(new PlacedGamePieces
 			{
 				SpriteName = towerSprite,
 				GridPosition = towerPosition,
 				IsTower = true,
-				UnitType = 1,
+				//UnitType = 1,
 				Team = team
 			});
 
@@ -141,7 +145,7 @@ namespace Blok3Game.GameStates
 					_continueButton.Clicked += (sender) =>
 					{
 						// if continue button, than the placed units + tower will send the ready and placing status to server.
-						var tower = _placedGamePieces.Find(piece => piece.IsTower);
+						var tower = _placedGamePiecesSelf.Find(piece => piece.IsTower);
 
 						SocketClient.Instance.SendDataPacket(new TowerPlacementPakket()
 						{
@@ -153,7 +157,7 @@ namespace Blok3Game.GameStates
 							},
 							Tower = tower
 						});
-						var units = _placedGamePieces.FindAll(peice => !peice.IsTower);
+						var units = _placedGamePiecesSelf.FindAll(peice => !peice.IsTower);
 
 						SocketClient.Instance.SendDataPacket(new UnitPlacementPakket()
 						{
@@ -313,14 +317,14 @@ namespace Blok3Game.GameStates
 			foreach (var unit in data.Units)
 			{
 				var unitType = GetType(unit.UnitType);
-				string unitSprite = GetColorSprite(unit.Team, unitType);
-				SpriteGameObject unitObject = new SpriteGameObject(unitSprite);
+				//string unitSprite = GetColorSprite(unit.Team, unitType);
+				//SpriteGameObject unitObject = new SpriteGameObject(unitSprite);
 				Vector2Int screenPos = _gameBoard.GridPositionToScreenPosition(unit.GridPosition);
-				unitObject.Position = new Vector2(screenPos.X + _gameBoard.TileSize / 2f, screenPos.Y + _gameBoard.TileSize / 2f);
-				unitObject.Origin = new Vector2(unitObject.Width / 2, unitObject.Height / 2);
-				unitObject.Scale = 1f;
+				//unitObject.Position = new Vector2(screenPos.X + _gameBoard.TileSize / 2f, screenPos.Y + _gameBoard.TileSize / 2f);
+				//unitObject.Origin = new Vector2(unitObject.Width / 2, unitObject.Height / 2);
+				//unitObject.Scale = 1f;
 				_placedGamePieces.Add(unit);
-				Add(unitObject);
+				//Add(unitObject);
 			}
 		}
 		//  Adds tower to gameboard after receiving towerplacementpakket
@@ -457,6 +461,20 @@ namespace Blok3Game.GameStates
 					return _unitManager.GreekGod;
 			}
 			return null;
+		}
+
+		private void Convert()
+		{
+			foreach (var item in _placedGamePieces) //convert to _placedGamePieces2 list _piecesToTransfer
+			{
+				var transferPiece = new PlacedGamePieces2();
+				transferPiece.SpriteName = item.SpriteName;
+				transferPiece.GridPosition = item.GridPosition;
+				transferPiece.IsTower = item.IsTower;
+				transferPiece.UnitType = GetType(item.UnitType);
+				transferPiece.Team = item.Team;
+				_piecesToTransfer.Add(transferPiece);
+			}
 		}
 	}
 
