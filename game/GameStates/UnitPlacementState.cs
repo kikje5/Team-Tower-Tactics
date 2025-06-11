@@ -63,7 +63,7 @@ namespace Blok3Game.GameStates
 			int startY = GameEnvironment.Screen.Y / 2 + 150;
 			int spaceBetweenUnits = 100;
 
-			CreateSpriteFrame(startX, startY, spaceBetweenUnits);
+			//CreateSpriteFrame(startX, startY, spaceBetweenUnits);
 
 			// check if you can make a tower or unit
 			// PlaceTower(new Vector2Int(1, 0), TeamColor.Blue);   // Blauwe toren linksboven
