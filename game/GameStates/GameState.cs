@@ -454,7 +454,8 @@ public class GameState : GameObjectList
 
         for (var i = 0; i < 2; i++)
         {
-            if (allTowers[i].Position.Equals(mouseGridPos))
+            Console.Write("I exits" + allTowers[i].TowerMaxHP);
+            if (allTowers[i].GridPosition.Equals(mouseGridPos))
             {
                 turnState = TurnStates.MyTurn;
                 return false;
@@ -536,7 +537,7 @@ public class GameState : GameObjectList
     {
         for (var i = 0; i < 2; i++)
         {
-            if (mouseGridPos.Equals(allTowers[i].Position))
+            if (mouseGridPos.Equals(allTowers[i].GridPosition))
             {
                 if (turnOrder[_selectedUnit].CheckIfAttackTargetIsValid(allTowers[i]))
                 {
@@ -795,7 +796,7 @@ public class GameState : GameObjectList
 
         for (var i = 0; i < 2; i++) //Checks for a target(Tower)
         {
-            if (TargetPosition.Equals(allTowers[i].Position)) //If the tower is the target
+            if (TargetPosition.Equals(allTowers[i].GridPosition)) //If the tower is the target
             {
                 turnOrder[attackData.AttackingUnitId].Attack(allTowers[i]);
                 return;
