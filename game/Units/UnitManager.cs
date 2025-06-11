@@ -1,52 +1,102 @@
+using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Linq;
+using Blok3Game.Engine;
+using Blok3Game.Engine.GameObjects;
+using Blok3Game.Engine.JSON;
+using Blok3Game.Engine.SocketIOClient;
+using Blok3Game.GameStates;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Input;
 
 namespace Blok3Game.Units;
 
+public enum UnitTypes
+{
+    Kamikaze,
+    FireFoot,
+    Assasin,
+    Teleporter,
+    Golem,
+    Yeti,
+    KnightGuy,
+    TileInterupter,
+    Wizard,
+    WizardSummon,
+    GreekGod,
+    Reviver
+}
+
 public class UnitManager
 {
-    public List<UnitType> UnitsList = new List<UnitType>();
+    public List<UnitType> UnitsList;
     public UnitType Kamikaze;
     public UnitType FireFoot;
     public UnitType Assasin;
     public UnitType Banshee;
+    public UnitType Teleporter;
     public UnitType Golem;
     public UnitType Yeti;
     public UnitType KnightGuy;
     public UnitType TileInterupter;
     public UnitType Wizard;
+    public UnitType WizardSummon;
     public UnitType GreekGod;
+    public UnitType Reviver;
+    public GameState gameState;
+
+    public static UnitManager instance;
+
+    //public Dictionary<string, Action<GameObjectList>> SpecialKamikaze;
 
     public UnitManager()
     {
+        Dictionary<UnitTypes, SpecialAction> SpecialActions = SpecialActionManager.instance.SpecialActions;
         //name, sprite, core, damage, health, defence, initiative, movement, attackrange, specialrange, special
 
-        Kamikaze = new UnitType("kamikaze", "Images/Units/BlueKamikaze", "Images/Units/RedKamikaze", UnitCoreClass.Attack, 15, 5, 0, 20, 3, 1, 1, null);
-        FireFoot = new UnitType("FireFoot", null, null, UnitCoreClass.Attack, 15, 8, 0, 17, 3, 1, 1, null);
-        Assasin = new UnitType("Assasin", null, null, UnitCoreClass.Attack, 15, 6, 0, 18, 3, 1, 3, null);
-        Banshee = new UnitType("Banshee", "Images/Units/Banshee", "Images/Units/Banshee", UnitCoreClass.Attack, 10, 8, 0, 19, 4, 1, 1, null);
+        Golem = new UnitType("Golem", "Images/Units/BlueKamikaze", UnitCoreClass.Defence, 5, 20, 5, 8, 1, 1, 1, SpecialActions[UnitTypes.Golem], 1, 3);
+        Yeti = new UnitType("Yeti", "Images/Units/BlueKamikaze", UnitCoreClass.Defence, 5, 20, 5, 6, 1, 1, 2, SpecialActions[UnitTypes.Yeti], 1, 3);
+        KnightGuy = new UnitType("KnightGuy", "Images/Units/RedKnight", UnitCoreClass.Defence, 10, 20, 5, 5, 2, 1, 1, SpecialActions[UnitTypes.KnightGuy], 1, 1);
 
-        Golem = new UnitType("Golem", null, null, UnitCoreClass.Defence, 5, 20, 5, 8, 1, 1, 1, null);
-        Yeti = new UnitType("Yeti", "Images/Units/Yeti", null, UnitCoreClass.Defence, 5, 20, 5, 6, 1, 1, 1, null);
-        KnightGuy = new UnitType("KnightGuy", "Images/Units/BlueKnight", "Images/Units/RedKnight", UnitCoreClass.Defence, 10, 20, 5, 5, 2, 1, 1, null);
+        Kamikaze = new UnitType("kamikaze", "Images/Units/BlueKamikaze", "Images/Units/RedKamikaze", UnitCoreClass.Attack, 15, 5, 0, 20, 3, 1, 1, null, 1, 3);
+        FireFoot = new UnitType("FireFoot", null, null, UnitCoreClass.Attack, 15, 8, 0, 17, 3, 1, 1, null, 1, 3);
+        Assasin = new UnitType("Assasin", null, null, UnitCoreClass.Attack, 15, 6, 0, 18, 3, 1, 3, null, 1, 3);
+        Banshee = new UnitType("Banshee", "Images/Units/Banshee", "Images/Units/Banshee", UnitCoreClass.Attack, 10, 8, 0, 19, 4, 1, 1, null, 1, 3);
 
-        TileInterupter = new UnitType("TileInterupter", null, null, UnitCoreClass.Support, 5, 13, 2, 13, 2, 1, 1, null);
-        Wizard = new UnitType("Wizard", "Images/Units/BlueWizard", null, UnitCoreClass.Support, 5, 12, 2, 12, 1, 1, 1, null);
-        GreekGod = new UnitType("GreekGod", null, null, UnitCoreClass.Support, 5, 12, 2, 11, 2, 1, 1, null);
+        TileInterupter = new UnitType("TileInterupter", null, UnitCoreClass.Support, 5, 13, 2, 13, 2, 1, 1, SpecialActions[UnitTypes.TileInterupter], 1, 0);
+        Wizard = new UnitType("Wizard", "Images/Units/BlueKamikaze", UnitCoreClass.Support, 5, 12, 2, 12, 1, 1, 1, SpecialActions[UnitTypes.Wizard], 1, 4);
+        GreekGod = new UnitType("GreekGod", "Images/Units/BlueKamikaze", UnitCoreClass.Support, 5, 12, 2, 11, 2, 1, 2, SpecialActions[UnitTypes.GreekGod], 1, 3);
+        Reviver = new UnitType("Reviver", "Images/Units/BlueKamikaze", UnitCoreClass.Support, 5, 10, 3, 7, 2, 1, 20, SpecialActions[UnitTypes.Reviver], 1, 2);
+
+        WizardSummon = new UnitType("Skeleton", null, UnitCoreClass.Support, 5, 5, 0, 0, 2, 1, 0, null, 1, 0);
         //All units currently only have an attack range of 1
         //Sprites are null for now
         //special ability range is 1 and the ability is null for now
+        //for the cases (old)
+        // 0 = placeholder
+        //1 = checkEnemy
+        //2 = checkAlly
+        //3 = checkSelf
+        //4 = checkTile
+        //5 = firefoot
+        //6 = assasin
+        //5 and 6 are special
 
-        UnitsList.Add(Kamikaze);
-        UnitsList.Add(FireFoot);
-        UnitsList.Add(Assasin);
-        UnitsList.Add(Banshee);
+        UnitsList = new List<UnitType>
+        {
+            Kamikaze,
+            FireFoot,
+            Assasin,
+            Teleporter,
+            Golem,
+            Yeti,
+            KnightGuy,
+            TileInterupter,
+            Wizard,
+            GreekGod
+        };
 
-        UnitsList.Add(Golem);
-        UnitsList.Add(Yeti);
-        UnitsList.Add(KnightGuy);
-
-        UnitsList.Add(TileInterupter);
-        UnitsList.Add(Wizard);
-        UnitsList.Add(GreekGod);
+        instance = this;
     }
 }

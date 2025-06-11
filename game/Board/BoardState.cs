@@ -6,10 +6,8 @@ namespace Blok3Game.Board;
 
 public class BoardState
 {
-	public Unit[] BeginningPlayerUnits { get; }
-	public Unit[] SecondPlayerUnits { get; }
+	public Unit[] Units { get; set; }
 
-	//TODO: change type of towers to tower
 	public Tower BeginningPlayerTower { get; }
 	public Tower SecondPlayerTower { get; }
 
@@ -18,19 +16,45 @@ public class BoardState
 
 	public BoardState()
 	{
-		BeginningPlayerUnits = new Unit[0];
-		SecondPlayerUnits = new Unit[0];
+		Units = new Unit[0];
 		BeginningPlayerTower = null;
 		SecondPlayerTower = null;
 		TileEffects = new List<int>();
 	}
 
-	public BoardState(Unit[] beginningPlayerUnits, Unit[] secondPlayerUnits, Tower beginningPlayerTower, Tower secondPlayerTower)
+	public BoardState(Unit[] units, Tower beginningPlayerTower, Tower secondPlayerTower)
 	{
-		BeginningPlayerUnits = beginningPlayerUnits;
-		SecondPlayerUnits = secondPlayerUnits;
+		Units = units;
 		BeginningPlayerTower = beginningPlayerTower;
 		SecondPlayerTower = secondPlayerTower;
 		TileEffects = new List<int>();
+	}
+
+	public Unit GetUnitFromPosition(Vector2Int position)
+	{
+		foreach (var unit in Units)
+		{
+			if (unit.Position.Equals(position))
+			{
+				return unit; // Return the first unit found at the specified position
+			}
+		}
+
+		return null; // No unit found at the specified position
+	}
+
+	public Tower GetTowerFromPosition(Vector2Int position)
+	{
+		if (BeginningPlayerTower != null && BeginningPlayerTower.Position.Equals(position))
+		{
+			return BeginningPlayerTower;
+		}
+
+		if (SecondPlayerTower != null && SecondPlayerTower.Position.Equals(position))
+		{
+			return SecondPlayerTower;
+		}
+
+		return null; // No tower found at the specified position
 	}
 }

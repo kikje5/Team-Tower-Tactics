@@ -311,11 +311,11 @@ namespace Blok3Game.GameStates
 
 		private string GetColorSprite(TeamColor team, UnitType unitType)
 		{
-			if (team == TeamColor.Red)
+			if (unitType.RedSprite == null || team == TeamColor.Blue)
 			{
-				return unitType.RedSprite;
+				return unitType.BlueSprite;
 			}
-			return unitType.BlueSprite;
+			return unitType.RedSprite;
 		}
 
 		private void HandleCreatePiece(UnitPlacementPakket data)
