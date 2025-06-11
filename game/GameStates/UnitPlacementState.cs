@@ -72,7 +72,7 @@ namespace Blok3Game.GameStates
 				Add(frame);
 				if (unit == null)
 				{
-					Console.WriteLine("⚠️ unit is null in _selectedUnits!");
+					Console.WriteLine("Unit is null");
 				}
 
 				SpriteGameObject unitSprite = new SpriteGameObject(GetColorSprite(_teamColor, unit));
