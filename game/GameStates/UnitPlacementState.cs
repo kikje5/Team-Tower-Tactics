@@ -22,6 +22,7 @@ namespace Blok3Game.GameStates
 		private List<SpriteGameObject> _moveObjectsToPlace;
 		private SpriteGameObject _selectedObject;
 		private Button _continueButton;
+		private bool _clickedButton = false;
 		private UnitManager _unitManager;
 		private List<UnitType> _selectedUnits;
 		private SpriteGameObject _unitplacementTitle;
@@ -144,6 +145,11 @@ namespace Blok3Game.GameStates
 					_continueButton.Text = "Continue";
 					_continueButton.Clicked += (sender) =>
 					{
+						if (_clickedButton)
+						{
+							return;
+						}
+						_clickedButton = true;
 						// if continue button, than the placed units + tower will send the ready and placing status to server.
 						var tower = _placedGamePiecesSelf.Find(piece => piece.IsTower);
 
