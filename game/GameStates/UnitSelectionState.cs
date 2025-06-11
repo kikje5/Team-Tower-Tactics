@@ -6,6 +6,8 @@ using Blok3Game.Units;
 using Blok3Game.Engine.JSON;
 using Blok3Game.Engine.SocketIOClient;
 using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
+
 using System.Runtime.CompilerServices;
 using System.Timers;
 using System.Diagnostics;
@@ -27,16 +29,24 @@ namespace Blok3Game.GameStates
 
 
 		private SpriteGameObject _selectionTitle;
+		private SpriteGameObject _selectionBackground;
 		private bool _kamikazeSelected = false;
 		private bool _bansheeSelected = false;
 		private bool _knightSelected = false;
 		private bool _wizardSelected = false;
 		private bool _yetiSelected = false;
 		private SpriteGameObject _knightFrame;
+		private TextGameObject _knightInfo;
 		private SpriteGameObject _yetiFrame;
+		private TextGameObject _yetiInfo;
 		private SpriteGameObject _kamikazeFrame;
+		private TextGameObject _kamikazeInfo;
 		private SpriteGameObject _bansheeFrame;
+		private TextGameObject _bansheeInfo;
 		private SpriteGameObject _wizardFrame;
+		private TextGameObject _wizardInfo;
+		private int _framePositionY = 300;
+
 
 
 		List<SpriteGameObject> teamFrames = new List<SpriteGameObject>();
@@ -57,10 +67,14 @@ namespace Blok3Game.GameStates
 
 			SocketClient.Instance.SubscribeToDataPacket<UnitsSelectedPacket>(HandleUnitsSelectedMessages);
 
+			_selectionBackground = new SpriteGameObject("Images/UI/Selection_Background", 0, "UnitSelectionBackground");
+			_selectionBackground.Scale = 1f;
+			Add(_selectionBackground);
+
 			_selectionTitle = new SpriteGameObject("Images/UI/Selection_Title", 0, "UnitSelectionTitle");
 			_selectionTitle.Scale = 0.3f;
 			_selectionTitle.Origin = new Vector2(_selectionTitle.Width / 2, _selectionTitle.Height / 2);
-			_selectionTitle.Position = new Vector2(GameEnvironment.Screen.X / 4, 30);
+			_selectionTitle.Position = new Vector2(GameEnvironment.Screen.X / 4, 17);
 			Add(_selectionTitle);
 
 			// team frames
@@ -69,7 +83,7 @@ namespace Blok3Game.GameStates
 				var teamFrame = new SpriteGameObject("Images/UI/UnitButtons/UnitFrame", 0, "TeamFrame" + i);
 				teamFrame.Origin = new Vector2(teamFrame.Width / 2, teamFrame.Height / 2);
 				teamFrame.Scale = 1.3f;
-				teamFrame.Position = new Vector2(GameEnvironment.Screen.X / 8 * (i + 3), 250);
+				teamFrame.Position = new Vector2(GameEnvironment.Screen.X / 8 * (i + 3), 200);
 				teamFrames.Add(teamFrame);
 				Add(teamFrame);
 			}
@@ -83,31 +97,53 @@ namespace Blok3Game.GameStates
 			_knightFrame = new SpriteGameObject("Images/Units/BlueKnight", 0, "_KnightFrame");
 			_knightFrame.Origin = new Vector2(_knightFrame.Width / 2, _knightFrame.Height / 2);
 			_knightFrame.Scale = 2f;
+			_knightInfo = new TextGameObject("Fonts/SpriteFont", 1, "text");
+			_knightInfo.Position = new Vector2(GameEnvironment.Screen.X / 9 * 1, 400);
+			_knightInfo.Text = "Knight" + "\n" +
+						"Damage: " + knightGuy.Damage + "\n" +
+						"Health: " + knightGuy.MaxHealth + "\n" +
+						"Initiative: " + knightGuy.Initiative + "\n" +
+						"Movement: " + knightGuy.Movement + "\n" +
+						"Attack Range: " + knightGuy.AttackRange;
+			Add(_knightInfo);
+
 
 			UnitType Yeti = _unitManager.Yeti;
 			_yetiFrame = new SpriteGameObject("Images/Units/Yeti", 0, "_yetiFrame");
 			_yetiFrame.Origin = new Vector2(_yetiFrame.Width / 2, _yetiFrame.Height / 2);
 			_yetiFrame.Scale = 2f;
+			_yetiInfo = new TextGameObject("Fonts/SpriteFont", 1, "text");
+			_yetiInfo.Position = new Vector2(GameEnvironment.Screen.X / 9 * 2, 400);
+			UnitTextInfo(Yeti, _yetiInfo);
 
 			UnitType kamikaze = _unitManager.Kamikaze;
 			_kamikazeFrame = new SpriteGameObject("Images/Units/BlueKamikaze", 0, "_kamikazeFrame");
 			_kamikazeFrame.Origin = new Vector2(_kamikazeFrame.Width / 2, _kamikazeFrame.Height / 2);
 			_kamikazeFrame.Scale = 2f;
+			_kamikazeInfo = new TextGameObject("Fonts/SpriteFont", 1, "text");
+			_kamikazeInfo.Position = new Vector2(GameEnvironment.Screen.X / 9 * 5, 400);
+			UnitTextInfo(kamikaze, _kamikazeInfo);
 
 			UnitType banshee = _unitManager.Golem;
 			_bansheeFrame = new SpriteGameObject("Images/Units/Banshee", 0, "_bansheeFrame");
 			_bansheeFrame.Origin = new Vector2(_bansheeFrame.Width / 2, _bansheeFrame.Height / 2);
 			_bansheeFrame.Scale = 2f;
+			_bansheeInfo = new TextGameObject("Fonts/SpriteFont", 1, "text");
+			_bansheeInfo.Position = new Vector2(GameEnvironment.Screen.X / 9 * 6, 400);
+			UnitTextInfo(banshee, _bansheeInfo);
 
 			UnitType wizard = _unitManager.Wizard;
 			_wizardFrame = new SpriteGameObject("Images/Units/BlueWizard", 0, "_wizardFrame");
 			_wizardFrame.Origin = new Vector2(_wizardFrame.Width / 2, _wizardFrame.Height / 2);
 			_wizardFrame.Scale = 2f;
+			_wizardInfo = new TextGameObject("Fonts/SpriteFont", 1, "text");
+			_wizardInfo.Position = new Vector2(GameEnvironment.Screen.X / 9 * 8, 400);
+			UnitTextInfo(wizard, _wizardInfo);
 
 
 			// continue button
 
-			Button continueButton = new Button(new Vector2(GameEnvironment.Screen.X - 250, GameEnvironment.Screen.Y / 2), 1f, "MenuButton");
+			Button continueButton = new Button(new Vector2(GameEnvironment.Screen.X - 250, 200), 1f, "MenuButton");
 			continueButton.Text = "Continue";
 			continueButton.Clicked += (sender) =>
 			{
@@ -122,8 +158,7 @@ namespace Blok3Game.GameStates
 
 
 			// defence units
-
-			Button KnightButton = new Button(new Vector2(GameEnvironment.Screen.X / 12 * 1, GameEnvironment.Screen.Y / 3 * 2), 1f, "UnitButtons/Knight_Button@1x4");
+			Button KnightButton = new Button(new Vector2(GameEnvironment.Screen.X / 9 * 1, _framePositionY), 1f, "UnitButtons/Knight_Button@1x4");
 			KnightButton.Text = " ";
 			KnightButton.Clicked += (sender) =>
 			{
@@ -140,7 +175,7 @@ namespace Blok3Game.GameStates
 				}
 			};
 
-			Button YetiButton = new Button(new Vector2(GameEnvironment.Screen.X / 12 * 2, GameEnvironment.Screen.Y / 3 * 2), 1f, "UnitButtons/Yeti_Button@1x4");
+			Button YetiButton = new Button(new Vector2(GameEnvironment.Screen.X / 9 * 2, _framePositionY), 1f, "UnitButtons/Yeti_Button@1x4");
 			YetiButton.Text = " ";
 			YetiButton.Clicked += (sender) =>
 			{
@@ -157,8 +192,7 @@ namespace Blok3Game.GameStates
 			};
 
 			// attack units
-
-			Button KamikazeButton = new Button(new Vector2(GameEnvironment.Screen.X / 12 * 5, GameEnvironment.Screen.Y / 3 * 2), 1f, "UnitButtons/Kamikaze_Button@1x4");
+			Button KamikazeButton = new Button(new Vector2(GameEnvironment.Screen.X / 9 * 5, _framePositionY), 1f, "UnitButtons/Kamikaze_Button@1x4");
 			KamikazeButton.Text = " ";
 			KamikazeButton.Clicked += (sender) =>
 			{
@@ -175,8 +209,7 @@ namespace Blok3Game.GameStates
 				}
 			};
 
-
-			Button BansheeButton = new Button(new Vector2(GameEnvironment.Screen.X / 12 * 6, GameEnvironment.Screen.Y / 3 * 2), 1f, "UnitButtons/Banshee_Button@1x4");
+			Button BansheeButton = new Button(new Vector2(GameEnvironment.Screen.X / 9 * 6, _framePositionY), 1f, "UnitButtons/Banshee_Button@1x4");
 			BansheeButton.Text = " ";
 			BansheeButton.Clicked += (sender) =>
 			{
@@ -194,8 +227,7 @@ namespace Blok3Game.GameStates
 			};
 
 			// suport units
-
-			Button WizardButton = new Button(new Vector2(GameEnvironment.Screen.X / 12 * 9, GameEnvironment.Screen.Y / 3 * 2), 1f, "UnitButtons/Wizard_Button@1x4");
+			Button WizardButton = new Button(new Vector2(GameEnvironment.Screen.X / 9 * 8, _framePositionY), 1f, "UnitButtons/Wizard_Button@1x4");
 			WizardButton.Text = " ";
 			WizardButton.Clicked += (sender) =>
 			{
@@ -222,12 +254,25 @@ namespace Blok3Game.GameStates
 
 
 
+
+
 		}
 
 		public void HandleUnitsSelectedMessages(UnitsSelectedPacket selectedPacket)
 		{
 
 			// locaal switch but keeping the data packet for future use
+		}
+
+		public virtual void UnitTextInfo(UnitType unit, TextGameObject text)
+		{
+			text.Text = unit.Name + "\n" +
+						"Damage: " + unit.Damage + "\n" +
+						"Health: " + unit.MaxHealth + "\n" +
+						"Initiative: " + unit.Initiative + "\n" +
+						"Movement: " + unit.Movement + "\n" +
+						"Attack Range: " + unit.AttackRange;
+			Add(text);
 		}
 
 		private void selectUnit(UnitType unit, SpriteGameObject unitFrame)

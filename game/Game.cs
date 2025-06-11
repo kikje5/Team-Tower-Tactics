@@ -54,7 +54,6 @@ namespace BaseProject
             GameStateManager.AddGameState(GameStateManager.SETTINGS_SCREEN, new SettingsScreen());
 
 
-
             GameStateManager.SwitchTo(GameStateManager.TITLE_SCREEN);
 
             //GameStateManager.SwitchTo(GameStateManager.GAME_STATE);
