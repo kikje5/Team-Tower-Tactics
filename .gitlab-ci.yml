@@ -1,20 +1,21 @@
-pages:
-  image: python:3.9-slim
-  before_script:
-  # install Git for the mkdocs revision plugin
-  - time apt update && apt-get install -y git
-  # Install mkdocs and theme
-  - time pip install -r requirements.txt
+stages:
+  - deploy
+
+deploy_to_itch:
+  image: ubuntu:20.04
+  stage: deploy
   tags:
     - hva
-  variables:
-    ENABLED_GIT_REVISION_DATE: "true"
-    GIT_DEPTH: 1000
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq curl unzip
+    - curl -L -o butler.zip https://broth.itch.ovh/butler/linux-amd64/LATEST/archive/default
+    - unzip butler.zip
+    - chmod +x butler
+    - mv butler /usr/local/bin/
+    - echo "$BUTLER_API_KEY" | butler login
   script:
-  - time mkdocs build --site-dir public
-  - time cp -rf game public
-  artifacts:
-    paths:
-    - public
+    - ls game  # optioneel: check de inhoud
+    - butler push game $ITCH_USER/$ITCH_PROJECT_NAME:html5
+    - echo "Game deployed to https://$ITCH_USER.itch.io/$ITCH_PROJECT_NAME"
   rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: '$CI_COMMIT_TAG'  # Alleen uitvoeren bij een tag
