@@ -81,7 +81,7 @@ public class GameState : GameObjectList
     private static readonly Texture2D MoveableTilesOverlay = GameEnvironment.AssetManager.GetSprite("Images/Tiles/TileOverlayMovement");
 
 
-    private List<PlacedGamePieces> _placedGamePieces;
+    private List<PlacedGamePieces2> _placedGamePieces;
     private BoardState _boardState;
 
 
@@ -191,7 +191,7 @@ public class GameState : GameObjectList
         setSelectedUnit(0);
     }
 
-    public void SetupGame(List<PlacedGamePieces> placedPieces, BoardState boardState)
+    public void SetupGame(List<PlacedGamePieces2> placedPieces, BoardState boardState)
     {
         _placedGamePieces = placedPieces;
         _boardState = boardState;

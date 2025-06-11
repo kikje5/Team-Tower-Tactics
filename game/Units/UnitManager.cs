@@ -34,7 +34,7 @@ public class UnitManager
         GreekGod = new UnitType("GreekGod", null, null, UnitCoreClass.Support, 5, 12, 2, 11, 2, 1, 1, null);
         //All units currently only have an attack range of 1
         //Sprites are null for now
-        //special ability range is 1 and the ability is null for now
+        //special ability range is 1 and the ability is null for now g
 
         UnitsList.Add(Kamikaze);
         UnitsList.Add(FireFoot);

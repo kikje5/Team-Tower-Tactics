@@ -28,6 +28,7 @@ namespace Blok3Game.GameStates
 		private Texture2D _tileOverlayTexture;
 		private Dictionary<Vector2Int, SpriteGameObject> _placedObjects = new Dictionary<Vector2Int, SpriteGameObject>();
 		private List<PlacedGamePieces> _placedGamePieces = new List<PlacedGamePieces>();
+		private List<PlacedGamePieces2> _placedGamePieces2 = new List<PlacedGamePieces2>();
 		private bool _towerPlaced = false;
 		private Vector2Int _towerPosition;
 		public bool _isBeginningPlayer;
@@ -84,15 +85,15 @@ namespace Blok3Game.GameStates
 			if (_playerOneReady && _playerTwoReady)
 			{
 				var gameState = (GameState)GameEnvironment.GameStateManager.GetGameState(GameStateManager.GAME_STATE);
-				gameState.SetupGame(_placedGamePieces, _boardState);
+				gameState.SetupGame(_placedGamePieces2, _boardState);
 				GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GAME_STATE);
 			}
-        }
+		}
 
 		private void PlaceUnit(Vector2Int gridPosition, UnitType unitType, TeamColor team)
 		{
 
-			_placedGamePieces.Add(new PlacedGamePieces
+			_placedGamePieces2.Add(new PlacedGamePieces2
 			{
 				SpriteName = GetColorSprite(team, unitType),
 				GridPosition = gridPosition,
@@ -120,7 +121,7 @@ namespace Blok3Game.GameStates
 				SpriteName = towerSprite,
 				GridPosition = towerPosition,
 				IsTower = true,
-				UnitType = null,
+				UnitType = 1,
 				Team = team
 			});
 
@@ -170,7 +171,8 @@ namespace Blok3Game.GameStates
 							{
 								RoomId = SocketClient.Instance.RoomId,
 								IsBeginningPlayer = _isBeginningPlayer
-							}
+							},
+							IsBeginningPlayer = _isBeginningPlayer
 						});
 
 						//Instead of go to gamestate, send a packet to check if both players are ready
@@ -310,7 +312,8 @@ namespace Blok3Game.GameStates
 			//TODO: Create piece here
 			foreach (var unit in data.Units)
 			{
-				string unitSprite = GetColorSprite(unit.Team, unit.UnitType);
+				var unitType = GetType(unit.UnitType);
+				string unitSprite = GetColorSprite(unit.Team, unitType);
 				SpriteGameObject unitObject = new SpriteGameObject(unitSprite);
 				Vector2Int screenPos = _gameBoard.GridPositionToScreenPosition(unit.GridPosition);
 				unitObject.Position = new Vector2(screenPos.X + _gameBoard.TileSize / 2f, screenPos.Y + _gameBoard.TileSize / 2f);
@@ -323,24 +326,24 @@ namespace Blok3Game.GameStates
 		//  Adds tower to gameboard after receiving towerplacementpakket
 		private void HandleCreateTower(TowerPlacementPakket data)
 		{
-			string towerSprite;
+			//string towerSprite;
 			Console.WriteLine("Check if tower is received");
-			if (data.Tower.Team == TeamColor.Blue)
-			{
-				towerSprite = "Images/Towers/BlueTower";
-			}
-			else
-			{
-				towerSprite = "Images/Towers/RedTower";
-			}
-			SpriteGameObject tower = new SpriteGameObject(towerSprite);
+			//if (data.Tower.Team == TeamColor.Blue)
+			//{
+			//	towerSprite = "Images/Towers/BlueTower";
+			//}
+			//else
+			//{
+			//	towerSprite = "Images/Towers/RedTower";
+			//}
+			//SpriteGameObject tower = new SpriteGameObject(towerSprite);
 			Vector2Int posInt = _gameBoard.GridPositionToScreenPosition(data.Tower.GridPosition);
-			tower.Position = new Vector2(posInt.X + _gameBoard.TileSize / 2f, posInt.Y + _gameBoard.TileSize / 2f);
-			tower.Origin = new Vector2(tower.Width / 2, tower.Height / 2);
-			tower.Scale = 1f;
+			//tower.Position = new Vector2(posInt.X + _gameBoard.TileSize / 2f, posInt.Y + _gameBoard.TileSize / 2f);
+			//tower.Origin = new Vector2(tower.Width / 2, tower.Height / 2);
+			//tower.Scale = 1f;
 
 			_placedGamePieces.Add(data.Tower);
-			Add(tower);
+			//Add(tower);
 		}
 
 		// checks witch player is ready or done with placing
@@ -349,10 +352,12 @@ namespace Blok3Game.GameStates
 			if (data.IsBeginningPlayer)
 			{
 				_playerOneReady = true;
+				Console.Write("Player 1 ready");
 			}
 			else
 			{
 				_playerTwoReady = true;
+				Console.Write("Player 2 ready");
 			}
 		}
 
@@ -424,6 +429,34 @@ namespace Blok3Game.GameStates
 			towerSprite.Scale = 1f;
 			_moveObjectsToPlace.Add(towerSprite);
 			Add(towerSprite);
+		}
+
+		private UnitType GetType(int i)
+		{
+			switch (i)
+			{
+				case 1:
+					return _unitManager.Kamikaze;
+				case 2:
+					return _unitManager.FireFoot;
+				case 3:
+					return _unitManager.Assasin;
+				case 4:
+					return _unitManager.Banshee;
+				case 5:
+					return _unitManager.Golem;
+				case 6:
+					return _unitManager.Yeti;
+				case 7:
+					return _unitManager.KnightGuy;
+				case 8:
+					return _unitManager.TileInterupter;
+				case 9:
+					return _unitManager.Wizard;
+				case 10:
+					return _unitManager.GreekGod;
+			}
+			return null;
 		}
 	}
 
