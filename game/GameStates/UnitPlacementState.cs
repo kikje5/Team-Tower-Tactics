@@ -78,6 +78,17 @@ namespace Blok3Game.GameStates
 			SocketClient.Instance.SubscribeToDataPacket<PlayerIsReadyPakket>(HandleReadyPlayer);
 		}
 
+		public override void Update(GameTime gameTime)
+		{
+			base.Update(gameTime);
+			if (_playerOneReady && _playerTwoReady)
+			{
+				var gameState = (GameState)GameEnvironment.GameStateManager.GetGameState(GameStateManager.GAME_STATE);
+				gameState.SetupGame(_placedGamePieces, _boardState);
+				GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GAME_STATE);
+			}
+        }
+
 		private void PlaceUnit(Vector2Int gridPosition, UnitType unitType, TeamColor team)
 		{
 
@@ -163,9 +174,9 @@ namespace Blok3Game.GameStates
 						});
 
 						//Instead of go to gamestate, send a packet to check if both players are ready
-						var gameState = (GameState)GameEnvironment.GameStateManager.GetGameState(GameStateManager.GAME_STATE);
-						gameState.SetupGame(_placedGamePieces, _boardState);
-						GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GAME_STATE);
+						//var gameState = (GameState)GameEnvironment.GameStateManager.GetGameState(GameStateManager.GAME_STATE);
+						//gameState.SetupGame(_placedGamePieces, _boardState);
+						//GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GAME_STATE);
 					};
 					Add(_continueButton);
 				}
