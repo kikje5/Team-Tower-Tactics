@@ -200,7 +200,7 @@ public class GameBoard : GameObject
 	{
 		Unit[] opponentUnits = _boardState.Units;
 
-		for (int i = 0; i < 1/*opponentUnits.Length*/; i++)
+		for (int i = 0; i < 3/*opponentUnits.Length*/; i++)
 		{
 			if (opponentUnits[i].Position.Equals(position))
 			{

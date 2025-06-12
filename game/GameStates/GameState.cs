@@ -200,7 +200,7 @@ public class GameState : GameObjectList
     {
         Console.WriteLine("Starting game...");
 
-        Console.WriteLine(isBeginningPlayer);
+        /*Console.WriteLine(isBeginningPlayer);
         _isBeginningPlayer = isBeginningPlayer;
         Console.WriteLine("is beginning player: " + _isBeginningPlayer);
         if (_isBeginningPlayer)
@@ -211,10 +211,11 @@ public class GameState : GameObjectList
         {
             _myColor = TeamColor.Red;
         }
+        */
 
-        SortTurnOrder(turnOrder);
-        _newTurnOrder = true;
-        setSelectedUnit(0);
+        //SortTurnOrder(turnOrder);
+        //_newTurnOrder = true;
+        //setSelectedUnit(0);
         turnTimeElapsed.Start();
     }
 
@@ -267,9 +268,6 @@ public class GameState : GameObjectList
         allTowers[0] = beginningTower;
         allTowers[1] = secondTower;
 
-        BoardState startingBoardState = new BoardState(Units.ToArray(), beginningTower, secondTower);
-        _gameBoard.SetStartingBoardState(startingBoardState);
-
         List<Unit> turnList = new List<Unit>();
 
         // Add units of both players.
@@ -293,11 +291,6 @@ public class GameState : GameObjectList
 
 
         _newTurnOrder = true;
-
-        if (turnOrder.Length > 0)
-        {
-            //setSelectedUnit(0);
-        }
         Console.WriteLine(IsBeginningPlayer);
         _isBeginningPlayer = IsBeginningPlayer;
         Console.WriteLine("is beginning player: " + _isBeginningPlayer);
@@ -309,6 +302,16 @@ public class GameState : GameObjectList
         {
             _myColor = TeamColor.Red;
         }
+
+        SortTurnOrder(turnOrder);
+        _newTurnOrder = true;
+        //setSelectedUnit(0);
+
+        BoardState startingBoardState = new BoardState(Units.ToArray(), beginningTower, secondTower);
+        _gameBoard.SetStartingBoardState(startingBoardState);
+        setSelectedUnit(0);
+
+
         StartGame(_isBeginningPlayer);
 
         //SortTurnOrder(turnOrder);
@@ -483,10 +486,10 @@ public class GameState : GameObjectList
 
         if (turnState == TurnStates.UnitSpecial)
         {
-            //foreach (Rectangle tile in _specialTiles)
-            //{
-            //    spriteBatch.Draw(MoveableTilesOverlay, tile, Color.Yellow); //Does not have its own overlay texture
-            //}
+            foreach (Rectangle tile in _specialTiles)
+            {
+                spriteBatch.Draw(MoveableTilesOverlay, tile, Color.Yellow); //Does not have its own overlay texture
+            }
         }
     }
 
@@ -664,7 +667,7 @@ public class GameState : GameObjectList
 
         SetReachableTiles();
         SetAttackableTiles();
-        //SetSpecialAbilityTiles();
+        SetSpecialAbilityTiles();
         moveUsedThisTurn = false;
         actionUsedThisTurn = false;
 
@@ -776,6 +779,7 @@ public class GameState : GameObjectList
             var singleTile = new Vector2Int[1];
             singleTile[0] = tile;
             SpecialActionInput specialActionInput = new SpecialActionInput(_selectedUnit, singleTile, _gameBoard.BoardState);
+            Console.Write(turnOrder[_selectedUnit].UnitType.MaxHealth);
             if (turnOrder[_selectedUnit].UnitType.SpecialAction.validTarget(specialActionInput))
             {
                 Vector2Int tileScreenPosition = _gameBoard.GridPositionToScreenPosition(tile);

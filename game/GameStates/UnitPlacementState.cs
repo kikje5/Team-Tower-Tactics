@@ -91,6 +91,7 @@ namespace Blok3Game.GameStates
 				var gameState = (GameState)GameEnvironment.GameStateManager.GetGameState(GameStateManager.GAME_STATE);
 				gameState.IsBeginningPlayer = _isBeginningPlayer;
 				gameState.SetupGame(_piecesToTransfer, _boardState);
+				_playerOneReady = false;
 				GameEnvironment.GameStateManager.SwitchTo(GameStateManager.GAME_STATE);
 			}
 		}
