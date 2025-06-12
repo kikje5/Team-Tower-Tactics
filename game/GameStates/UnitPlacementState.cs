@@ -310,11 +310,11 @@ namespace Blok3Game.GameStates
 		// gives the right color to sprite depend on teamcolor
 		private string GetColorSprite(TeamColor team, UnitType unitType)
 		{
-			if (team == TeamColor.Red)
+			if (unitType.RedSprite == null || team == TeamColor.Blue)
 			{
-				return unitType.RedSprite;
+				return unitType.BlueSprite;
 			}
-			return unitType.BlueSprite;
+			return unitType.RedSprite;
 		}
 		//  Adds units to gameboard after receiving unitplacementpakket
 		private void HandleCreateUnit(UnitPlacementPakket data)

@@ -2,6 +2,7 @@
 using System;
 using Blok3Game.Engine.GameObjects;
 namespace Blok3Game.Units;
+
 public class UnitType
 {
     public string Name;
@@ -16,8 +17,42 @@ public class UnitType
     public int ID;
     public int AttackRange;
     public int SpecialMoveRange;
-    public Action<GameObjectList> SpecialAction;
-    public int SpecialActionUses;
+    public SpecialAction SpecialAction;
+    public int SpecialActionMaxUses;
+    public int CheckCase;
+
+    public UnitType
+    (
+    string name,
+    string blueSprite,
+    UnitCoreClass unitCoreClass,
+    int damage,
+    int health,
+    int defense,
+    int initiative,
+    int movement,
+    int attackRange,
+    int specialMoveRange,
+    SpecialAction specialAction,
+    int specialActionMaxUses,
+    int checkCase
+    )
+    {
+        Name = name;
+        BlueSprite = blueSprite;
+        RedSprite = blueSprite;
+        UnitCoreClass = unitCoreClass;
+        Damage = damage;
+        MaxHealth = health;
+        Defense = defense;
+        Initiative = initiative;
+        Movement = movement;
+        AttackRange = attackRange;
+        SpecialMoveRange = specialMoveRange;
+        SpecialAction = specialAction;
+        SpecialActionMaxUses = specialActionMaxUses;
+        CheckCase = checkCase;
+    }
 
     public UnitType
     (
@@ -32,12 +67,14 @@ public class UnitType
     int movement,
     int attackRange,
     int specialMoveRange,
-    Action<GameObjectList> specialAction,
+    SpecialAction specialAction,
+    int specialActionMaxUses,
+    int checkCase
     int id
     )
     {
         Name = name;
-        BlueSprite = blueSprite; //default
+        BlueSprite = blueSprite;
         RedSprite = redSprite;
         UnitCoreClass = unitCoreClass;
         Damage = damage;
@@ -48,7 +85,8 @@ public class UnitType
         AttackRange = attackRange;
         SpecialMoveRange = specialMoveRange;
         SpecialAction = specialAction;
-        SpecialActionUses = 1;
+        SpecialActionMaxUses = specialActionMaxUses;
+        CheckCase = checkCase;
         ID = id;
     }
 }
