@@ -542,6 +542,7 @@ public class GameState : GameObjectList
         //turnState = TurnStates.MyTurn;
         moveUsedThisTurn = true;
         UpdateSelectedUnitRectangle();
+        SetSpecialAbilityTiles();
         SetReachableTiles();
         SetAttackableTiles();
     }
@@ -639,6 +640,7 @@ public class GameState : GameObjectList
                 AbilityUserID = _selectedUnit,
                 Targets = targetArray
             });
+            turnState = TurnStates.MyTurn;
             Console.Write("Ability used");
             return;
         }
@@ -905,6 +907,7 @@ public class GameState : GameObjectList
     {
         Vector2Int TargetPosition = new Vector2Int(attackData.X, attackData.Y);
         PreformAttack(TargetPosition, attackData);
+        SetSpecialAbilityTiles();
         SetReachableTiles();
         SetAttackableTiles();
         EndAttackAction();
@@ -912,6 +915,9 @@ public class GameState : GameObjectList
 
     public void HandleSpecialAbilityData(SpecialAbilityPacket specialAbilityPacket)
     {
+        SetSpecialAbilityTiles();
+        SetReachableTiles();
+        SetAttackableTiles();
         Console.Write("HANDLING HAS BEEN REACHED");
         SpecialPacketHasArived = true;
         specialActionInputFromPacket = new SpecialActionInput(specialAbilityPacket.AbilityUserID, specialAbilityPacket.Targets, _gameBoard.BoardState);
