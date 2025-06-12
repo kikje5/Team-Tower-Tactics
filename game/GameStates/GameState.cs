@@ -678,7 +678,7 @@ public class GameState : GameObjectList
             turnState = TurnStates.OpponentsTurn;
         }
 
-         Console.WriteLine(turnOrder[unitToSelect].TeamColor);
+        Console.WriteLine(turnOrder[unitToSelect].TeamColor);
         Console.WriteLine(_myColor);
         Console.WriteLine(turnState);
         return true;
@@ -1082,7 +1082,7 @@ public class GameState : GameObjectList
             if (mouseGridPos.Equals(allTowers[i].Position))
             {
                 var screenMinusBoard = new Vector2Int(GameEnvironment.Screen) - _gameBoard.BoardSize * _gameBoard.TileSize;
-                Vector2 pos = (screenMinusBoard - new Vector2Int(screenMinusBoard.Y / 2, screenMinusBoard.Y / 4) + new Vector2Int(turnOrder[i].Position.X * 52, turnOrder[i].Position.Y * 52)).ToVector2(); //52 is tileSize
+                Vector2 pos = (screenMinusBoard - new Vector2Int(screenMinusBoard.Y / 2, screenMinusBoard.Y / 4) + new Vector2Int(allTowers[i].Position.X * 52, allTowers[i].Position.Y * 52)).ToVector2(); //52 is tileSize
                 InfoBoxTower = new TowerInfoBox
                 (
                     allTowers[i].TowerCurrentHP,
