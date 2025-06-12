@@ -176,7 +176,7 @@ public class GameBoard : GameObject
 		for (int i = 0; i < reachableSquares.Count; i++)
 		{
 			Vector2Int gridPosition = reachableSquares[i];
-			if (opponentTower != null && gridPosition.Equals(opponentTower.GridPosition))
+			if (opponentTower != null && gridPosition.Equals(opponentTower.Position))
 			{
 				attackableSquares.Add(gridPosition);
 			}
@@ -217,7 +217,7 @@ public class GameBoard : GameObject
 		Tower myTower = _boardState.BeginningPlayerTower;
 		Tower opponentTower = _boardState.SecondPlayerTower;
 
-		if ((myTower != null && myTower.GridPosition.Equals(position)) || (opponentTower != null && opponentTower.GridPosition.Equals(position)))
+		if ((myTower != null && myTower.Position.Equals(position)) || (opponentTower != null && opponentTower.Position.Equals(position)))
 		{
 			return true;
 		}

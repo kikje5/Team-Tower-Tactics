@@ -141,14 +141,6 @@ class GameMessageHandler extends MessageHandler {
 		});
 	}
 
-  #handleIncomingTowerPlacementMessages(socket) {
-    socket.on('TowerIsPlaced', (data) => {
-      console.log("Tower placeing is received:", data);
-
-      this._io.to(socket.roomId).emit("TowerIsPlaced", data);
-    });
-  }
-
   #handleIncomingUnitPlacementMessages(socket) {
     socket.on('UnitIsPlaced', (data) => {
       console.log("Unit placeing is received:", data);

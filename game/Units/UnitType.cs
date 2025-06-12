@@ -69,7 +69,7 @@ public class UnitType
     int specialMoveRange,
     SpecialAction specialAction,
     int specialActionMaxUses,
-    int checkCase
+    int checkCase,
     int id
     )
     {
