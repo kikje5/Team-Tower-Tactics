@@ -59,7 +59,7 @@ namespace BaseProject
             //GameStateManager.SwitchTo(GameStateManager.GAME_STATE);
 
 
-            // GameStateManager.SwitchTo(GameStateManager.LOBBY_JOIN_OR_CREATE_STATE);
+            GameStateManager.SwitchTo(GameStateManager.LOBBY_JOIN_OR_CREATE_STATE);
 
         }
 

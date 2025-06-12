@@ -14,6 +14,7 @@ public class UnitType
     public int Defense;
     public int Initiative;
     public int Movement;
+    public int ID;
     public int AttackRange;
     public int SpecialMoveRange;
     public SpecialAction SpecialAction;
@@ -68,7 +69,8 @@ public class UnitType
     int specialMoveRange,
     SpecialAction specialAction,
     int specialActionMaxUses,
-    int checkCase
+    int checkCase,
+    int id
     )
     {
         Name = name;
@@ -85,5 +87,6 @@ public class UnitType
         SpecialAction = specialAction;
         SpecialActionMaxUses = specialActionMaxUses;
         CheckCase = checkCase;
+        ID = id;
     }
 }

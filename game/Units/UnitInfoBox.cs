@@ -15,7 +15,7 @@ public class UnitInfoBox
     private int _damageInfo;
     private int _defenceInfo;
     private int _specialUsesInfo;
-    private int _width = 100;
+    private int _width = 100;//
     private int _height = 100;
     private Vector2 _position;
     private Rectangle _box;

@@ -105,10 +105,21 @@ public class SpecialActionManager
 		}
 		Unit abilityUser = input.BoardState.Units[input.AbilityUserID];
 
-		if (!canTargetSelf && input.Targets[0].Equals(abilityUser.Position))
+		if (abilityUser.Position.Distance(input.Targets[0]) > abilityUser.UnitType.SpecialMoveRange)
 		{
-			Console.Write("you should not target self");
-			return false; //Checks if the ability user is targeting itself
+			return false;
+		}
+
+		if (!canTargetSelf && input.Targets[0].Equals(abilityUser.Position))
+			{
+				Console.Write("you should not target self");
+				return false; //Checks if the ability user is targeting itself
+			}
+
+		if (canTargetSelf && input.Targets[0].Equals(abilityUser.Position))
+		{
+			Console.Write("you should target self");
+			return true; //Checks if the ability user is targeting itself
 		}
 
 		TeamColor userTeamColor = abilityUser.TeamColor;
@@ -126,7 +137,7 @@ public class SpecialActionManager
 			if (targetUnit != null)
 			{
 				Console.Write("UNIT IS NOT NULL");
-				if (!canTargetAliveAllies && !canTargetSelf && targetUnit.TeamColor == userTeamColor && targetUnit.IsAlive) return false;
+				if (!canTargetAliveAllies  && targetUnit.TeamColor == userTeamColor && targetUnit.IsAlive) return false;
 				if (!canTargetDeadAllies && targetUnit.TeamColor == userTeamColor && !targetUnit.IsAlive) return false;
 				if (!canTargetAliveEnemies && targetUnit.TeamColor != userTeamColor && targetUnit.IsAlive) return false;
 				if (!canTargetDeadEnemies && targetUnit.TeamColor != userTeamColor && !targetUnit.IsAlive) return false;

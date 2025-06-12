@@ -13,6 +13,7 @@ namespace Blok3Game.GameStates
     {
         private Dictionary<string, TextGameObject> players = new Dictionary<string, TextGameObject>();
         private bool _goToSelect = false;
+        private bool _isBeginningPlayer;
 
         public LobbyWaitForPlayersState() : base()
         {
@@ -128,6 +129,8 @@ namespace Blok3Game.GameStates
 
             //GameState gameState = (GameState)GameEnvironment.GameStateManager.GetGameState(GameStateManager.UNIT_SELECT_STATE);
             _goToSelect = true;
+            _isBeginningPlayer = data.IsBeginningPlayer;
+
             //gameState.StartGame(data.IsBeginningPlayer);
         }
 
@@ -154,6 +157,8 @@ namespace Blok3Game.GameStates
             base.Update(gameTime);
             if (_goToSelect)
             {
+                UnitSelectionState unitSelectionState = (UnitSelectionState)GameEnvironment.GameStateManager.GetGameState(GameStateManager.UNIT_SELECT_STATE);
+                unitSelectionState.IsBeginningPlayer = _isBeginningPlayer;
                 GameEnvironment.GameStateManager.SwitchTo(GameStateManager.UNIT_SELECT_STATE);
             }
         }
