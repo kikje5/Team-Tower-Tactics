@@ -307,7 +307,7 @@ public class GameState : GameObjectList
         _newTurnOrder = true;
         //setSelectedUnit(0);
 
-        BoardState startingBoardState = new BoardState(Units.ToArray(), beginningTower, secondTower);
+        BoardState startingBoardState = new BoardState(turnOrder, beginningTower, secondTower);
         _gameBoard.SetStartingBoardState(startingBoardState);
         setSelectedUnit(0);
 
@@ -1101,8 +1101,8 @@ public class GameState : GameObjectList
                 );
                 return;
             }
-            InfoBox = null;
         }
+        InfoBoxTower = null;
     }
 
     private int TurnEndCountDownLast10Seconds(long seconds, long maxTime)

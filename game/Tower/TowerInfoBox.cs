@@ -11,7 +11,7 @@ public class TowerInfoBox
     private int _width = 75;
     private int _height = 25;
     private Vector2 _position;
-    private Rectangle _box;
+    private Rectangle _box;//
     private Texture2D _texture;
     public TowerInfoBox(
     int currentHPInfo,
