@@ -1101,6 +1101,7 @@ public class GameState : GameObjectList
                 );
                 return;
             }
+            InfoBox = null;
         }
     }
 
