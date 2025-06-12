@@ -49,6 +49,7 @@ public class GameState : GameObjectList
     int currentTurnInCycle = 0; //goes from 0 to 5 for array
     bool moveUsedThisTurn = false;
     public bool turnEndedSPECIALBRANCHDUPLICATE = false;
+    private int _unitIDForStatus;
     Stopwatch turnTimeElapsed = new Stopwatch();
     /*I used a stopwatch instead of a timer because it allows me to access the elapsed time (which a Timer does'nt do)
     This is important because we can use it to warn a player about their turn time and show them the time left
@@ -853,6 +854,7 @@ public class GameState : GameObjectList
         actionUsedThisTurn = false;
         moveUsedThisTurn = false;
         turnTimeElapsed.Restart();
+        _unitIDForStatus = currentTurnInCycle;
 
         List<Unit> allUnitsList = new List<Unit>();
         allUnitsList.AddRange(BeginningPlayerUnits);
@@ -867,9 +869,12 @@ public class GameState : GameObjectList
     private void TurnEndUpdateDUPLICATE()
     {
         turnEndedSPECIALBRANCHDUPLICATE = false;
-        foreach (var unit in turnOrder)
+        for (int i = 0; i < turnOrder.Length; i++)
         {
-            unit.StatusDurationManaging();
+            if (i == _unitIDForStatus)
+            {
+                turnOrder[i].StatusDurationManaging();
+            }
         }
     }
 
